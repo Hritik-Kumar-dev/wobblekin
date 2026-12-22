@@ -1,4 +1,4 @@
-import { STYLES, draw } from '../lib/index.ts';
+import { STYLES, characters, draw } from '../lib/index.ts';
 import type { DrawOptions, StyleId } from '../lib/index.ts';
 import { C } from '../lib/characters.ts';
 import { crowd } from '../lib/crowd.ts';
@@ -22,7 +22,10 @@ export interface SectionContext {
   /** Whether the background is dark. */
   dark: boolean;
 }
-export type SectionKind = 'Heroes' | 'Headers' | 'Footers' | 'Calls to action' | 'Features' | 'Pricing and questions' | 'App screens';
+/** Whether a drawing is one of the wide scenes. */
+export const isWide = (id: string) => !!characters.find((c) => c.id === id)?.tall;
+
+export type SectionKind = 'Heroes' | 'Headers' | 'Footers' | 'Calls to action' | 'Features' | 'Pricing and questions' | 'App screens' | 'Page moments';
 export interface Section {
   id: string;
   kind: SectionKind;
@@ -43,7 +46,13 @@ export interface Section {
   css(context: SectionContext): string;
   html(context: SectionContext): string;
 }
-export interface BuildOptions { palette?: Partial<Palette>; style?: StyleId; cast?: string[] }
+export interface BuildOptions {
+  palette?: Partial<Palette>;
+  style?: StyleId;
+  cast?: string[];
+  /** Changes to every drawing: colours, ink, line weight, seed. */
+  art?: DrawOptions;
+}
 export interface Built { id: string; name: string; css: string; html: string; fonts: Font[] }
 
 export type FontId = 'onest' | 'familjen' | 'rozha' | 'bagel' | 'capra' | 'pixel';
@@ -74,7 +83,7 @@ export const on = (hex: string, dark = '#17131f', pale = '#ffffff') => (contrast
 
 const tidy = (text: string) => text.replace(/^\n+|\s+$/g, '').replace(/^ {4}/gm, '');
 
-export function build(id: string, { palette = {}, style, cast = [] }: BuildOptions = {}): Built {
+export function build(id: string, { palette = {}, style, cast = [], art: tweaks = {} }: BuildOptions = {}): Built {
   const s = sections.find((k) => k.id === id);
   if (!s) throw new Error(`No section called "${id}"`);
   const p = { ...s.palette, ...palette };
@@ -82,7 +91,7 @@ export function build(id: string, { palette = {}, style, cast = [] }: BuildOptio
   const names = s.cast.map((who, i) => cast[i] ?? who);
   const art: Art = (who, { map = {}, ...rest } = {}) => {
     const id = typeof who === 'number' ? names[who] : who;
-    const options = { style: look, crop: true, decorative: true, colors: map, ...rest };
+    const options = { style: look, crop: true, decorative: true, ...rest, ...tweaks, colors: { ...map, ...tweaks.colors } };
     // White shapes need a dark outline. A light ink on them would leave a blank silhouette.
     if (!options.ink || contrast(options.ink, '#ffffff') > 2) return draw(id, options);
     if (!STYLES[options.style].mono) return draw(id, { ...options, ink: undefined });

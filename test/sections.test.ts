@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { transformWithOxc } from 'vite';
-import { build, buildPage, contrast, pageToHtml, pageToReact, sections, toHtml, toReact } from '../src/sections/index.ts';
+import { build, buildPage, contrast, isWide, pageToHtml, pageToReact, sections, toHtml, toReact } from '../src/sections/index.ts';
 
 test('ids are unique', () => assert.equal(new Set(sections.map((s) => s.id)).size, sections.length));
 
@@ -13,7 +13,7 @@ for (const s of sections) {
     assert.equal(out.css.split('{').length, out.css.split('}').length, 'balanced css');
     const page = toHtml(out);
     assert.doesNotMatch(page, /undefined|NaN|\[object|<script/);
-    assert.ok(page.length < 100000, `${page.length} characters`);
+    assert.ok(page.length < (s.cast.some(isWide) ? 320000 : 100000), `${page.length} characters`);
     // every animation switches off on request
     if (/animation:/.test(out.css)) assert.match(out.css, /prefers-reduced-motion/);
   });

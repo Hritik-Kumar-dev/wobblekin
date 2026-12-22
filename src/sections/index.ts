@@ -1,10 +1,11 @@
 import './heroes.ts';
 import './edges.ts';
 import './blocks.ts';
+import './spots.ts';
 import { build as make, sections } from './kit.ts';
 import type { BuildOptions, Built, Font } from './kit.ts';
 
-export { FONTS, contrast, sections } from './kit.ts';
+export { FONTS, contrast, isWide, sections } from './kit.ts';
 export type { BuildOptions, Built, Palette, Section, SectionKind } from './kit.ts';
 export const kinds = [...new Set(sections.map((s) => s.kind))];
 
