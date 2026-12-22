@@ -1,11 +1,11 @@
 // The cast. Coordinates are loose: every drawing is scaled to fit its artboard.
 // See pen.js for what each instruction does.
 
-const C = {
+export const C = {
   white: '#ffffff', cream: '#fff1cf', pink: '#ffa9bd', hot: '#f2587e', red: '#ea4b3f', orange: '#ff9a45',
   yellow: '#ffd23f', lime: '#b4dc55', green: '#4fb86c', teal: '#41b9b0', sky: '#86d3f6', blue: '#4b80f0',
   navy: '#2f3c78', purple: '#9b6ee3', lilac: '#cfb8f7', brown: '#a86b42', tan: '#e6b984', dark: '#3b3452',
-  grey: '#aeb6c9', pale: '#e3e8f3',
+  grey: '#aeb6c9', pale: '#e3e8f3', skin: '#f6c9a4', umber: '#8d5535',
 };
 
 // Shared bits of anatomy
@@ -16,7 +16,7 @@ const whiskers = (p, x, y) => p.mir(() => (p.l(`${x},${y} ${x - 14},${y - 3}`, 0
 const catHead = (p, f) => p.b('38,80 46,50 52,24 68,20 84,38! 116,38! 132,20 148,24 154,50 162,80 144,110 100,119 56,110', f);
 
 const list = [];
-const add = (group, id, name, tags, draw) => list.push({ id, name, group, tags: tags.split(' '), draw });
+export const add = (group, id, name, tags, draw, size = 200) => list.push({ id, name, group, tags: tags.split(' '), draw, size });
 
 /* ───────────── Animals ───────────── */
 

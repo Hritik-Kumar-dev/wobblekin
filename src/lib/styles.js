@@ -178,9 +178,10 @@ function candy(marks, { ink, weight }) {
   }).join('');
 }
 
-const GRID = 48;
-function pixel(marks, { ink }) {
-  const cell = 200 / GRID;
+export const CELL = 200 / 48;
+function pixel(marks, { ink, size, bits }) {
+  const cell = CELL;
+  const GRID = Math.ceil(size / cell);
   const grid = Array(GRID * GRID).fill(null);
   const rims = new Set();
   const put = (x, y, c) => x >= 0 && y >= 0 && x < GRID && y < GRID && (grid[y * GRID + x] = c);
@@ -215,6 +216,15 @@ function pixel(marks, { ink }) {
       if (k.kind === 'shape') edge ? rims.add(i) : rims.delete(i);
     }
   }
+  if (bits) {
+    // one-bit screen: ink, paper, and a checker for everything in between
+    grid.forEach((c, i) => {
+      if (!c || c === ink) return;
+      const v = light(c);
+      const checker = ((i % GRID) + Math.floor(i / GRID)) % 2;
+      grid[i] = v > 0.64 || (v > 0.36 && checker) ? '#ffffff' : ink;
+    });
+  }
   // merge runs, then stack identical runs, one path per colour
   const paths = new Map();
   const open = new Map();
@@ -238,6 +248,73 @@ function pixel(marks, { ink }) {
   return [...paths].map(([fill, d]) => el(d, { fill })).join('');
 }
 
+/** Graphite: white paper forms, a heavy searching outline, shading down the far side. */
+function pencil(marks, { ink, weight, rand, accent }) {
+  const w = 3.3 * weight;
+  return marks.map((k, i) => {
+    const onDark = light(beneath(marks, i)) < 0.28;
+    if (k.kind === 'shape' || k.kind === 'patch') {
+      const v = light(k.fill);
+      const length = perimeter(k.pts, true);
+      const face = k.fill === accent ? accent : '#ffffff';
+      let out = el(toPath(wobble(flatten(k.pts, true, 16), true, 0.9, rand), true), { fill: face });
+      if (v < 0.4 || length > 120) {
+        const full = v < 0.4;
+        const gap = full ? 2.7 : 4.2;
+        let d = '';
+        for (const row of scan(flatten(k.pts, true, 6), full ? -0.9 : -0.62, gap)) {
+          for (const [a, b, len] of row) {
+            if (len < 5) continue;
+            const from = full ? 0.02 : 1 - Math.min(0.42, 26 / len) * (0.55 + rand() * 0.6);
+            const at = (t) => `${n1(a[0] + (b[0] - a[0]) * t)} ${n1(a[1] + (b[1] - a[1]) * t)}`;
+            d += `M${at(from)}L${at(1 - (1 + rand()) / len)}`;
+          }
+        }
+        if (d) out += el(d, { ...stroke(ink, full ? 2.5 : 0.9), ...(full ? {} : { opacity: 0.62 }) });
+      }
+      if (k.kind === 'patch') return out + el(pass(k, 1, rand), stroke(ink, w * 0.4));
+      return out + el(pass(k, 1.5, rand), stroke(ink, w)) + (length > 120 ? el(pass(k, 2.4, rand), stroke(ink, w * 0.4)) : '');
+    }
+    if (k.kind === 'blush') return slashes(k, ink, w * 0.4);
+    if (k.kind === 'line') return el(pass(k, 1, rand), stroke(onDark ? '#ffffff' : ink, w * k.w));
+    return el(toPath(wobble(k.pts, true, 0.6, rand), true), { fill: k.kind === 'glint' || onDark ? '#ffffff' : ink });
+  }).join('');
+}
+
+/** Poster flat: no outlines, a deeper band of the same hue on the side away from the light. */
+function flat(marks, { ink }) {
+  return marks.map((k) => {
+    const d = toPath(k.pts, k.closed);
+    if (k.kind === 'line') return el(d, stroke(k.fill, 3.6 * k.w));
+    if (k.kind !== 'shape') return el(d, { fill: k.fill });
+    const paper = light(k.fill) > 0.97 ? '#f3f0fb' : k.fill;
+    let out = el(d, { fill: paper });
+    // follow the far edge only while it is one continuous side
+    let [rows, run] = [[], []];
+    for (const row of scan(flatten(k.pts, true, 4), 0.2, 5)) {
+      const span = row[row.length - 1];
+      const last = run[run.length - 1];
+      if (!span || (last && Math.hypot(last[1][0] - span[1][0], last[1][1] - span[1][1]) > 14)) run = [];
+      if (span) run.push(span);
+      if (run.length > rows.length) rows = run;
+    }
+    if (rows.length > 4) {
+      const outer = rows.map(([, b]) => b);
+      const inner = rows.map(([a, b, len], i) => {
+        const swell = Math.sin(((i + 0.5) / rows.length) * Math.PI);
+        const t = Math.min(0.3, 20 / len) * swell;
+        return [b[0] + (a[0] - b[0]) * t, b[1] + (a[1] - b[1]) * t];
+      });
+      const thin = (list) => list.filter((_, i) => i % 3 === 0 || i === list.length - 1);
+      const shade = light(k.fill) < 0.3 ? mix(k.fill, '#ffffff', 0.12) : mix(k.fill, light(k.fill) > 0.9 ? '#8f86b8' : '#7a1f4e', light(k.fill) > 0.9 ? 0.26 : 0.2);
+      out += el(toPath([...thin(outer), ...thin(inner).reverse()], true), { fill: shade });
+    }
+    return out;
+  }).join('');
+}
+
+const bitmap = (marks, o) => pixel(marks, { ...o, bits: true });
+
 export const STYLES = {
   doodle: { label: 'Doodle', draw: doodle, live: true },
   crayon: { label: 'Crayon', draw: crayon, live: true },
@@ -245,5 +322,8 @@ export const STYLES = {
   lino: { label: 'Linocut', draw: lino, live: true, mono: true },
   sticker: { label: 'Sticker', draw: sticker },
   candy: { label: 'Candy', draw: candy },
-  pixel: { label: 'Pixel', draw: pixel, view: GRID },
+  flat: { label: 'Flat', draw: flat },
+  pencil: { label: 'Pencil', draw: pencil, live: true, mono: true, ink: '#1b1a1d' },
+  pixel: { label: 'Pixel', draw: pixel, view: true },
+  bitmap: { label: 'Bitmap', draw: bitmap, view: true, mono: true, ink: '#111111' },
 };

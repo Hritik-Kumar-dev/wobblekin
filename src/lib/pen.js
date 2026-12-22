@@ -1,4 +1,4 @@
-import { bounds, parse } from './geometry.js';
+import { bounds, flatten, parse } from './geometry.js';
 
 export const INK = '#231c35';
 
@@ -8,7 +8,7 @@ export const INK = '#231c35';
  *   line   open ink stroke                dot    solid ink (eyes, noses)
  *   glint  highlight inside a dot         blush  cheek colour
  */
-export function record(drawing) {
+export function record(drawing, size = 200) {
   const marks = [];
   let m = [1, 0, 0, 1, 0, 0];
   const mul = (a, b) => [
@@ -52,6 +52,28 @@ export function record(drawing) {
       within([c, s, -s, c, x, y], fn);
     },
   };
+  /** A sausage along a path: arms, legs, tails, tubes. w2 tapers the far end. */
+  pen.limb = (text, w, fill, w2 = w) => {
+    const line = flatten(parse(text), false, 14);
+    const side = (dir) => line.map(([x, y], i) => {
+      const [a, b] = [line[Math.max(0, i - 1)], line[Math.min(line.length - 1, i + 1)]];
+      const m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      const r = (w + ((w2 - w) * i) / (line.length - 1)) / 2;
+      return [x - ((b[1] - a[1]) / m) * r * dir, y + ((b[0] - a[0]) / m) * r * dir];
+    });
+    const cap = (i, j, r) => {
+      const [a, b] = [line[i], line[j]];
+      const m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      return [a[0] - ((b[0] - a[0]) / m) * r, a[1] - ((b[1] - a[1]) / m) * r];
+    };
+    add('shape', [cap(0, 1, w / 2), ...side(-1), cap(line.length - 1, line.length - 2, w2 / 2), ...side(1).reverse()], true, fill);
+  };
+  pen.ring = (x, y, rx, ry = rx, w = 1, color = INK) => {
+    const pts = oval(x, y, rx, ry);
+    add('line', [...pts, pts[0], pts[1]], false, color, w);
+  };
+  /** Four hard corners: signs, screens, boxes. */
+  pen.box = (x, y, w, h, fill, patch) => add(patch ? 'patch' : 'shape', [[x, y, 1], [x + w, y, 1], [x + w, y + h, 1], [x, y + h, 1]], true, fill);
   // little faces
   pen.eye = (x, y, r = 6) => {
     pen.dot(x, y, r, r * 1.15);
@@ -70,14 +92,14 @@ export function record(drawing) {
   };
 
   drawing(pen);
-  return fit(marks);
+  return fit(marks, size);
 }
 
-/** Scale and centre so every character fills the same 200 × 200 artboard. */
-function fit(marks) {
+/** Scale and centre so every drawing fills its artboard. */
+function fit(marks, target) {
   const box = bounds(marks.flatMap((k) => k.pts));
-  const size = Math.max(box.x1 - box.x0, box.y1 - box.y0);
-  const s = 168 / size;
-  const [dx, dy] = [100 - ((box.x0 + box.x1) / 2) * s, 100 - ((box.y0 + box.y1) / 2) * s];
+  const longest = Math.max(box.x1 - box.x0, box.y1 - box.y0);
+  const s = (target - 32) / longest;
+  const [dx, dy] = [target / 2 - ((box.x0 + box.x1) / 2) * s, target / 2 - ((box.y0 + box.y1) / 2) * s];
   return marks.map((k) => ({ ...k, pts: k.pts.map(([x, y, c]) => [x * s + dx, y * s + dy, c]) }));
 }
