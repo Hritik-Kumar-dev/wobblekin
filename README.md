@@ -1,35 +1,44 @@
 # Wobblekin
 
-Wobbly little SVG characters you can copy into any project: animals, birds, funny faces, cartoon characters, sea life and food. Every character comes in seven styles: doodle, crayon, line, linocut, sticker, candy and pixel.
+Illustrated page sections to copy and paste: heroes, headers, footers, calls to action, features, pricing, questions and app screens, with hand-drawn characters already in them.
+
+Open a section in the gallery to change its colours, swap its characters, redraw it in another art style and check it on a phone. Then copy it as HTML or React. The characters are also available on their own as SVG, React, Vue or CSS.
 
     npm install
     npm run dev      # the gallery
     npm test
     npm run build    # static site in dist/
-    npm run export   # every character in every style, as files in svg/
+    npm run export   # every drawing in svg/, every section in sections/
 
-In the gallery you can recolour a character, change its line weight, draw it again for a unique version, make it wiggle, then copy it as SVG, React, Vue or CSS, or download SVG or PNG.
+Sections are plain HTML and nested CSS, scoped to one class, with no scripts. Their typefaces load from Google Fonts. Company names and prices in them are made up: replace them with your own.
 
 ## How it works
 
-A character is one short function in `src/lib/characters.js` that places shapes and lines. Each style in `src/lib/styles.js` is a function that turns those marks into SVG. So a new character gets every style, and a new style gets every character.
+- `src/lib/characters.js`, `people.js`, `objects.js`: each drawing is one short function that places shapes and lines (`pen.js` lists the instructions).
+- `src/lib/styles.js`: each art style turns those shapes into SVG, so every drawing comes in every style.
+- `src/lib/crowd.js`: the crowd of fluffy faces.
+- `src/sections/`: each section is a palette, a cast and two functions, `css` and `html`.
+- `src/site/`: the gallery.
 
 ```js
-import { draw, characters } from './src/lib/index.js';
+import { draw } from './src/lib/index.js';
+import { build, toHtml, toReact } from './src/sections/index.js';
 
-draw('fox');
-draw('fox', { style: 'crayon', seed: 7, colors: { '#ff9a45': '#22aa66' }, wiggle: true });
+draw('fox', { style: 'crayon', seed: 7, colors: { '#ff9a45': '#22aa66' } });
+toReact(build('hero-ride', { cast: ['cyclist', 'fox'], style: 'pencil', palette: { accent: '#e0246f' } }));
 ```
 
-## Add a character
+## Add a section
 
 ```js
-add('Animals', 'blob', 'Blob', 'round simple', (p) => {
-  p.o(100, 100, 70, 60, C.teal);  // oval: x, y, radius x, radius y, fill
-  p.b('80,50 100,10! 120,50', C.yellow); // smooth shape through points, ! makes a corner
-  p.eyes(100, 90, 22, 7);
-  p.smile(100, 105);
+add({
+  id: 'cta-hello', kind: 'Calls to action', name: 'Hello', tags: 'simple',
+  palette: { bg: '#ffffff', ink: '#17131f', accent: '#ff4f97', soft: '#ffffff' },
+  style: 'doodle', cast: ['fox'], height: 500,
+  css: () => `
+    padding: 4rem; text-align: center;
+    h2 { font-size: 4rem; }`,
+  html: ({ art }) => `
+    <section class="wk-cta-hello"><h2>Hello</h2>${art(0)}</section>`,
 });
 ```
-
-Coordinates are loose; drawings are scaled to fit. The other instructions are in `src/lib/pen.js`.
