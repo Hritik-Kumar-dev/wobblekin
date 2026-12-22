@@ -1,5 +1,6 @@
 import { C, CHARACTERS, add } from '../characters.ts';
 import type { Box } from '../geometry.ts';
+import { standingMotion } from '../motion.ts';
 import { measure } from '../pen.ts';
 import type { Pen } from '../types.ts';
 
@@ -13,10 +14,12 @@ const wide = (group: string, id: string, name: string, tags: string, w: number, 
   add(group, id, name, tags, (p) => {
     // stand a drawing from the library on its feet: centre x, where the feet go, how tall
     const stand: Stand = (who, x, foot, height, rot = 0) => {
-      const { draw: d } = CHARACTERS.find((c) => c.id === who)!;
+      const c = CHARACTERS.find((k) => k.id === who)!;
+      const d = c.draw;
       const b = boxes.get(who) ?? measure(d);
       boxes.set(who, b);
-      p.at(x, foot, rot, height / (b.y1 - b.y0), () => p.at(-(b.x0 + b.x1) / 2, -b.y1, 0, 1, () => d(p)));
+      const [cx, tall] = [(b.x0 + b.x1) / 2, b.y1 - b.y0];
+      p.at(x, foot, rot, height / tall, () => p.at(-cx, -b.y1, 0, 1, () => p.move(standingMotion(c), cx, b.y1, () => d(p), { m: tall * 0.024, delay: -(x % 40) / 10 })));
     };
     return draw(p, stand);
   }, w, h);
@@ -28,8 +31,8 @@ const SEA = '#2a5fc4';
 const SHALLOW = '#69b4ee';
 const SAND = '#f3d79b';
 
-const tuft = (p: Pen, x: number, y: number, s = 1) => p.l(`${x - 9 * s},${y} ${x - 11 * s},${y - 13 * s}! ${x - 2 * s},${y - 1} ${x},${y - 19 * s}! ${x + 3 * s},${y - 1} ${x + 12 * s},${y - 12 * s}! ${x + 9 * s},${y}`, 0.9);
-const puffs = (p: Pen, list: [x: number, y: number, r: number][], fill: string) => { for (const [x, y, r] of list) p.puff(x, y, r, r * 0.82, 7, fill); };
+const tuft = (p: Pen, x: number, y: number, s = 1) => p.move('swing', x, y, () => p.l(`${x - 9 * s},${y} ${x - 11 * s},${y - 13 * s}! ${x - 2 * s},${y - 1} ${x},${y - 19 * s}! ${x + 3 * s},${y - 1} ${x + 12 * s},${y - 12 * s}! ${x + 9 * s},${y}`, 0.9), { delay: -(x % 26) / 10 });
+const puffs = (p: Pen, list: [x: number, y: number, r: number][], fill: string) => { for (const [x, y, r] of list) p.move('squish', x, y, () => p.puff(x, y, r, r * 0.82, 7, fill), { delay: -(x % 19) / 10 }); };
 
 /* ── Heroes ── */
 
@@ -46,8 +49,8 @@ wide('Hero scenes', 'hero-big-friend', 'Big friend', 'monster giant friendly hug
   p.star(600, 610, 470, 432, 46, C.purple);
   p.po(600, 660, 300, 190, C.lilac);
   for (const [x, y] of [[300, 330], [352, 290], [880, 320], [840, 276], [560, 196], [640, 190]]) p.l(`${x - 14},${y - 8} ${x},${y + 10} ${x + 14},${y - 8}`, 1.2);
-  p.o(470, 330, 92, 96, C.white); p.o(730, 330, 92, 96, C.white); p.dot(492, 340, 44, 48); p.dot(708, 340, 44, 48); p.glint(508, 320, 15); p.glint(724, 320, 15); p.glint(480, 362, 7); p.glint(696, 362, 7);
-  p.l('392,212 450,196 500,214', 3); p.l('700,214 750,196 808,212', 3);
+  p.move('blink', 600, 334, () => { p.o(470, 330, 92, 96, C.white); p.o(730, 330, 92, 96, C.white); p.dot(492, 340, 44, 48); p.dot(708, 340, 44, 48); p.glint(508, 320, 15); p.glint(724, 320, 15); p.glint(480, 362, 7); p.glint(696, 362, 7); });
+  p.move('float', 600, 205, () => { p.l('392,212 450,196 500,214', 3); p.l('700,214 750,196 808,212', 3); }, { m: 6 });
   p.b('470,452! 600,468 730,452! 704,542 600,572 496,542', '#8c2743'); p.po(600, 540, 62, 26, '#ff8fa6'); p.b('520,457! 548,461! 535,492!', C.white); p.b('652,461! 680,457! 665,492!', C.white);
   p.blush(600, 440, 236, 40);
   // hands over the edge, with company
@@ -66,9 +69,9 @@ wide('Hero scenes', 'hero-table', 'Everyone at the table', 'team work office mee
 });
 
 wide('Hero scenes', 'hero-launch', 'Launch day', 'rocket startup launch space ship release', 1200, 620, (p, stand) => {
-  for (const [x, y, r] of [[120, 90, 12], [300, 180, 8], [420, 60, 9], [820, 80, 11], [990, 210, 8], [1100, 70, 12], [220, 300, 7]]) p.star(x, y, r, r * 0.42, 4, C.yellow);
+  for (const [x, y, r] of [[120, 90, 12], [300, 180, 8], [420, 60, 9], [820, 80, 11], [990, 210, 8], [1100, 70, 12], [220, 300, 7]]) p.move('twinkle', x, y, () => p.star(x, y, r, r * 0.42, 4, C.yellow), { delay: -(x % 16) / 10 });
   stand('planet', 1000, 180, 130); stand('moon', 214, 190, 120);
-  p.limb('600,410 604,500 596,620', 130, C.white, 190); p.limb('600,400 600,470', 70, C.orange, 26); p.limb('600,400 600,440', 38, C.yellow, 14);
+  p.limb('600,410 604,500 596,620', 130, C.white, 190); p.move('flicker', 600, 396, () => { p.limb('600,400 600,470', 70, C.orange, 26); p.limb('600,400 600,440', 38, C.yellow, 14); });
   stand('rocket', 600, 420, 392);
   puffs(p, [[380, 560, 84], [820, 556, 88], [500, 590, 96], [700, 592, 96], [250, 604, 78], [950, 604, 78]], C.white);
   p.b('-40,580! 200,560 420,596 640,574 900,598 1240,562! 1240,680! -40,680!', GRASS);
@@ -86,11 +89,11 @@ wide('Section scenes', 'section-burrow', 'Underground homes', 'burrow rooms cuta
   for (const [x, y, rx, ry, fill] of rooms) p.o(x, y, rx, ry, fill);
   p.b('-40,-60! 1240,-60! 1240,34! 1090,52 930,30 760,50 676,34! 548,34! 420,54 240,32 90,50 -40,36!', GRASS);
   // reading room
-  p.box(96, 270, 78, 14, C.brown); stand('bunny', 232, 322, 158); stand('book', 134, 270, 52); stand('plant', 330, 312, 88); p.l('216,118 216,142', 1); p.o(216, 152, 13, 13, C.yellow);
+  p.box(96, 270, 78, 14, C.brown); stand('bunny', 232, 322, 158); stand('book', 134, 270, 52); stand('plant', 330, 312, 88); p.move('swing', 216, 116, () => { p.l('216,118 216,142', 1); p.o(216, 152, 13, 13, C.yellow); });
   // kitchen
   stand('bear', 560, 294, 152); p.b('626,250! 766,250! 766,264! 626,264!', C.brown); p.box(690, 264, 14, 34, C.umber); stand('cake', 696, 250, 76);
   // study
-  p.b('974,316! 1140,316! 1140,330! 974,330!', C.brown); p.box(1110, 330, 12, 34, C.umber); p.box(992, 330, 12, 40, C.umber); stand('computer', 1056, 316, 96); stand('fox', 916, 370, 158); p.l('1000,146 1000,172', 1); p.o(1000, 182, 13, 13, C.yellow);
+  p.b('974,316! 1140,316! 1140,330! 974,330!', C.brown); p.box(1110, 330, 12, 34, C.umber); p.box(992, 330, 12, 40, C.umber); stand('computer', 1056, 316, 96); stand('fox', 916, 370, 158); p.move('swing', 1000, 146, () => { p.l('1000,146 1000,172', 1); p.o(1000, 182, 13, 13, C.yellow); }, { delay: -1 });
   // bedroom
   p.b('206,588! 470,588! 470,612! 206,612!', C.umber); p.b('214,566 340,556 462,566 462,590! 214,590!', C.hot); stand('sleepy-cat', 326, 570, 112); stand('clock', 438, 498, 62); stand('star', 236, 470, 40);
   // party
@@ -102,7 +105,7 @@ wide('Section scenes', 'section-burrow', 'Underground homes', 'burrow rooms cuta
 
 wide('Section scenes', 'section-long-dog', 'Very long dog', 'dachshund sausage dog divider wide funny', 1200, 330, (p, stand) => {
   const fur = '#b8743f';
-  p.limb('70,150 46,96 72,50', 26, fur, 14);
+  p.move('wag', 72, 152, () => p.limb('70,150 46,96 72,50', 26, fur, 14));
   for (const [x, y] of [[168, 210], [930, 210]]) p.limb(`${x + 34},${y} ${x + 38},262 ${x + 54},300`, 38, C.umber, 34);
   p.b('62,170 80,112 170,96 420,104 700,96 930,92 1010,120 1018,190 960,226 700,226 420,220 150,228 84,214', fur);
   p.pb('150,214 420,206 700,212 950,212 930,226 700,227 420,221 160,228', C.tan);
@@ -131,24 +134,24 @@ wide('Section scenes', 'section-shelf', 'Top shelf', 'books objects shelf study 
   p.at(262, 284, 14, 1, () => { p.box(-18, -172, 36, 172, C.lilac); p.box(-12, -150, 24, 14, C.white, true); });
   stand('sleepy-cat', 412, 288, 132); stand('globe', 752, 286, 156); stand('cactus', 864, 286, 178); stand('trophy', 1120, 286, 138);
   p.b('-30,284! 1230,284! 1230,312! -30,312!', C.tan); p.b('150,312! 196,312! 160,350!', C.brown); p.b('1010,312! 1056,312! 1046,350!', C.brown);
-  p.limb('452,292 486,318 480,344', 18, C.grey, 12);
+  p.move('swing', 452, 292, () => p.limb('452,292 486,318 480,344', 18, C.grey, 12));
 });
 
 /* ── Footers ── */
 
 wide('Footer scenes', 'footer-whale', 'Whale ahead', 'sea ocean boat waves water surface', 1200, 420, (p, stand) => {
-  p.l('356,96 340,50 296,42', 3, SHALLOW); p.l('356,96 372,44 420,40', 3, SHALLOW);
-  p.b('-40,240! 80,206 190,238 310,204 430,238 560,206 690,240 820,206 950,238 1080,204 1240,236! 1240,480! -40,480!', '#a9d8f7');
+  p.move('flicker', 356, 96, () => { p.l('356,96 340,50 296,42', 3, SHALLOW); p.l('356,96 372,44 420,40', 3, SHALLOW); });
+  p.move('drift', 600, 300, () => p.b('-40,240! 80,206 190,238 310,204 430,238 560,206 690,240 820,206 950,238 1080,204 1240,236! 1240,480! -40,480!', '#a9d8f7'), { m: 10 });
   stand('sailboat', 962, 258, 150, -4); stand('lighthouse', 1118, 236, 250);
   const skin = '#3d6fd6';
-  p.b('660,300 742,250 742,186 706,148 768,150 794,184 830,146 880,152 838,190 818,262 740,360', skin);
+  p.move('swing', 700, 330, () => p.b('660,300 742,250 742,186 706,148 768,150 794,184 830,146 880,152 838,190 818,262 740,360', skin));
   p.b('110,300 124,176 240,104 420,100 560,166 660,262 720,330 640,430 200,430', skin);
   p.pb('124,300 240,316 420,310 560,360 600,430 200,430 130,380', '#dcebff'); for (const y of [336, 356, 376]) p.l(`${150 + (y - 336)},${y} 300,${y + 8} 440,${y + 4}`, 1, '#9dbbe8');
   p.eye(226, 236, 16); p.smile(166, 282, 40, 16); p.blush(262, 280, 0, 20); p.l('206,204 226,194 248,202', 1.8);
   stand('penguin', 452, 118, 96); stand('robin', 556, 170, 46);
-  p.b('-40,320! 60,286 170,322 290,288 410,324 540,290 670,324 800,288 930,322 1070,288 1240,318! 1240,480! -40,480!', SHALLOW);
+  p.move('drift', 600, 360, () => p.b('-40,320! 60,286 170,322 290,288 410,324 540,290 670,324 800,288 930,322 1070,288 1240,318! 1240,480! -40,480!', SHALLOW), { m: 14, delay: -1.5 });
   stand('duck', 1040, 342, 84);
-  p.b('-40,380! 90,350 220,384 350,352 490,386 620,352 760,384 900,350 1040,384 1240,356! 1240,520! -40,520!', SEA);
+  p.move('drift', 600, 420, () => p.b('-40,380! 90,350 220,384 350,352 490,386 620,352 760,384 900,350 1040,384 1240,356! 1240,520! -40,520!', SEA), { m: 18, delay: -3 });
 });
 
 wide('Footer scenes', 'footer-reef', 'Sea floor', 'ocean reef coral octopus fish underwater', 1200, 460, (p, stand) => {
@@ -158,12 +161,12 @@ wide('Footer scenes', 'footer-reef', 'Sea floor', 'ocean reef coral octopus fish
   p.b('-40,420! 220,392 520,422 800,392 1240,418! 1240,540! -40,540!', SAND);
   stand('octopus', 372, 446, 262); stand('crab', 620, 446, 112); stand('pufferfish', 806, 316, 116); stand('starfish', 226, 452, 58); stand('shell', 516, 450, 56);
   p.b('842,440! 842,384! 860,356 940,356 958,384! 958,440!', C.brown); p.box(842, 384, 116, 14, C.yellow); p.o(900, 398, 12, 13, C.yellow); p.pb('856,384 880,366 910,372 944,384', C.yellow); stand('crown', 912, 370, 44, 8);
-  for (const [x, y, r] of [[470, 120, 8], [486, 92, 5], [250, 250, 9], [264, 220, 6], [760, 220, 7], [740, 190, 5], [1010, 230, 8]]) p.o(x, y, r, r, '#bfe3f7');
+  for (const [x, y, r] of [[470, 120, 8], [486, 92, 5], [250, 250, 9], [264, 220, 6], [760, 220, 7], [740, 190, 5], [1010, 230, 8]]) p.move('rise', x, y, () => p.o(x, y, r, r, '#bfe3f7'), { m: 40, delay: -(x % 28) / 10 });
 });
 
 wide('Footer scenes', 'footer-long-cat', 'Very long cat', 'sleeping cat long footer calm lazy', 1200, 330, (p, stand) => {
   const fur = '#ff9a45';
-  p.limb('1010,250 1130,262 1168,190 1116,140 1076,162', 46, fur, 30);
+  p.move('swing', 1030, 252, () => p.limb('1010,250 1130,262 1168,190 1116,140 1076,162', 46, fur, 30));
   p.b('150,190 220,118 420,104 700,112 930,104 1040,150 1062,240 1030,308 700,312 300,312 150,300', fur);
   p.pb('260,300 460,268 760,270 960,300 940,312 300,312', C.cream);
   for (const x of [430, 500, 570, 640, 710, 780, 850, 920]) p.l(`${x},112 ${x + 9},140 ${x + 2},166`, 3.4, '#c9632a');
@@ -173,7 +176,7 @@ wide('Footer scenes', 'footer-long-cat', 'Very long cat', 'sleeping cat long foo
   p.po(168, 224, 48, 34, C.cream); p.shut(112, 188, 20); p.shut(224, 188, 20); p.b('156,206 180,206 168,220', C.hot); p.snout(168, 226, 18); p.blush(168, 218, 88, 14);
   p.l('62,214 16,204', 1); p.l('64,230 20,234', 1); p.l('276,214 320,206', 1); p.l('274,230 318,236', 1); p.l('150,98 152,124', 2.6, '#c9632a'); p.l('170,94 170,124', 2.6, '#c9632a'); p.l('190,98 188,124', 2.6, '#c9632a');
   p.b('120,276 176,262 238,274 246,306 180,316 118,308', fur); p.l('160,300 158,314', 1); p.l('182,302 182,316', 1);
-  p.l('300,70 330,70! 300,100! 332,100', 2); p.l('350,24 392,24! 350,62! 394,62', 2.6);
+  p.move('rise', 316, 84, () => p.l('300,70 330,70! 300,100! 332,100', 2), { m: 16 }); p.move('rise', 372, 42, () => p.l('350,24 392,24! 350,62! 394,62', 2.6), { m: 16, delay: -1.4 });
   stand('robin', 520, 110, 58); stand('bunny', 660, 116, 118); stand('mouse', 772, 112, 78); stand('chick', 880, 108, 60);
   p.l('-20,312 1220,312', 1.4);
 });
@@ -188,7 +191,7 @@ wide('Footer scenes', 'footer-garden', 'Garden edge', 'flowers plants spring gar
 });
 
 wide('Footer scenes', 'footer-skyline', 'City at night', 'city buildings skyline night windows lights', 1200, 460, (p, stand) => {
-  for (const [x, y] of [[90, 60], [260, 110], [430, 40], [640, 90], [780, 36], [1130, 70]]) p.star(x, y, 9, 3.6, 4, C.yellow);
+  for (const [x, y] of [[90, 60], [260, 110], [430, 40], [640, 90], [780, 36], [1130, 70]]) p.move('twinkle', x, y, () => p.star(x, y, 9, 3.6, 4, C.yellow), { delay: -(x % 16) / 10 });
   stand('moon', 960, 150, 126);
   const block = (x: number, w: number, h: number, wall: string, glow: string, cols: number) => {
     p.box(x, 460 - h, w, h + 60, wall);
@@ -197,7 +200,7 @@ wide('Footer scenes', 'footer-skyline', 'City at night', 'city buildings skyline
   };
   block(-20, 150, 250, C.navy, '#8c9be0', 3); block(300, 130, 330, C.navy, '#8c9be0', 3); block(640, 170, 290, C.navy, '#8c9be0', 3); block(1010, 210, 240, C.navy, '#8c9be0', 4);
   block(110, 200, 200, C.purple, C.yellow, 4); block(420, 230, 230, '#e0567c', C.yellow, 4); block(790, 230, 210, C.teal, C.yellow, 4);
-  p.b('110,260! 210,196! 310,260!', C.hot); p.l('535,230 535,170', 1.6); p.o(535, 166, 8, 8, C.red); p.box(850, 214, 60, 36, C.umber); p.b('844,214! 880,190! 916,214!', C.brown);
+  p.b('110,260! 210,196! 310,260!', C.hot); p.l('535,230 535,170', 1.6); p.move('glow', 535, 166, () => p.o(535, 166, 8, 8, C.red)); p.box(850, 214, 60, 36, C.umber); p.b('844,214! 880,190! 916,214!', C.brown);
   stand('cat', 364, 130, 98); stand('ghost', 726, 170, 92); stand('ufo', 180, 130, 84, -8); stand('owl', 966, 250, 84); stand('cat', 480, 230, 78);
   p.b('-40,424! 1240,424! 1240,520! -40,520!', C.dark); stand('bus', 250, 446, 92); stand('car', 640, 446, 66); stand('scooter', 1010, 446, 78);
 });

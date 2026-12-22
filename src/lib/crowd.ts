@@ -10,17 +10,17 @@ const n = (v: number) => +v.toFixed(1);
 const line = (d: string, w = 4) => `<path d="${d}" stroke-width="${w}"/>`;
 
 const eyes = {
-  big: (c) => [-24, 24].map((x) => `<g><ellipse cx="${x}" cy="0" rx="15" ry="19" fill="${c.ink}" stroke="none"/><path d="M${x - 11} 5a11 11 0 0 0 22 0z" fill="${c.eye}" stroke="none"/><circle cx="${x + 5}" cy="-7" r="5.5" fill="#fff" stroke="none"/><circle cx="${x - 5}" cy="6" r="2.6" fill="#fff" stroke="none"/></g>`).join(''),
-  dots: (c) => [-20, 20].map((x) => `<g><ellipse cx="${x}" cy="0" rx="7.5" ry="10" fill="${c.ink}" stroke="none"/><circle cx="${x + 2.4}" cy="-3.6" r="2.8" fill="#fff" stroke="none"/></g>`).join(''),
-  wide: (c) => [-23, 23].map((x) => `<circle cx="${x}" cy="0" r="17" fill="#fff"/><g><circle cx="${x}" cy="1" r="8" fill="${c.ink}" stroke="none"/><circle cx="${x + 2.6}" cy="-2" r="2.6" fill="#fff" stroke="none"/></g>`).join(''),
+  big: (c) => [-24, 24].map((x) => `<g class="wm-blink"><ellipse cx="${x}" cy="0" rx="15" ry="19" fill="${c.ink}" stroke="none"/><path d="M${x - 11} 5a11 11 0 0 0 22 0z" fill="${c.eye}" stroke="none"/><circle cx="${x + 5}" cy="-7" r="5.5" fill="#fff" stroke="none"/><circle cx="${x - 5}" cy="6" r="2.6" fill="#fff" stroke="none"/></g>`).join(''),
+  dots: (c) => [-20, 20].map((x) => `<g class="wm-blink"><ellipse cx="${x}" cy="0" rx="7.5" ry="10" fill="${c.ink}" stroke="none"/><circle cx="${x + 2.4}" cy="-3.6" r="2.8" fill="#fff" stroke="none"/></g>`).join(''),
+  wide: (c) => [-23, 23].map((x) => `<circle cx="${x}" cy="0" r="17" fill="#fff"/><g class="wm-blink"><circle cx="${x}" cy="1" r="8" fill="${c.ink}" stroke="none"/><circle cx="${x + 2.6}" cy="-2" r="2.6" fill="#fff" stroke="none"/></g>`).join(''),
   happy: () => line('M-36 4q12-16 24 0M12 4q12-16 24 0', 5),
   asleep: () => line('M-36-2q12 12 24 0M12-2q12 12 24 0'),
-  wink: (c) => `<g><ellipse cx="-24" cy="0" rx="14" ry="18" fill="${c.ink}" stroke="none"/><path d="M-34 5a10 10 0 0 0 20 0z" fill="${c.eye}" stroke="none"/><circle cx="-19" cy="-7" r="5" fill="#fff" stroke="none"/></g>${line('M14-6l20 7-20 8', 5)}`,
+  wink: (c) => `<g class="wm-blink"><ellipse cx="-24" cy="0" rx="14" ry="18" fill="${c.ink}" stroke="none"/><path d="M-34 5a10 10 0 0 0 20 0z" fill="${c.eye}" stroke="none"/><circle cx="-19" cy="-7" r="5" fill="#fff" stroke="none"/></g>${line('M14-6l20 7-20 8', 5)}`,
   squeeze: () => line('M-36-8l20 8-20 8M36-8l-20 8 20 8', 5),
   hearts: (c) => [-25, 25].map((x) => `<path d="M${x} 16c-24-14-20-32-8-32 5 0 8 5 8 5s3-5 8-5c12 0 16 18-8 32z" fill="${c.accent}"/>`).join(''),
   shades: (c) => `<path d="M-46-12h92v8c0 14-8 20-20 20S6 8 4-2h-8c-2 10-10 18-22 18s-20-6-20-20z" fill="${c.ink}"/><path d="M-36-5l12 12M14-5l12 12" stroke="#fff" stroke-width="3.5"/>`,
-  cross: (c) => `${line('M-42-22l28 10M42-22l-28 10', 6)}<g><circle cx="-23" cy="2" r="8" fill="${c.ink}" stroke="none"/><circle cx="23" cy="2" r="8" fill="${c.ink}" stroke="none"/></g>`,
-  bored: (c) => `<g><path d="M-38-2h28a14 14 0 0 1-28 0zM10-2h28a14 14 0 0 1-28 0z" fill="${c.ink}" stroke="none"/></g>${line('M-42-3h34M8-3h34', 4.5)}`,
+  cross: (c) => `${line('M-42-22l28 10M42-22l-28 10', 6)}<g class="wm-blink"><circle cx="-23" cy="2" r="8" fill="${c.ink}" stroke="none"/><circle cx="23" cy="2" r="8" fill="${c.ink}" stroke="none"/></g>`,
+  bored: (c) => `<g class="wm-blink"><path d="M-38-2h28a14 14 0 0 1-28 0zM10-2h28a14 14 0 0 1-28 0z" fill="${c.ink}" stroke="none"/></g>${line('M-42-3h34M8-3h34', 4.5)}`,
 } satisfies Record<string, Part>;
 const mouths = {
   smile: () => line('M-12 24q12 13 24 0'),
@@ -107,7 +107,9 @@ export function crowd({ width = 1440, height = 420, r = 82, seed = 1, ink = '#17
       return `M${n(Math.cos(a) * size * 0.8)} ${n(Math.sin(a) * size * 0.74)}l${n(-size * 0.13)} ${n(-size * 0.1)}`;
     }).join('');
     const s = n(size / 78);
-    return `<g transform="translate(${n(x)} ${n(y)})"><g><path d="${fluff(size, rand)}" fill="${fill}" stroke-width="3.6"/><path d="${hatch}" stroke-width="1.6" opacity=".45"/><g transform="rotate(${n(tilt)}) translate(0 ${n(-size * 0.1)}) scale(${s})">${mood(m, c)}</g></g></g>`;
+    // each head is drawn around its own middle, so that is what it moves around
+    const pace = `animation-delay:${-Math.round(((x * 3 + y) % 24) + 24) / 10}s`;
+    return `<g transform="translate(${n(x)} ${n(y)})"><g class="wm-float" style="${pace};--m:${n(size * 0.05)}px"><path d="${fluff(size, rand)}" fill="${fill}" stroke-width="3.6"/><path d="${hatch}" stroke-width="1.6" opacity=".45"/><g transform="rotate(${n(tilt)}) translate(0 ${n(-size * 0.1)}) scale(${s})">${mood(m, c)}</g></g></g>`;
   }).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMax slice" fill="none" stroke="${ink}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 }

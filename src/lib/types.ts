@@ -9,8 +9,26 @@ export type Point = [x: number, y: number, sharp?: boolean];
  * glint  highlight inside a dot         blush  cheek colour
  */
 export type MarkKind = 'shape' | 'patch' | 'line' | 'dot' | 'glint' | 'blush';
+/** The ways a drawing or a part of one can move. See motion.ts. */
+export type MotionId =
+  | 'breathe' | 'hop' | 'waddle' | 'sway' | 'tilt' | 'float' | 'swim' | 'rumble' | 'pulse' | 'squish' | 'spin'
+  | 'blink' | 'wag' | 'swing' | 'wave' | 'flap' | 'beat' | 'roll' | 'flicker' | 'fall' | 'rise' | 'drift' | 'look' | 'twinkle' | 'glow';
+/** Marks that move together, around a pivot. */
+export interface Part {
+  motion: MotionId;
+  x: number;
+  y: number;
+  /** How far it travels, for motions that go somewhere. */
+  m: number;
+  /** Seconds. Negative starts part-way through. */
+  delay: number;
+  /** Swings the other way first: the mirrored half of a pair. */
+  back?: boolean;
+}
 export interface Mark {
   kind: MarkKind;
+  /** The moving parts this mark belongs to, outermost first. */
+  parts: readonly Part[];
   pts: Point[];
   closed: boolean;
   fill: string;
@@ -34,6 +52,8 @@ export interface Pen {
   /** Draw twice, mirrored left to right, or draw moved, turned and scaled. */
   mir(draw: () => unknown): void;
   at(x: number, y: number, rot: number, scale: number, draw: () => unknown): void;
+  /** Draw something that moves: around x, y, travelling `m` where the motion goes somewhere. */
+  move(motion: MotionId, x: number, y: number, draw: () => unknown, options?: { m?: number; delay?: number }): void;
   /** A sausage along a path: arms, legs, tails, tubes. `end` tapers the far end. */
   limb(path: string, width: number, fill: string, end?: number): void;
   ring(x: number, y: number, rx: number, ry?: number, weight?: number, color?: string): void;

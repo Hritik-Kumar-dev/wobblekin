@@ -1,7 +1,10 @@
 import { bounds, flatten, parse } from './geometry.ts';
-import type { Drawing, Mark, MarkKind, Pen, Point } from './types.ts';
+import type { Drawing, Mark, MarkKind, Part, Pen, Point } from './types.ts';
 
 export const INK = '#231c35';
+
+/** Motions that lean one way first, so a mirrored part has to lean the other. */
+const MIRRORS = new Set<string>(['waddle', 'sway', 'tilt', 'wag', 'swing', 'wave', 'beat']);
 
 type Matrix = [number, number, number, number, number, number];
 
@@ -9,13 +12,14 @@ type Matrix = [number, number, number, number, number, number];
 export function record(drawing: Drawing, size = 200, keep = false): Mark[] {
   const marks: Mark[] = [];
   let m: Matrix = [1, 0, 0, 1, 0, 0];
+  let parts: readonly Part[] = [];
   const mul = (a: Matrix, b: Matrix): Matrix => [
     a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1],
     a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3],
     a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5],
   ];
   const place = (pts: Point[]): Point[] => pts.map(([x, y, s]) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5], !!s]);
-  const add = (kind: MarkKind, pts: Point[], closed: boolean, fill: string, w = 1) => marks.push({ kind, pts: place(pts), closed, fill, w });
+  const add = (kind: MarkKind, pts: Point[], closed: boolean, fill: string, w = 1) => marks.push({ kind, parts, pts: place(pts), closed, fill, w });
   const within = (next: Matrix, fn: () => unknown) => {
     const keep = m;
     m = mul(m, next);
@@ -49,6 +53,14 @@ export function record(drawing: Drawing, size = 200, keep = false): Mark[] {
       const [c, s] = [Math.cos((rot * Math.PI) / 180) * scale, Math.sin((rot * Math.PI) / 180) * scale];
       within([c, s, -s, c, x, y], fn);
     },
+    move: (motion, x, y, fn, { m: far = 8, delay = 0 } = {}) => {
+      const [[px, py]] = place([[x, y]]);
+      const area = m[0] * m[3] - m[1] * m[2];
+      const outer = parts;
+      parts = [...parts, { motion, x: px, y: py, m: far * Math.sqrt(Math.abs(area)), delay, back: area < 0 && MIRRORS.has(motion) }];
+      fn();
+      parts = outer;
+    },
     limb: (text, w, fill, w2 = w) => {
       const line = flatten(parse(text), false, 14);
       const side = (dir: number): Point[] => line.map(([x, y], i) => {
@@ -81,11 +93,8 @@ export function record(drawing: Drawing, size = 200, keep = false): Mark[] {
       return [x + Math.cos(a) * (i % 2 ? r2 : r1), y + Math.sin(a) * (i % 2 ? r2 : r1), true];
     }), true, fill),
     // little faces
-    eye: (x, y, r = 6) => {
-      pen.dot(x, y, r, r * 1.15);
-      if (r >= 5) pen.glint(x + r * 0.3, y - r * 0.4, r * 0.34);
-    },
-    eyes: (x, y, gap, r) => (pen.eye(x - gap, y, r), pen.eye(x + gap, y, r)),
+    eye: (x, y, r) => pen.move('blink', x, y, () => eye(x, y, r), { delay: -((x * 7 + y * 3) % 40) / 10 }),
+    eyes: (x, y, gap, r) => pen.move('blink', x, y, () => (eye(x - gap, y, r), eye(x + gap, y, r)), { delay: -((x * 7 + y * 3 + gap * 5) % 40) / 10 }),
     shut: (x, y, w = 8, up = 1) => pen.l(`${x - w},${y} ${x},${y + w * 0.6 * up} ${x + w},${y}`),
     smile: (x, y, w = 10, h = w * 0.55) => pen.l(`${x - w},${y} ${x},${y + h} ${x + w},${y}`),
     snout: (x, y, w = 9) => pen.l(`${x - w},${y} ${x - w / 2},${y + w * 0.6} ${x},${y}! ${x + w / 2},${y + w * 0.6} ${x + w},${y}`),
@@ -96,6 +105,11 @@ export function record(drawing: Drawing, size = 200, keep = false): Mark[] {
     blush: (x, y, gap, r = 7, fill = '#ff9bb3') => {
       for (const s of [-1, 1]) add('blush', oval(x + s * gap, y, r, r * 0.65), true, fill);
     },
+  };
+
+  const eye = (x: number, y: number, r = 6) => {
+    pen.dot(x, y, r, r * 1.15);
+    if (r >= 5) pen.glint(x + r * 0.3, y - r * 0.4, r * 0.34);
   };
 
   drawing(pen);
@@ -111,5 +125,10 @@ function fit(marks: Mark[], target: number): Mark[] {
   const longest = Math.max(box.x1 - box.x0, box.y1 - box.y0);
   const s = (target - 32) / longest;
   const [dx, dy] = [target / 2 - ((box.x0 + box.x1) / 2) * s, target / 2 - ((box.y0 + box.y1) / 2) * s];
-  return marks.map((k) => ({ ...k, pts: k.pts.map(([x, y, c]) => [x * s + dx, y * s + dy, c]) }));
+  const moved = new Map<Part, Part>();
+  const part = (p: Part) => {
+    if (!moved.has(p)) moved.set(p, { ...p, x: p.x * s + dx, y: p.y * s + dy, m: p.m * s });
+    return moved.get(p)!;
+  };
+  return marks.map((k) => ({ ...k, parts: k.parts.map(part), pts: k.pts.map(([x, y, c]) => [x * s + dx, y * s + dy, c]) }));
 }

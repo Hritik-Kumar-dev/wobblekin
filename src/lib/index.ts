@@ -1,9 +1,10 @@
 import { CHARACTERS } from './characters.ts';
+import { BODY_MOTIONS, bodyMotion, bodyPart, motionCss } from './motion.ts';
 import { bounds, flatten, rng } from './geometry.ts';
 import { INK, record } from './pen.ts';
 import { CELL, STYLES } from './styles.ts';
 import type { StyleId } from './styles.ts';
-import type { Character, Mark } from './types.ts';
+import type { Character, Mark, MotionId, Part } from './types.ts';
 import './art/animals.ts';
 import './art/nature.ts';
 import './art/food.ts';
@@ -15,8 +16,8 @@ import './art/bits.ts';
 import './art/scenes.ts';
 import './art/wide.ts';
 
-export { STYLES, INK };
-export type { StyleId };
+export { STYLES, INK, BODY_MOTIONS, bodyMotion, motionCss };
+export type { StyleId, MotionId };
 
 /** The types, in shelf order. */
 export const TYPES = ['Hero scenes', 'Section scenes', 'Footer scenes', 'Animals', 'Birds', 'Bugs', 'Sea life', 'Plants', 'Food', 'Characters', 'Monsters', 'People', 'Faces', 'Hands', 'Places', 'Vehicles', 'Weather and sky', 'Objects', 'Scenes', 'Marks'];
@@ -63,8 +64,16 @@ export interface DrawOptions {
   colors?: Record<string, string>;
   /** Line weight, 1 is normal. */
   weight?: number;
-  /** Animate the line, in the styles drawn by hand. */
+  /** Redraw the line three times a second or so, in the styles drawn by hand. */
   wiggle?: boolean;
+  /**
+   * How it moves. On its own each drawing blinks, wags or flaps the way it should; name a motion to
+   * change how the whole body moves, or pass false for a still picture. It is plain CSS, and it stops
+   * for people who ask their device for less motion.
+   */
+  motion?: boolean | MotionId;
+  /** Leave out the motion rules, when the page already has them: see motionCss. */
+  bare?: boolean;
   /** Width in pixels. Left out, the SVG fills its container. */
   size?: number;
   /** Trim the artboard to the drawing, so it can stand on an edge. */
@@ -75,24 +84,36 @@ export interface DrawOptions {
   /** Hide it from screen readers. */
   decorative?: boolean;
 }
+const NONE: readonly Part[] = [];
 /** Draw a character as a standalone SVG string. */
-export function draw(id: string, { style = 'doodle', seed = 1, ink, colors = {}, weight = 1, wiggle = false, size, crop = false, className, accent, decorative = false }: DrawOptions = {}): string {
+export function draw(id: string, { style = 'doodle', seed = 1, ink, colors = {}, weight = 1, wiggle = false, motion = true, bare = false, size, crop = false, className, accent, decorative = false }: DrawOptions = {}): string {
   const look = STYLES[style];
   if (!look) throw new Error(`No style called "${style}"`);
   ink ??= look.ink ?? INK;
   const { size: board, tall } = find(id);
-  const marks = marksOf(id).map((k) => ({ ...k, fill: k.fill === INK ? ink : colors[k.fill] ?? k.fill }));
+  const cell = look.view ? CELL : 1;
+  const still = marksOf(id);
+  const own = motion === true ? bodyMotion(find(id)) : motion || null;
+  const parts = new Map<Mark['parts'], readonly Part[]>();
+  // everything hangs off one part that carries the whole body; a wide scene has no body
+  const body0 = own && !tall ? [bodyPart(own, bounds(still.flatMap((k) => k.pts)), id, -(rng(`${id}/${seed}`)() * 4))] : [];
+  const partsOf = (k: Mark) => {
+    if (motion === false) return NONE;
+    if (!parts.has(k.parts)) parts.set(k.parts, [...body0, ...k.parts]);
+    return parts.get(k.parts)!;
+  };
+  const marks: Mark[] = still.map((k) => ({ ...k, parts: partsOf(k), fill: k.fill === INK ? ink : colors[k.fill] ?? k.fill }));
   const frame = (n: number) => look.draw(marks, { ink, weight, accent, size: board, tall, rand: rng(`${id}/${seed}/${n}`) });
 
   let body = frame(0);
   if (wiggle && look.live) {
     // three drawings of the same thing, flipped through like a flick book
     body = [0, 1, 2].map((n) => {
-      const values = [0, 1, 2].map((i) => (i === n ? 'inline' : 'none')).join(';');
-      return `<g${n ? ' display="none"' : ''}>${frame(n)}<animate attributeName="display" values="${values}" dur=".45s" calcMode="discrete" repeatCount="indefinite"/></g>`;
+      // hidden, not removed: a removed frame would start its motion again every time it came back
+      const values = [0, 1, 2].map((i) => (i === n ? 'visible' : 'hidden')).join(';');
+      return `<g${n ? ' visibility="hidden"' : ''}>${frame(n)}<animate attributeName="visibility" values="${values}" dur=".45s" calcMode="discrete" repeatCount="indefinite"/></g>`;
     }).join('');
   }
-  const cell = look.view ? CELL : 1;
   let [x, y, w, h] = [0, 0, tall ? Math.floor(board / cell) : Math.ceil(board / cell), tall ? Math.floor(tall / cell) : Math.ceil(board / cell)];
   if (crop && !tall) {
     // trim to the drawing, so it can stand on an edge
@@ -103,8 +124,11 @@ export function draw(id: string, { style = 'doodle', seed = 1, ink, colors = {},
     w = Math.ceil(b.x1 / cell) + pad - x;
     h = Math.ceil(b.y1 / cell) + pad - y;
   }
+  const css = bare ? '' : motionCss(body);
+  // moving parts may lean past the artboard; wide scenes are cut off at theirs on purpose
+  const room = motion !== false && !tall ? ' overflow="visible"' : '';
   const extra = look.view ? ' shape-rendering="crispEdges"' : ' stroke-linecap="round" stroke-linejoin="round"';
   const dims = size ? ` width="${size}" height="${Math.round((size * h) / w)}"` : '';
   const says = decorative ? ' aria-hidden="true"' : ` role="img" aria-label="${find(id).name}"`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}"${dims}${className ? ` class="${className}"` : ''} fill="none"${extra}${says}>${body}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}"${dims}${className ? ` class="${className}"` : ''} fill="none"${extra}${room}${says}>${css && `<style>${css}</style>`}${body}</svg>`;
 }

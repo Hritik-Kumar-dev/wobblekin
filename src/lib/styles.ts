@@ -2,6 +2,7 @@ import { bounds, flatten, inside, perimeter, scan, toPath, wobble } from './geom
 import type { Rand, Span } from './geometry.ts';
 import type { Mark, Point, Style, StyleContext } from './types.ts';
 import { deepen, light, mix } from './color.ts';
+import { open } from './motion.ts';
 
 type Attributes = Record<string, string | number>;
 
@@ -48,6 +49,32 @@ function pass(k: Mark, amount: number, rand: Rand, lifts = false): string {
   return toPath([...run, near(a, slip), near(b, slip * 2)], false);
 }
 
+/** Paint the marks in order, with the ones that move together in a group of their own. */
+function sew<T extends { parts: Mark['parts'] }>(marks: T[], paint: (k: T, i: number) => string, cell = 1): string {
+  let out = '';
+  let now: Mark['parts'] = [];
+  marks.forEach((k, i) => {
+    const piece = paint(k, i);
+    if (!piece) return;
+    let same = 0;
+    while (same < now.length && now[same] === k.parts[same]) same++;
+    out += '</g>'.repeat(now.length - same) + k.parts.slice(same).map((p) => open(p, cell)).join('') + piece;
+    now = k.parts;
+  });
+  return out + '</g>'.repeat(now.length);
+}
+
+/** Neighbouring marks that move as one. */
+function together(marks: Mark[]): { parts: Mark['parts']; marks: Mark[] }[] {
+  const runs: { parts: Mark['parts']; marks: Mark[] }[] = [];
+  for (const k of marks) {
+    const last = runs[runs.length - 1];
+    if (last && last.parts.length === k.parts.length && last.parts.every((p, i) => p === k.parts[i])) last.marks.push(k);
+    else runs.push({ parts: k.parts, marks: [k] });
+  }
+  return runs;
+}
+
 const slashes = (k: Mark, color: string, w: number) => {
   const [x, y] = middle(k);
   const h = (bounds(k.pts).y1 - bounds(k.pts).y0) * 0.45;
@@ -55,7 +82,7 @@ const slashes = (k: Mark, color: string, w: number) => {
 };
 
 function doodle(marks: Mark[], { ink, weight, rand }: StyleContext): string {
-  return marks.map((k) => {
+  return sew(marks, (k) => {
     const w = 3.6 * weight;
     if (k.kind === 'shape') {
       const fill = el(toPath(wobble(flatten(k.pts, true, 14), true, 0.9, rand), true), { fill: k.fill });
@@ -64,7 +91,7 @@ function doodle(marks: Mark[], { ink, weight, rand }: StyleContext): string {
     }
     if (k.kind === 'line') return el(pass(k, 0.9, rand), stroke(k.fill, w * k.w));
     return el(toPath(wobble(k.pts, true, 0.7, rand), true), { fill: k.fill });
-  }).join('');
+  });
 }
 
 function crayon(marks: Mark[], { ink, weight, rand, tall }: StyleContext): string {
@@ -90,7 +117,7 @@ function crayon(marks: Mark[], { ink, weight, rand, tall }: StyleContext): strin
     }
     return d ? el(d, stroke(color, width)) : '';
   };
-  return marks.map((k) => {
+  return sew(marks, (k) => {
     const small = perimeter(k.pts, k.closed) < 60;
     if (k.kind === 'line') return el(pass(k, 1.2, rand), stroke(k.fill === ink ? mix(ink, '#ffffff', 0.12) : k.fill, 4.4 * weight * k.w));
     if (k.kind === 'dot' || k.kind === 'glint') return el(toPath(wobble(k.pts, true, 1, rand), true), { fill: k.fill });
@@ -102,12 +129,12 @@ function crayon(marks: Mark[], { ink, weight, rand, tall }: StyleContext): strin
     if (k.kind === 'patch') return base + wax2;
     const edge = deepen(light(k.fill) > 0.97 ? k.fill : wax, 0.5);
     return base + wax2 + el(pass(k, 1.8, rand), stroke(edge, 3.6 * weight)) + (small ? '' : el(pass(k, 2.6, rand), stroke(edge, 1.7 * weight)));
-  }).join('');
+  });
 }
 
 function line(marks: Mark[], { ink, weight, rand }: StyleContext): string {
   const w = 3.4 * weight;
-  return marks.map((k, i) => {
+  return sew(marks, (k, i) => {
     if (k.kind === 'shape' || k.kind === 'patch') {
       const dark = light(k.fill) < 0.28;
       if (k.kind === 'patch' && dark) return el(toPath(k.pts, true), { fill: ink });
@@ -120,7 +147,7 @@ function line(marks: Mark[], { ink, weight, rand }: StyleContext): string {
     if (k.kind === 'line') return el(pass(k, 0.7, rand), stroke(onDark ? '#ffffff' : ink, w * k.w));
     if (k.kind === 'glint') return el(toPath(k.pts, true), { fill: '#ffffff' });
     return el(toPath(k.pts, true), { fill: onDark ? '#ffffff' : ink });
-  }).join('');
+  });
 }
 
 function lino(marks: Mark[], { ink, weight, rand }: StyleContext): string {
@@ -129,7 +156,7 @@ function lino(marks: Mark[], { ink, weight, rand }: StyleContext): string {
   const other = (c: string) => (c === ink ? PAPER : ink);
   const w = 3.2 * weight;
   let lastDot = ink;
-  return marks.map((k, i) => {
+  return sew(marks, (k, i) => {
     const under = tone(beneath(marks, i));
     const d = () => toPath(wobble(flatten(k.pts, k.closed, 18), k.closed, 0.7, rand), k.closed);
     if (k.kind === 'shape') {
@@ -156,31 +183,32 @@ function lino(marks: Mark[], { ink, weight, rand }: StyleContext): string {
     if (k.kind === 'glint') return el(toPath(k.pts, true), { fill: other(lastDot) });
     lastDot = other(under);
     return el(toPath(k.pts, true), { fill: lastDot });
-  }).join('');
+  });
 }
 
 function sticker(marks: Mark[], { ink, weight }: StyleContext): string {
   const w = 5 * weight;
-  const rim = marks.filter((k) => k.kind === 'shape' || k.kind === 'line').map((k) => toPath(k.pts, k.closed)).join('');
-  const edge = (color: string, width: number) => el(rim, { fill: 'none', stroke: color, 'stroke-width': n1(width) });
-  return edge('#cfd3e2', w + 17) + edge('#ffffff', w + 13.5) + marks.map((k) => {
+  const rim = marks.filter((k) => k.kind === 'shape' || k.kind === 'line');
+  const runs = together(rim);
+  const edge = (color: string, width: number) => sew(runs, (run) => el(run.marks.map((k) => toPath(k.pts, k.closed)).join(''), stroke(color, width)));
+  return edge('#cfd3e2', w + 17) + edge('#ffffff', w + 13.5) + sew(marks, (k) => {
     const d = toPath(k.pts, k.closed);
     if (k.kind === 'shape') return el(d, { fill: k.fill, stroke: ink, 'stroke-width': n1(w) });
     if (k.kind === 'line') return el(d, stroke(k.fill, w * 0.85 * k.w));
     return el(d, { fill: k.fill });
-  }).join('');
+  });
 }
 
 function candy(marks: Mark[], { ink, weight }: StyleContext): string {
   const soft = mix(ink, '#7a3f78', 0.45);
-  return marks.map((k) => {
+  return sew(marks, (k) => {
     const d = toPath(k.pts, k.closed);
     const milk = mix(k.fill, '#ffffff', light(k.fill) < 0.3 ? 0.22 : 0.34);
     if (k.kind === 'shape') return el(d, { fill: milk, stroke: deepen(milk, 0.3), 'stroke-width': n1(5.4 * weight) });
     if (k.kind === 'line') return el(d, stroke(k.fill === ink ? soft : milk, 4.6 * weight * k.w));
     if (k.kind === 'dot') return el(d, { fill: soft });
     return el(d, { fill: k.kind === 'glint' ? '#ffffff' : milk });
-  }).join('');
+  });
 }
 
 export const CELL = 200 / 48;
@@ -189,12 +217,15 @@ function pixel(marks: Mark[], { ink, size, tall, bits = false }: StyleContext & 
   const cell = CELL;
   const GRID = Math.ceil(size / cell);
   const ROWS = tall ? Math.ceil(tall / cell) : GRID;
-  const grid: (string | null)[] = Array(GRID * ROWS).fill(null);
+  // parts that move need a grid of their own; outlines are kept track of across all of them
+  const layers = together(marks).map((run) => ({ ...run, grid: Array<string | null>(GRID * ROWS).fill(null) }));
+  let [{ grid }] = layers;
   const rims = new Set<number>();
   const put = (x: number, y: number, c: string) => {
     if (x >= 0 && y >= 0 && x < GRID && y < ROWS) grid[y * GRID + x] = c;
   };
-  for (const k of marks) {
+  for (const layer of layers) for (const k of layer.marks) {
+    grid = layer.grid;
     if (k.kind === 'glint') {
       const b = bounds(k.pts);
       if (b.x1 - b.x0 > 3.4) put(Math.floor(middle(k)[0] / cell), Math.floor(middle(k)[1] / cell), k.fill);
@@ -245,18 +276,24 @@ function pixel(marks: Mark[], { ink, size, tall, bits = false }: StyleContext & 
       }
     }
   }
-  if (bits) {
-    // one-bit screen: ink, paper, and a checker for everything in between
-    grid.forEach((c, i) => {
-      if (!c || c === ink) return;
-      const v = light(c);
-      const checker = ((i % GRID) + Math.floor(i / GRID)) % 2;
-      grid[i] = v > 0.64 || (v > 0.36 && checker) ? '#ffffff' : ink;
-    });
-  }
-  // merge runs, then stack identical runs, one path per colour
+  return sew(layers, ({ grid: cells }) => {
+    if (bits) {
+      // one-bit screen: ink, paper, and a checker for everything in between
+      cells.forEach((c, i) => {
+        if (!c || c === ink) return;
+        const v = light(c);
+        const checker = ((i % GRID) + Math.floor(i / GRID)) % 2;
+        cells[i] = v > 0.64 || (v > 0.36 && checker) ? '#ffffff' : ink;
+      });
+    }
+    return tiles(cells, GRID, ROWS);
+  }, cell);
+}
+
+/** Merge runs of cells, then stack identical runs: one path per colour. */
+function tiles(grid: (string | null)[], GRID: number, ROWS: number): string {
   const paths = new Map<string, string>();
-  const open = new Map<string, Run>();
+  const live = new Map<string, Run>();
   const flush = ([x, y, w, h, c]: Run) => paths.set(c, `${paths.get(c) ?? ''}M${x} ${y}h${w}v${h}h-${w}z`);
   for (let y = 0; y <= ROWS; y++) {
     const row = new Map<string, Run>();
@@ -267,14 +304,14 @@ function pixel(marks: Mark[], { ink, size, tall, bits = false }: StyleContext & 
       if (c) row.set(`${x},${w},${c}`, [x, y, w, 1, c]);
       x += w;
     }
-    for (const [key, run] of open) {
+    for (const [key, run] of live) {
       if (row.has(key)) {
         run[3]++;
         row.set(key, run);
       } else flush(run);
     }
-    open.clear();
-    for (const [key, run] of row) open.set(key, run);
+    live.clear();
+    for (const [key, run] of row) live.set(key, run);
   }
   return [...paths].map(([fill, d]) => el(d, { fill })).join('');
 }
@@ -283,7 +320,7 @@ function pixel(marks: Mark[], { ink, size, tall, bits = false }: StyleContext & 
 function pencil(marks: Mark[], { ink, weight, rand, accent, tall }: StyleContext): string {
   const broad = tall ? 1.8 : 1;
   const w = 3.3 * weight;
-  return marks.map((k, i) => {
+  return sew(marks, (k, i) => {
     const onDark = light(beneath(marks, i)) < 0.28;
     if (k.kind === 'shape' || k.kind === 'patch') {
       const v = light(k.fill);
@@ -310,12 +347,12 @@ function pencil(marks: Mark[], { ink, weight, rand, accent, tall }: StyleContext
     if (k.kind === 'blush') return slashes(k, ink, w * 0.4);
     if (k.kind === 'line') return el(pass(k, 1, rand), stroke(onDark ? '#ffffff' : ink, w * k.w));
     return el(toPath(wobble(k.pts, true, 0.6, rand), true), { fill: k.kind === 'glint' || onDark ? '#ffffff' : ink });
-  }).join('');
+  });
 }
 
 /** Poster flat: no outlines, a deeper band of the same hue on the side away from the light. */
 function flat(marks: Mark[]): string {
-  return marks.map((k) => {
+  return sew(marks, (k) => {
     const d = toPath(k.pts, k.closed);
     if (k.kind === 'line') return el(d, stroke(k.fill, 3.6 * k.w));
     if (k.kind !== 'shape') return el(d, { fill: k.fill });
@@ -343,7 +380,7 @@ function flat(marks: Mark[]): string {
       out += el(toPath([...thin(outer), ...thin(inner).reverse()], true), { fill: shade });
     }
     return out;
-  }).join('');
+  });
 }
 
 const bitmap = (marks: Mark[], o: StyleContext) => pixel(marks, { ...o, bits: true });

@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { head } from '../src/lib/crowd.ts';
-import { STYLES, TYPES, characters, colorsOf, draw } from '../src/lib/index.ts';
+import { BODY_MOTIONS, STYLES, TYPES, characters, colorsOf, draw, motionCss } from '../src/lib/index.ts';
 import type { StyleId } from '../src/lib/index.ts';
 import { FORMATS, componentName, dataUri } from '../src/lib/formats.ts';
+import { wellFormed } from './check-style.ts';
 
 const styles = Object.keys(STYLES) as StyleId[];
 
@@ -11,18 +12,6 @@ test('ids are unique and usable as file, class and component names', () => {
   assert.equal(new Set(characters.map((c) => c.id)).size, characters.length);
   for (const c of characters) assert.match(c.id, /^[a-z]+(-[a-z]+)*$/);
 });
-
-for (const style of styles) {
-  test(`${style}: every character draws clean, self-contained SVG`, () => {
-    for (const { id } of characters) {
-      const svg = draw(id, { style });
-      assert.match(svg, /^<svg .*<\/svg>$/s, id);
-      assert.doesNotMatch(svg, /NaN|undefined|null|Infinity/, id);
-      assert.doesNotMatch(svg, / id=|url\(/, `${id} would clash when pasted twice`);
-      assert.ok(svg.length < (characters.find((c) => c.id === id)!.tall ? 300000 : 95000), `${id} is ${svg.length} characters`);
-    }
-  });
-}
 
 test('every drawing belongs to a type, and no type is empty', () => {
   for (const c of characters) assert.ok(TYPES.includes(c.group), `${c.id}: ${c.group}`);
@@ -50,6 +39,15 @@ test('wiggle adds frames only where a hand drew the line', () => {
   }
 });
 
+test('motion can be changed, switched off, or left to the page', () => {
+  for (const motion of BODY_MOTIONS) assert.match(draw('fox', { motion }), new RegExp(`class="wm-${motion}"`));
+  assert.doesNotMatch(draw('fox', { motion: false }), /wm-|<style|<g/);
+  const bare = draw('fox', { bare: true });
+  assert.doesNotMatch(bare, /<style/);
+  assert.equal(draw('fox').replace(/<style>.*?<\/style>/, ''), bare);
+  assert.match(motionCss(bare), /@keyframes wm-wag/);
+});
+
 test('unknown names say what was wrong', () => {
   assert.throws(() => draw('unicat'), /unicat/);
   assert.throws(() => draw('cat', { style: 'oil' as StyleId }), /oil/);
@@ -61,13 +59,11 @@ test('formats', () => {
   const jsx = FORMATS.react.make(svg, 'sleepy-cat');
   assert.match(jsx, /export function SleepyCat\(props: SVGProps<SVGSVGElement>\)/);
   assert.match(jsx, /aria-label="Sleepy cat" \{\.\.\.props\}>/);
-  assert.doesNotMatch(jsx, /stroke-|shape-rendering/);
+  assert.doesNotMatch(jsx, /stroke-|shape-rendering| class=| style="/);
+  assert.match(jsx, /<style>\{`@keyframes/);
+  assert.match(FORMATS.vue.make(svg, 'sleepy-cat'), /<\/template>\n\n<style>\n@keyframes[\s\S]*<\/style>\n$/);
+  assert.equal(FORMATS.vue.make(svg, 'sleepy-cat').match(/<style>/g)?.length, 1);
   assert.equal(decodeURIComponent(dataUri(svg).split(',').slice(1).join(',')), svg.replace(/"/g, "'"));
 });
 
-test('drawings are well-formed XML, so they work as image files', () => {
-  const tag = /^<(\/?[\w:-]+)((?: [\w:-]+="[^"<]*")*)\s*\/?>$/;
-  for (const svg of [head(), ...styles.flatMap((style) => characters.map((c) => draw(c.id, { style, wiggle: true })))]) {
-    for (const [found] of svg.matchAll(/<(?!style)[^>]+>/g)) assert.match(found, tag);
-  }
-});
+test('the logo is a well-formed image file', () => wellFormed(head(), 'logo'));
