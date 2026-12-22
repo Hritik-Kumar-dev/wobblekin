@@ -1,11 +1,53 @@
-import { draw } from '../lib/index.js';
-import { C } from '../lib/characters.js';
-import { crowd } from '../lib/crowd.js';
-import { light, mix } from '../lib/color.js';
+import { STYLES, draw } from '../lib/index.ts';
+import type { DrawOptions, StyleId } from '../lib/index.ts';
+import { C } from '../lib/characters.ts';
+import { crowd } from '../lib/crowd.ts';
+import { light, mix } from '../lib/color.ts';
 
 export { C, crowd, mix };
 
-export const FONTS = {
+export interface Font {
+  family: string;
+  /** How Google Fonts spells it, with its weights. */
+  google: string;
+}
+export interface Palette { bg: string; ink: string; accent: string; soft: string }
+/** Draws a member of the cast by slot number, or any drawing by id. `map` swaps fills. */
+export type Art = (who: number | string, options?: DrawOptions & { map?: Record<string, string> }) => string;
+export interface SectionContext {
+  p: Palette;
+  art: Art;
+  cast: string[];
+  style: StyleId;
+  /** Whether the background is dark. */
+  dark: boolean;
+}
+export type SectionKind = 'Heroes' | 'Headers' | 'Footers' | 'Calls to action' | 'Features' | 'Pricing and questions' | 'App screens';
+export interface Section {
+  id: string;
+  kind: SectionKind;
+  name: string;
+  tags: string;
+  palette: Palette;
+  /** Default drawings, one per slot, and the style they are drawn in. */
+  cast: string[];
+  style: StyleId;
+  fonts: FontId[];
+  body?: FontId;
+  /** Preview height at 1440 wide. */
+  height: number;
+  /** Something hangs outside the section, so it must not clip. */
+  spill?: boolean;
+  /** Top-level CSS that cannot be nested: keyframes. */
+  after?: string;
+  css(context: SectionContext): string;
+  html(context: SectionContext): string;
+}
+export interface BuildOptions { palette?: Partial<Palette>; style?: StyleId; cast?: string[] }
+export interface Built { id: string; name: string; css: string; html: string; fonts: Font[] }
+
+export type FontId = 'onest' | 'familjen' | 'rozha' | 'bagel' | 'capra' | 'pixel';
+export const FONTS: Record<FontId, Font> = {
   onest: { family: 'Onest', google: 'Onest:wght@400..800' },
   familjen: { family: 'Familjen Grotesk', google: 'Familjen+Grotesk:wght@400..700' },
   rozha: { family: 'Rozha One', google: 'Rozha+One' },
@@ -14,35 +56,40 @@ export const FONTS = {
   pixel: { family: 'Pixelify Sans', google: 'Pixelify+Sans:wght@400..700' },
 };
 
-export const sections = [];
-/**
- * kind, id, name, tags: how it is found.   fonts: keys of FONTS.
- * palette: bg, ink, accent, soft.          cast: default characters, one per slot.
- * style: drawing style of the cast.        height: preview height at 1440 wide.
- */
-export const add = (def) => sections.push({ tags: '', cast: [], fonts: ['onest'], ...def });
+export const sections: Section[] = [];
+const STAND_IN = '#010203';
 
-const luminance = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+type Optional = 'tags' | 'cast' | 'fonts' | 'style';
+export const add = (def: Omit<Section, Optional> & Partial<Pick<Section, Optional>>) => sections.push({ tags: '', cast: [], fonts: ['onest'], style: 'doodle', ...def });
+
+const luminance = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
   .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
   .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
-export const contrast = (a, b) => {
+export const contrast = (a: string, b: string) => {
   const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m);
   return (x + 0.05) / (y + 0.05);
 };
 /** Whichever of the two reads better on this colour. */
-export const on = (hex, dark = '#17131f', pale = '#ffffff') => (contrast(hex, dark) >= contrast(hex, pale) ? dark : pale);
+export const on = (hex: string, dark = '#17131f', pale = '#ffffff') => (contrast(hex, dark) >= contrast(hex, pale) ? dark : pale);
 
-const tidy = (text) => text.replace(/^\n+|\s+$/g, '').replace(/^ {4}/gm, '');
+const tidy = (text: string) => text.replace(/^\n+|\s+$/g, '').replace(/^ {4}/gm, '');
 
-export function build(id, { palette = {}, style, cast = [] } = {}) {
+export function build(id: string, { palette = {}, style, cast = [] }: BuildOptions = {}): Built {
   const s = sections.find((k) => k.id === id);
   if (!s) throw new Error(`No section called "${id}"`);
   const p = { ...s.palette, ...palette };
   const look = style ?? s.style;
   const names = s.cast.map((who, i) => cast[i] ?? who);
-  const art = (who, { map = {}, ...rest } = {}) =>
-    draw(typeof who === 'number' ? names[who] : who, { style: look, crop: true, decorative: true, colors: map, ...rest });
-  const ctx = { p, art, cast: names, on, style: look, dark: light(p.bg) < 0.45 };
+  const art: Art = (who, { map = {}, ...rest } = {}) => {
+    const id = typeof who === 'number' ? names[who] : who;
+    const options = { style: look, crop: true, decorative: true, colors: map, ...rest };
+    // White shapes need a dark outline. A light ink on them would leave a blank silhouette.
+    if (!options.ink || contrast(options.ink, '#ffffff') > 2) return draw(id, options);
+    if (!STYLES[options.style].mono) return draw(id, { ...options, ink: undefined });
+    // One-ink styles turn inside out: light lines around shapes filled with the background.
+    return draw(id, { ...options, ink: STAND_IN }).replaceAll('#ffffff', p.bg).replaceAll(STAND_IN, options.ink);
+  };
+  const ctx: SectionContext = { p, art, cast: names, style: look, dark: light(p.bg) < 0.45 };
   const root = `.wk-${id}`;
   const css = `${root} {
   --bg: ${p.bg};
@@ -69,7 +116,7 @@ ${tidy(s.css(ctx)).replace(/^/gm, '  ')}
 }
 
 // Pieces shared by several sections
-export const nav = (brand, links, cta) => `<header class="wk-nav">
+export const nav = (brand: string, links: string[], cta?: string) => `<header class="wk-nav">
         <a class="wk-brand" href="#">${brand}</a>
         <nav aria-label="Main">${links.map((l) => `<a href="#">${l}</a>`).join('')}</nav>
         ${cta ? `<a class="wk-nav-cta" href="#">${cta}</a>` : ''}
@@ -85,4 +132,4 @@ export const navCss = `
 export const btnCss = (radius = '999px') => `
     .wk-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3.5rem; padding: 0 1.75rem; border: 2px solid var(--ink); border-radius: ${radius}; font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms; }
     .wk-btn:active { transform: scale(0.97); }`;
-export const actions = (main, other) => `<div class="wk-actions"><a class="wk-btn wk-main" href="#">${main}</a>${other ? `<a class="wk-btn" href="#">${other}</a>` : ''}</div>`;
+export const actions = (main: string, other?: string) => `<div class="wk-actions"><a class="wk-btn wk-main" href="#">${main}</a>${other ? `<a class="wk-btn" href="#">${other}</a>` : ''}</div>`;

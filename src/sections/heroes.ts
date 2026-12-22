@@ -1,6 +1,7 @@
-import { C, actions, add, btnCss, crowd, mix, nav, navCss, on } from './kit.js';
+import { C, actions, add, btnCss, crowd, mix, nav, navCss, on } from './kit.ts';
+import type { Art, Palette } from './kit.ts';
 
-const main = (p) => `
+const main = (p: Palette) => `
     display: flex; flex-direction: column;
     @media (min-width: 56.01rem) { min-height: 50rem; }
     .wk-split { flex: 1; }
@@ -31,7 +32,8 @@ add({
     </section>`,
 });
 
-const pile = (art, items) => items.map(([who, x, y, size, turn]) => `<div style="--x:${x}%;--y:${y}%;--s:${size}%;--r:${turn}deg">${art(who)}</div>`).join('\n          ');
+type Placed = [who: number, x: number, y: number, size: number, turn: number];
+const pile = (art: Art, items: Placed[]) => items.map(([who, x, y, size, turn]) => `<div style="--x:${x}%;--y:${y}%;--s:${size}%;--r:${turn}deg">${art(who)}</div>`).join('\n          ');
 add({
   id: 'hero-pile', kind: 'Heroes', name: 'Pixel pile', tags: 'centered agency studio retro black white 8-bit', height: 800, fonts: ['pixel'],
   palette: { bg: '#ffffff', ink: '#111111', accent: '#111111', soft: '#36e0a0' }, style: 'bitmap', cast: ['rocket', 'computer', 'coin', 'gift', 'cat', 'robot', 'globe', 'window', 'trophy', 'chat', 'envelope', 'plant'],

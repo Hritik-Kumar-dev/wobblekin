@@ -1,7 +1,7 @@
-import { C, add, btnCss, crowd, mix, navCss, on } from './kit.js';
+import { add, btnCss, crowd, mix, navCss, on } from './kit.ts';
 
-const links = (list) => list.map((l) => `<a href="#">${l}</a>`).join('');
-const menu = (list) => `<details class="wk-menu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18M3 17h18"/></svg></summary><nav aria-label="Menu">${links(list)}</nav></details>`;
+const links = (list: string[]) => list.map((l) => `<a href="#">${l}</a>`).join('');
+const menu = (list: string[]) => `<details class="wk-menu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18M3 17h18"/></svg></summary><nav aria-label="Menu">${links(list)}</nav></details>`;
 const menuCss = `
     .wk-menu { display: none; }
     .wk-menu summary { display: grid; place-items: center; width: 3rem; height: 3rem; list-style: none; cursor: pointer; }
@@ -124,7 +124,7 @@ add({
 
 /* ── Footers ── */
 
-const cols = (list) => list.map(([title, ...items]) => `<div><h3>${title}</h3><ul>${items.map((l) => `<li><a href="#">${l}</a></li>`).join('')}</ul></div>`).join('\n          ');
+const cols = (list: string[][]) => list.map(([title, ...items]) => `<div><h3>${title}</h3><ul>${items.map((l) => `<li><a href="#">${l}</a></li>`).join('')}</ul></div>`).join('\n          ');
 const colsCss = `
     .wk-cols { display: flex; flex-wrap: wrap; gap: 2rem clamp(2.5rem, 6vw, 6rem); }
     .wk-cols h3 { margin-bottom: 0.5rem; font-size: 1.05rem; font-weight: 700; }
@@ -190,7 +190,7 @@ add({
 add({
   id: 'footer-night', kind: 'Footers', name: 'Lights out', tags: 'dark sleep moon stars calm bedtime', height: 660, fonts: ['capra'],
   palette: { bg: '#1a1440', ink: '#ffffff', accent: '#ffd23f', soft: '#35297a' }, style: 'flat', cast: ['moon', 'sleepy-cat', 'owl'],
-  css: ({ p }) => `${colsCss}
+  css: () => `${colsCss}
     padding-top: 4.5rem;
     .wk-top { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.3fr) auto; gap: 2.5rem; padding: 0 clamp(1.25rem, 6vw, 5.5rem); }
     h2 { font: 400 clamp(3rem, 7vw, 6.5rem)/0.95 Caprasimo, serif; letter-spacing: -0.025em; }

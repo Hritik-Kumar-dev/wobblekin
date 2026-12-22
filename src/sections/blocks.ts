@@ -1,6 +1,7 @@
-import { C, actions, add, btnCss, mix, on } from './kit.js';
+import { actions, add, btnCss, mix, on } from './kit.ts';
+import type { Palette } from './kit.ts';
 
-const main = (p) => `
+const main = (p: Palette) => `
     .wk-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
     .wk-main { background: var(--accent); border-color: var(--accent); color: ${on(p.accent)}; }
     @media (hover: hover) { .wk-main:hover { background: ${mix(p.accent, '#000000', 0.1)}; } }`;
@@ -162,8 +163,7 @@ add({
     <section class="wk-pricing-sizes">
       <h2>Pick your animal</h2>
       <div class="wk-plans">
-        ${[['Mouse', '$0', 'for one person', ['3 projects', '1 GB of files', 'Community help'], '32%', 'Start small'], ['Bear', '$12', 'per person, monthly', ['Unlimited projects', '100 GB of files', 'Replies in a day'], '50%', 'Choose Bear'], ['Elephant', '$49', 'per person, monthly', ['Everything in Bear', 'Never forgets: full history', 'A person to call'], '78%', 'Choose Elephant']]
-          .map(([name, price, unit, list, size, cta], i) => `<div class="wk-plan" style="--s:${size}">${art(i)}<div><h3>${name}</h3><p class="wk-price"><b>${price}</b> ${unit}</p><ul>${list.map((l) => `<li>${l}</li>`).join('')}</ul><a class="wk-btn" href="#">${cta}</a></div></div>`).join('\n        ')}
+        ${([['Mouse', '$0', 'for one person', ['3 projects', '1 GB of files', 'Community help'], '32%', 'Start small'], ['Bear', '$12', 'per person, monthly', ['Unlimited projects', '100 GB of files', 'Replies in a day'], '50%', 'Choose Bear'], ['Elephant', '$49', 'per person, monthly', ['Everything in Bear', 'Never forgets: full history', 'A person to call'], '78%', 'Choose Elephant']] as [name: string, price: string, unit: string, list: string[], size: string, cta: string][]).map(([name, price, unit, list, size, cta], i) => `<div class="wk-plan" style="--s:${size}">${art(i)}<div><h3>${name}</h3><p class="wk-price"><b>${price}</b> ${unit}</p><ul>${list.map((l) => `<li>${l}</li>`).join('')}</ul><a class="wk-btn" href="#">${cta}</a></div></div>`).join('\n        ')}
       </div>
     </section>`,
 });
