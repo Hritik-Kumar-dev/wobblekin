@@ -94,18 +94,18 @@ const TRAVELS = new Set<MotionId>((Object.keys(MOVES) as MotionId[]).filter((k) 
 const n1 = (n: number) => +n.toFixed(1);
 
 /** The opening tag of a part. `cell` turns artboard units into the units of a pixel grid. */
-export function open({ motion, x, y, m, delay, back }: Part, cell = 1): string {
+export function open({ motion, x, y, m, delay, back, who }: Part, cell = 1): string {
   const css = [`transform-origin:${n1(x / cell)}px ${n1(y / cell)}px`];
   if (delay) css.push(`animation-delay:${+delay.toFixed(2)}s`);
   if (back) css.push('animation-direction:alternate-reverse');
   if (cell !== 1) css.push(`animation-timing-function:steps(${MOVES[motion].steps ?? 2})`);
   if (TRAVELS.has(motion)) css.push(`--m:${+(m / cell).toFixed(2)}px`);
-  return `<g class="wm-${motion}" style="${css.join(';')}">`;
+  return `<g class="wm-${motion}"${who ? ` data-who="${who}"` : ''} style="${css.join(';')}">`;
 }
 
-/** The rules for every motion used in this markup. They are the same wherever they are pasted. */
-export function motionCss(markup: string): string {
-  const used = (Object.keys(MOVES) as MotionId[]).filter((k) => markup.includes(`class="wm-${k}"`));
+/** The rules for every motion used in this markup, or for all of them. They are the same wherever they are pasted. */
+export function motionCss(markup?: string): string {
+  const used = (Object.keys(MOVES) as MotionId[]).filter((k) => !markup || markup.includes(`class="wm-${k}"`));
   if (!used.length) return '';
   return `${used.map((k) => `@keyframes wm-${k}{${MOVES[k].frames}}.wm-${k}{animation:wm-${k} ${MOVES[k].run}}`).join('')}@media(prefers-reduced-motion:reduce){[class^=wm-]{animation:none}}`;
 }

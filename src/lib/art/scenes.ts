@@ -8,7 +8,7 @@ const scene = (id: string, name: string, tags: string, draw: (p: Pen, put: Put) 
   // put a drawing from the library into the scene: centre x, centre y, scale
   const put: Put = (who, x, y, s = 0.6, rot = 0) => p.at(x, y, rot, s, () => p.at(-100, -100, 0, 1, () => {
     const c = CHARACTERS.find((k) => k.id === who)!;
-    p.move(standingMotion(c), 100, 186, () => c.draw(p), { m: 5, delay: -((x + y) % 40) / 10 });
+    p.move(standingMotion(c), 100, 186, () => c.draw(p), { m: 5, delay: -((x + y) % 40) / 10, who });
   }));
   draw(p, put);
 }, 420);

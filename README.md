@@ -6,6 +6,7 @@ A library of hand-drawn SVG art and illustrated page sections to copy into your 
 - **Wide scenes:** 13 large drawings made for heroes, page sections and footers. Their background is empty and the ground runs off both sides, so they fill the full width on any colour.
 - **On a page:** every drawing can be seen in place as a hero, section, banner, footer, 404 page, sign-up page, empty screen, launch page or notice, and that section copied.
 - **Sections:** 38 heroes, headers, footers, calls to action, features, pricing tables, app screens and page moments such as 404 and sign-up. Change the colours, swap the characters, then copy as HTML or React.
+- **Motion:** every drawing moves. Tails wag, wings beat, wheels turn, eyes blink. It is CSS inside the SVG, needs no script, and stops for people who ask their device for less motion. Pick another motion, or a still picture, before you copy.
 - **Page builder:** pick a header, hero, middle, call to action and footer, and copy the whole page.
 
     npm install
@@ -15,7 +16,7 @@ A library of hand-drawn SVG art and illustrated page sections to copy into your 
     npm run build    # static site in dist/
     npm run export   # every drawing in svg/, every section in sections/
 
-Sections are plain HTML and nested CSS, scoped to one class, with no scripts. Their typefaces load from Google Fonts. Company names and prices in them are made up: replace them with your own.
+Sections are plain HTML and nested CSS, scoped to one class, with no scripts. `build(id, { motion: false })` leaves the animation out. Their typefaces load from Google Fonts. Company names and prices in them are made up: replace them with your own.
 
 ## How it works
 
@@ -24,16 +25,18 @@ It is strict TypeScript with no framework. React code is copied as TSX.
 - `src/lib/art/`, `src/lib/characters.ts`: each drawing is one short function that places shapes and lines. `pen.ts` lists the instructions.
 - `src/lib/art/wide.ts`: the wide scenes, which stand other drawings on a 1200-wide artboard.
 - `src/lib/styles.ts`: each art style turns those shapes into SVG, so every drawing comes in every style.
+- `src/lib/motion.ts`: the motions, and which drawing uses which. `p.move('wag', x, y, () => ...)` in a drawing makes everything inside it one moving part that turns around x, y.
 - `src/lib/crowd.ts`: the crowd of fluffy faces.
 - `src/sections/`: each section is a palette, a cast and two functions, `css` and `html`.
 - `src/sections/spots.ts`: the sections that take any one drawing.
-- `src/site/`: the website. `index.html`, `art.html` and `sections.html` are its three pages.
+- `src/site/`: the website. `index.html`, `art.html` and `sections.html` are its three pages. `life.ts` holds what responds to the visitor: eyes that follow the pointer, figures to poke, ground that grows things, and the pause button.
 
 ```ts
 import { draw } from './src/lib/index.ts';
 import { build, toHtml, toReact } from './src/sections/index.ts';
 
 draw('fox', { style: 'crayon', seed: 7, colors: { '#ff9a45': '#22aa66' } });
+draw('fox', { motion: 'hop' }); // or false for a still picture
 toReact(build('hero-ride', { cast: ['cyclist', 'fox'], style: 'pencil', palette: { accent: '#e0246f' } }));
 ```
 

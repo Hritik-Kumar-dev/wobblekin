@@ -53,11 +53,11 @@ export function record(drawing: Drawing, size = 200, keep = false): Mark[] {
       const [c, s] = [Math.cos((rot * Math.PI) / 180) * scale, Math.sin((rot * Math.PI) / 180) * scale];
       within([c, s, -s, c, x, y], fn);
     },
-    move: (motion, x, y, fn, { m: far = 8, delay = 0 } = {}) => {
+    move: (motion, x, y, fn, { m: far = 8, delay = 0, who } = {}) => {
       const [[px, py]] = place([[x, y]]);
       const area = m[0] * m[3] - m[1] * m[2];
       const outer = parts;
-      parts = [...parts, { motion, x: px, y: py, m: far * Math.sqrt(Math.abs(area)), delay, back: area < 0 && MIRRORS.has(motion) }];
+      parts = [...parts, { motion, x: px, y: py, m: far * Math.sqrt(Math.abs(area)), delay, back: area < 0 && MIRRORS.has(motion), who }];
       fn();
       parts = outer;
     },

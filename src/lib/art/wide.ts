@@ -19,7 +19,7 @@ const wide = (group: string, id: string, name: string, tags: string, w: number, 
       const b = boxes.get(who) ?? measure(d);
       boxes.set(who, b);
       const [cx, tall] = [(b.x0 + b.x1) / 2, b.y1 - b.y0];
-      p.at(x, foot, rot, height / tall, () => p.at(-cx, -b.y1, 0, 1, () => p.move(standingMotion(c), cx, b.y1, () => d(p), { m: tall * 0.024, delay: -(x % 40) / 10 })));
+      p.at(x, foot, rot, height / tall, () => p.at(-cx, -b.y1, 0, 1, () => p.move(standingMotion(c), cx, b.y1, () => d(p), { m: tall * 0.024, delay: -(x % 40) / 10, who })));
     };
     return draw(p, stand);
   }, w, h);

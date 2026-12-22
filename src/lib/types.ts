@@ -24,6 +24,8 @@ export interface Part {
   delay: number;
   /** Swings the other way first: the mirrored half of a pair. */
   back?: boolean;
+  /** The drawing this part is, when it is a figure standing in a scene. */
+  who?: string;
 }
 export interface Mark {
   kind: MarkKind;
@@ -53,7 +55,7 @@ export interface Pen {
   mir(draw: () => unknown): void;
   at(x: number, y: number, rot: number, scale: number, draw: () => unknown): void;
   /** Draw something that moves: around x, y, travelling `m` where the motion goes somewhere. */
-  move(motion: MotionId, x: number, y: number, draw: () => unknown, options?: { m?: number; delay?: number }): void;
+  move(motion: MotionId, x: number, y: number, draw: () => unknown, options?: { m?: number; delay?: number; who?: string }): void;
   /** A sausage along a path: arms, legs, tails, tubes. `end` tapers the far end. */
   limb(path: string, width: number, fill: string, end?: number): void;
   ring(x: number, y: number, rx: number, ry?: number, weight?: number, color?: string): void;

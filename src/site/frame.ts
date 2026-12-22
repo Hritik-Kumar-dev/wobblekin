@@ -1,5 +1,6 @@
 import type { Palette } from '../sections/index.ts';
 import { faces } from './fonts.ts';
+import { aliveFrame, asleepCss } from './life.ts';
 
 /** Colour sets that suit any section. */
 export const PALETTES: Record<string, Palette> = {
@@ -17,18 +18,21 @@ export function frame({ title, css, html, width, scroll = false }: FrameOptions,
   const f = document.createElement('iframe');
   f.title = title;
   f.width = String(width);
-  f.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${faces}\nhtml{scrollbar-width:none}body{margin:0;background:#fff;${scroll ? '' : 'overflow:hidden'}}i{display:block;border-radius:.75rem;background:#efedf1}</style><style id="css"></style></head><body></body></html>`;
+  f.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${faces}\nhtml{scrollbar-width:none}body{margin:0;background:#fff;${scroll ? '' : 'overflow:hidden'}}i{display:block;border-radius:.75rem;background:#efedf1}${asleepCss}</style><style id="css"></style><style>[data-shown] :is(h1,h1~*){animation-duration:1ms!important;animation-delay:0s!important}</style></head><body></body></html>`;
   f.addEventListener('load', () => {
     const doc = f.contentDocument!;
     fill(f, css, html);
     // it is a picture of a page: links and forms stay put
     for (const type of ['click', 'submit']) doc.addEventListener(type, (e) => (type === 'submit' || (e.target as Element).closest('a')) && e.preventDefault());
     ready?.(f);
+    aliveFrame(f);
   });
   return f;
 }
 export function fill(f: HTMLIFrameElement, css: string, html: string) {
   const doc = f.contentDocument!;
   doc.getElementById('css')!.textContent = css;
+  // words arrive once, not again after every change
+  doc.documentElement.toggleAttribute('data-shown', !!doc.body.firstElementChild);
   doc.body.innerHTML = html;
 }

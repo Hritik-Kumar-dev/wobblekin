@@ -192,6 +192,24 @@ legend { padding: 0; margin-bottom: 0.6rem; font-size: 0.9375rem; font-weight: 6
 .uses [aria-pressed='true'] { background: var(--ink); color: var(--paper); }
 @media (hover: hover) { .uses button:hover:not([aria-pressed='true']) { background: var(--press); } }
 
+/* Life: see life.ts */
+[data-asleep] * { animation-play-state: paused !important; }
+[data-still] * { animation: none !important; }
+.wm-blink { transition: translate 140ms ease-out; }
+[data-who] { cursor: pointer; }
+.sheet-art > svg { cursor: pointer; }
+.still { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; margin: 0 -0.8rem 0 -1.4rem; border-radius: 10px; transition: background-color 160ms, transform 160ms var(--out); }
+.still svg { width: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.still:active { transform: scale(0.97); }
+.who { position: fixed; z-index: 8; display: flex; align-items: center; gap: 0.15rem; padding: 0.25rem 0.25rem 0.25rem 0.9rem; border-radius: 12px; background: #fff; color: var(--ink); box-shadow: 0 0 0 1px rgb(20 22 26 / 0.12), 0 12px 30px -10px rgb(20 22 26 / 0.45); font-size: 0.9375rem; white-space: nowrap; transition: opacity 140ms, scale 140ms var(--out); }
+.who b { margin-right: 0.5rem; font-weight: 600; }
+.who :is(button, a) { display: grid; place-items: center; min-height: 2.5rem; padding: 0 0.75rem; border-radius: 9px; font-weight: 550; }
+@starting-style { .who { opacity: 0; scale: 0.97; } }
+@media (hover: hover) {
+  .who :is(button, a):hover, .still:hover { background: var(--press); }
+}
+.motions { flex-basis: 100%; min-width: 0; display: grid; gap: 0.4rem; margin-bottom: 0.4rem; }
+
 /* A page with the drawing in place */
 .mock { width: 100%; overflow: hidden; border-radius: 12px; background: #fff; color: var(--ink); box-shadow: 0 0 0 1px rgb(20 22 26 / 0.1), 0 30px 60px -28px rgb(20 22 26 / 0.45); }
 .mock-bar { display: flex; align-items: center; justify-content: center; height: 2.4rem; border-bottom: 1px solid var(--line); color: var(--quiet); font-size: 0.8125rem; }

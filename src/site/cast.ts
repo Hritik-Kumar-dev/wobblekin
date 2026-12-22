@@ -1,13 +1,14 @@
 import { FORMATS, dataUri } from '../lib/formats.ts';
 import type { FormatId } from '../lib/formats.ts';
-import { INK, STYLES, TYPES, characters, colorsOf, draw } from '../lib/index.ts';
-import type { CharacterInfo, DrawOptions, StyleId } from '../lib/index.ts';
+import { BODY_MOTIONS, INK, STYLES, TYPES, bodyMotion, characters, colorsOf, draw } from '../lib/index.ts';
+import type { CharacterInfo, DrawOptions, MotionId, StyleId } from '../lib/index.ts';
 import { toHtml, toReact } from '../sections/index.ts';
+import { alive, art as picture, play, poke, quiet } from './life.ts';
 import { looks, styleList } from './looks.ts';
 import { PLACES, builtFor, mock } from './places.ts';
 import type { Mock, PlaceId } from './places.ts';
 import { tint } from './tints.ts';
-import { $, button, calm, choices, copy, well, whenNear, wireDialog } from './ui.ts';
+import { $, button, choices, copy, well, whenNear, wireDialog } from './ui.ts';
 
 interface Tile { tile: HTMLElement; art: HTMLElement; c: CharacterInfo; seen: boolean; text: string }
 const tiles = new Map<string, Tile>();
@@ -23,7 +24,7 @@ let pressStyle: (style: StyleId) => void;
 export function startCast() {
   const countOf = (g: string) => characters.filter((c) => g === 'All' || c.group === g).length;
   pressGroup = choices($('groups'), ['All', ...TYPES].map((g): [string, string] => [g, `${g}<span>${countOf(g)}</span>`]), setGroup);
-  pressStyle = choices($('styles'), styleList.map(([s, label]) => [s, `${draw('cat', { style: s, decorative: true })}<span>${label}</span>`] as const), setStyle);
+  pressStyle = choices($('styles'), styleList.map(([s, label]) => [s, `${picture('cat', { style: s })}<span>${label}</span>`] as const), setStyle);
   for (const type of TYPES) {
     const shelf = document.createElement('section');
     shelf.className = 'type';
@@ -47,13 +48,15 @@ export function startCast() {
     const t: Tile = { tile, art, c, seen: false, text: [c.name, c.group, ...c.tags].join(' ').toLowerCase() };
     tiles.set(c.id, t);
     watch(t);
-    boil(t);
+    greet(t);
+    alive(art);
   }
   const search = $<HTMLInputElement>('find-character');
   search.addEventListener('input', () => {
     state.words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
     filter();
   });
+  alive($('sheet-art'));
   startSheet();
 }
 /** Draw it when it comes near the screen; the old style stays up until then. */
@@ -68,23 +71,22 @@ export function setGroup(g: string) {
   if (scrollY > $('library').offsetTop) $('library').scrollIntoView();
   onChange();
 }
-const paint = (t: Tile, seed = 1) => (t.art.innerHTML = draw(t.c.id, { style: state.style, seed, decorative: true }));
+const paint = (t: Tile, wiggle = false) => (t.art.innerHTML = picture(t.c.id, { style: state.style, wiggle }));
 
-/** Point at a hand-drawn character and it is redrawn a few times a second, like a flick book. */
-function boil(t: Tile) {
-  let timer: ReturnType<typeof setInterval>;
-  let n = 1;
+/** Point at a drawing and it jumps. The ones drawn by hand also wobble, like a flick book. */
+function greet(t: Tile) {
+  let wobbling = false;
   t.art.addEventListener('pointerenter', (e) => {
-    if (e.pointerType !== 'mouse' || calm.matches || !STYLES[state.style].live) return;
-    clearInterval(timer);
-    timer = setInterval(() => {
-      n = (n % 4) + 1;
-      paint(t, n);
-    }, 130);
+    if (e.pointerType !== 'mouse' || quiet() || !t.seen) return;
+    if (STYLES[state.style].live && !t.c.tall) {
+      wobbling = true;
+      paint(t, true);
+    }
+    if (!t.c.tall) poke(t.art, 0.09);
   });
   t.art.addEventListener('pointerleave', () => {
-    clearInterval(timer);
-    if (t.seen) paint(t);
+    if (wobbling) paint(t);
+    wobbling = false;
   });
 }
 
@@ -108,7 +110,7 @@ export function setStyle(s: StyleId) {
 
 /* ── One character ── */
 
-interface Draft { id: string; seed: number; colors: Record<string, string>; ink: string | null; weight: number; wiggle: boolean }
+interface Draft { id: string; seed: number; colors: Record<string, string>; ink: string | null; weight: number; wiggle: boolean; motion: MotionId | 'own' | 'still' }
 let open: Draft | null = null;
 let format: FormatId = 'svg';
 /** Where the drawing is shown: on its own, or in a place on a page. It stays put while you step through. */
@@ -117,13 +119,14 @@ let page: Mock | null = null;
 const FOR_PAGES = { html: ['HTML', toHtml], react: ['React', toReact] } as const;
 let pageFormat: keyof typeof FOR_PAGES = 'html';
 const inkOf = (d: Draft) => d.ink ?? STYLES[state.style].ink ?? INK;
-const options = (d: Draft): DrawOptions => ({ style: state.style, seed: d.seed, colors: d.colors, ink: inkOf(d), weight: d.weight, wiggle: d.wiggle });
+const options = (d: Draft): DrawOptions => ({ style: state.style, seed: d.seed, colors: d.colors, ink: inkOf(d), weight: d.weight, wiggle: d.wiggle, motion: motionOf(d) });
+const motionOf = (d: Draft) => (d.motion === 'own' ? true : d.motion === 'still' ? false : d.motion);
 const nameOf = (d: Draft) => tiles.get(d.id)!.c.name;
 const weight = $<HTMLInputElement>('weight');
 const wiggle = $<HTMLInputElement>('wiggle');
 
 export function show(id: string) {
-  open = { id, seed: 1, colors: {}, ink: null, weight: 1, wiggle: false };
+  open = { id, seed: 1, colors: {}, ink: null, weight: 1, wiggle: false, motion: 'own' };
   $('sheet-name').textContent = nameOf(open);
   $('sheet-art').style.background = tint(tiles.get(id)!.c.group);
   $('sheet-art').classList.toggle('wide', !!tiles.get(id)!.c.tall);
@@ -149,6 +152,14 @@ function controls(open: Draft) {
     well('Ink', inkOf(open), set((v) => (open.ink = v))),
     ...(look.mono ? [] : colorsOf(open.id).slice(0, 7).map((c, i) => well(`Fill ${i + 1}`, open.colors[c] ?? c, set((v) => (open.colors[c] = v))))),
   );
+  // a scene has no body of its own to move, only the figures in it
+  const own = bodyMotion(tiles.get(open.id)!.c);
+  const motions: (readonly [Draft['motion'], string])[] = [['own', 'Its own'], ['still', 'Still'], ...(own ? BODY_MOTIONS.filter((m) => m !== own).map((m) => [m, m[0].toUpperCase() + m.slice(1)] as const) : [])];
+  choices($('sheet-motions'), motions, (m) => {
+    open.motion = m;
+    if (m !== 'still') play();
+    render();
+  })(open.motion);
   weight.value = String(open.weight);
   weight.disabled = !!look.view || state.style === 'flat';
   wiggle.checked = open.wiggle;
@@ -162,13 +173,13 @@ function render() {
     page.show(place, open.id, state.style, inPlace(open));
   } else {
     page = null;
-    $('sheet-art').innerHTML = draw(open.id, options(open));
+    $('sheet-art').innerHTML = picture(open.id, { ...options(open), names: true });
   }
   $('sheet-code').textContent = code(open).text;
   $('sheet-copy').textContent = `Copy ${code(open).label}`;
 }
 /** Only what was changed by hand, so each section can still pick its own ink. */
-const inPlace = (d: Draft): DrawOptions => ({ seed: d.seed, colors: d.colors, weight: d.weight, wiggle: d.wiggle, ...(d.ink ? { ink: d.ink } : {}) });
+const inPlace = (d: Draft): DrawOptions => ({ seed: d.seed, colors: d.colors, weight: d.weight, wiggle: d.wiggle, motion: motionOf(d), ...(d.ink ? { ink: d.ink } : {}) });
 function code(d: Draft) {
   if (!place) return { label: FORMATS[format].label, text: FORMATS[format].make(draw(d.id, options(d)), d.id) };
   const [label, make] = FOR_PAGES[pageFormat];
@@ -216,7 +227,7 @@ function startSheet() {
     if (!open) return;
     const { id } = open;
     const img = new Image();
-    img.src = dataUri(draw(id, { ...options(open), wiggle: false, size: tiles.get(id)!.c.tall ? 2400 : 1024 }));
+    img.src = dataUri(draw(id, { ...options(open), wiggle: false, motion: false, size: tiles.get(id)!.c.tall ? 2400 : 1024 }));
     await img.decode();
     const canvas = Object.assign(document.createElement('canvas'), { width: img.naturalWidth, height: img.naturalHeight });
     canvas.getContext('2d')!.drawImage(img, 0, 0);

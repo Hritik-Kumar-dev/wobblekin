@@ -1,9 +1,10 @@
 import { mix, light } from '../lib/color.ts';
-import { INK, STYLES, draw } from '../lib/index.ts';
+import { INK, STYLES } from '../lib/index.ts';
 import type { StyleId } from '../lib/index.ts';
 import { contrast } from '../sections/index.ts';
+import { alive, art, grows, quiet, regrow, startLife } from './life.ts';
 import { styleList } from './looks.ts';
-import { $, calm, choices, whenNear } from './ui.ts';
+import { $, choices, whenNear } from './ui.ts';
 
 /** The page is one tall drawing: sky, hill, soil, sea, sand. Choosing a style redraws all of it. */
 const AIR: Record<StyleId, [sky: string, sea: string]> = {
@@ -32,11 +33,13 @@ const painters = new Map<HTMLElement, (style: StyleId) => void>();
 /** Draw something now or when it comes near, and again each time the style changes. */
 export function painted(el: HTMLElement, paint: (style: StyleId) => void) {
   painters.set(el, paint);
+  alive(el);
   whenNear(el, () => paint(style));
 }
-export const wideArt = (el: HTMLElement, id: string) => painted(el, (s) => (el.innerHTML = draw(id, { style: s, decorative: true })));
+export const wideArt = (el: HTMLElement, id: string) => painted(el, (s) => (el.innerHTML = art(id, { style: s, names: true })));
 
 function repaint(next: StyleId) {
+  regrow(next, style);
   style = next;
   const root = document.documentElement.style;
   const [sky, sea] = AIR[next];
@@ -53,13 +56,14 @@ function repaint(next: StyleId) {
 }
 
 const SKY: [id: string, x: number, y: number, wide: number][] = [['balloon', 8.5, 12, 7.8], ['cloud', 15.5, 35, 6.6], ['plane', 92.5, 10, 8.4], ['cloud', 87, 33, 7.4]];
-const sky = (s: StyleId, ink?: string) => SKY.map(([id, x, y, w]) => `<span style="left:${x}%;top:${y}%;width:${w}%">${draw(id, { style: s, ink, crop: true, decorative: true })}</span>`).join('')
-  + `<div class="sky-land">${draw('hero-town', { style: s, ink, decorative: true })}</div>`;
+const sky = (s: StyleId, ink?: string) => SKY.map(([id, x, y, w]) => `<span data-who="${id}" style="left:${x}%;top:${y}%;width:${w}%">${art(id, { style: s, ink, crop: true })}</span>`).join('')
+  + `<div class="sky-land">${art('hero-town', { style: s, ink, names: true })}</div>`;
 
 export function startWorld() {
   const stage = $('sky');
   const cut = $<HTMLInputElement>('sky-cut');
   $('sky-line').innerHTML = sky('line', '#14161a');
+  alive($('sky-line'));
   painted($('sky-colour'), (s) => {
     $('sky-colour').innerHTML = sky(s);
     cut.setAttribute('aria-label', `Compare the line drawing with ${STYLES[s].label}`);
@@ -68,7 +72,7 @@ export function startWorld() {
   let turn: ViewTransition | undefined;
   const set = choices($('dock'), styleList, (next) => {
     if (next === style) return;
-    if (!document.startViewTransition || calm.matches) return repaint(next);
+    if (!document.startViewTransition || quiet()) return repaint(next);
     // the new style spreads out from the button that asked for it
     const b = $('dock').querySelector(`[data-value=${next}]`)!.getBoundingClientRect();
     const [x, y] = [b.left + b.width / 2, b.top + b.height / 2];
@@ -90,6 +94,27 @@ export function startWorld() {
     stage.dataset.held = '';
     move();
   });
+  // the handle is dragged; the range input behind it is for the keyboard
+  const grip = stage.querySelector<HTMLElement>('.sky-grip')!;
+  grip.addEventListener('pointerdown', (e) => {
+    grip.setPointerCapture(e.pointerId);
+    stage.dataset.held = '';
+    e.preventDefault();
+  });
+  grip.addEventListener('pointermove', (e) => {
+    if (!grip.hasPointerCapture(e.pointerId)) return;
+    const { left, width } = stage.getBoundingClientRect();
+    cut.value = String(((e.clientX - left) / width) * 100);
+    move();
+  });
+
+  startLife(worldStyle);
+  grows(stage, ['cloud', 'butterfly', 'star', 'balloon', 'bee', 'rainbow', 'comet', 'hummingbird'], (x) => (x < grip.getBoundingClientRect().x ? 'line' : style), { rooted: false, max: 10 });
+  const ground = (selector: string) => document.querySelector<HTMLElement>(selector)!;
+  grows(ground('.grass'), ['tulip', 'mushroom', 'sunflower', 'snail', 'flower', 'bunny', 'sprout', 'hedgehog', 'lavender', 'ladybug', 'cactus', 'chick'], worldStyle);
+  grows(ground('.soil'), ['caterpillar', 'mouse', 'key', 'carrot', 'beetle', 'hamster', 'potion', 'spider'], worldStyle);
+  grows(ground('.sea'), ['fish', 'jellyfish', 'pufferfish', 'octopus', 'seahorse', 'squid', 'crab', 'dolphin', 'starfish', 'submarine'], worldStyle, { rooted: false, from: ground('.shore').clientHeight });
+
   // opens as a line drawing, then the colour slides in
   requestAnimationFrame(() => requestAnimationFrame(move));
 }

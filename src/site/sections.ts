@@ -1,8 +1,9 @@
-import { characters, draw } from '../lib/index.ts';
+import { characters } from '../lib/index.ts';
 import { build, contrast, isWide, kinds, sections, toHtml, toReact } from '../sections/index.ts';
 import type { BuildOptions, Palette, Section, SectionKind } from '../sections/index.ts';
 import { htmlOf, mountView, preview } from './card.ts';
 import { PALETTES, chip, fill } from './frame.ts';
+import { art, play } from './life.ts';
 import { looks } from './looks.ts';
 import { $, button, choices, press, copy, well, wireDialog } from './ui.ts';
 
@@ -106,6 +107,13 @@ export function startStudio() {
   });
   wireDialog($<HTMLDialogElement>('picker'));
   new ResizeObserver(fit).observe($('stage'));
+  const motion = $<HTMLInputElement>('section-motion');
+  motion.addEventListener('change', () => {
+    if (!now) return;
+    now.motion = motion.checked;
+    if (motion.checked) play();
+    refresh();
+  });
   $('section-reset').addEventListener('click', () => now && openStudio(now.id));
   $('toggle-code').addEventListener('click', () => showCode($('section-code').hidden !== false));
   $('section-copy').addEventListener('click', () => {
@@ -197,12 +205,13 @@ function controls(now: Draft) {
     refresh();
   })));
   warn(now.palette);
+  $<HTMLInputElement>('section-motion').checked = now.motion;
 
   const cast = now.cast.length > 0;
   $('cast-field').hidden = $('style-field').hidden = !cast;
   if (!cast) return;
   $('cast-hint').textContent = now.cast.length > 1 ? 'Select one to replace it.' : 'Tap to swap this character for another.';
-  $('slots').replaceChildren(...now.cast.map((who, i) => button(draw(who, { style: now.style }), () => openPicker(now, i), { 'aria-label': `Swap ${characters.find((c) => c.id === who)!.name}` })));
+  $('slots').replaceChildren(...now.cast.map((who, i) => button(art(who, { style: now.style }), () => openPicker(now, i), { 'aria-label': `Swap ${characters.find((c) => c.id === who)!.name}` })));
   $('looks').replaceChildren(...looks(now.cast[0], now.style, (s, i) => {
     now.style = s;
     controls(now);
@@ -222,7 +231,7 @@ function openPicker(now: Draft, slot: number) {
   const wide = isWide(defOf(now.id).cast[slot]);
   const list = [...characters].sort((a, b) => Number(!!b.tall === wide) - Number(!!a.tall === wide)).map((c) => ({
     c,
-    b: button(`${draw(c.id, { style: now.style, decorative: true })}<span>${c.name}</span>`, () => {
+    b: button(`${art(c.id, { style: now.style })}<span>${c.name}</span>`, () => {
       now.cast[slot] = c.id;
       picker.close();
       controls(now);

@@ -1,9 +1,10 @@
 import './fonts.ts';
 import './style.css';
 import './home.css';
-import { TYPES, characters, draw } from '../lib/index.ts';
+import { TYPES, characters } from '../lib/index.ts';
 import { sections, toHtml, toReact } from '../sections/index.ts';
 import { mountView } from './card.ts';
+import { art, nameOf } from './life.ts';
 import { styleList } from './looks.ts';
 import { PLACES, builtFor, mock, sectionFor } from './places.ts';
 import type { PlaceId } from './places.ts';
@@ -12,7 +13,6 @@ import { painted, startWorld, wideArt, worldStyle } from './world.ts';
 
 const counts: Record<string, number> = { art: characters.length, styles: styleList.length, sections: sections.length };
 for (const el of document.querySelectorAll<HTMLElement>('[data-count]')) el.textContent = String(counts[el.dataset.count!]);
-const nameOf = (id: string) => characters.find((c) => c.id === id)!.name;
 
 startWorld();
 
@@ -40,7 +40,7 @@ for (const b of $('place-picks').children) {
   if (characters.find((c) => c.id === id)!.tall) b.className = 'long';
 }
 painted($('place-picks'), (style) => {
-  for (const b of $('place-picks').children) b.innerHTML = draw((b as HTMLElement).dataset.value!, { style, crop: true, decorative: true });
+  for (const b of $('place-picks').children) b.innerHTML = art((b as HTMLElement).dataset.value!, { style, crop: true });
 });
 setPlace(now.place);
 pick(now.id);
@@ -72,7 +72,7 @@ const ends = () => {
 };
 const fillRail = () => {
   const style = worldStyle();
-  rail.innerHTML = characters.filter((c) => c.group === group).map((c) => `<a href="art.html?style=${style}#${c.id}"><span class="${c.id === 'section-burrow' ? 'full' : ''}">${draw(c.id, { style, decorative: true })}</span><b>${c.name}</b></a>`).join('');
+  rail.innerHTML = characters.filter((c) => c.group === group).map((c) => `<a href="art.html?style=${style}#${c.id}"><span class="${c.id === 'section-burrow' ? 'full' : ''}">${art(c.id, { style })}</span><b>${c.name}</b></a>`).join('');
   ends();
 };
 choices($('rail-groups'), GROUPS, (g) => {
@@ -92,7 +92,7 @@ const FACE: Record<string, string> = {
 };
 const types = ['People', ...TYPES.filter((t) => t !== 'People' && FACE[t])];
 painted($('home-types'), (style) => {
-  $('home-types').innerHTML = types.map((type) => `<a href="art.html?style=${style}&type=${encodeURIComponent(type)}">${draw(FACE[type], { style, crop: true, decorative: true })}<b>${type}</b><span>${characters.filter((c) => c.group === type).length} drawings</span></a>`).join('')
-    + `<a href="art.html?style=${style}">${draw('toucan', { style, crop: true, decorative: true })}<b>Everything</b><span>${characters.length} drawings</span></a>`;
+  $('home-types').innerHTML = types.map((type) => `<a href="art.html?style=${style}&type=${encodeURIComponent(type)}">${art(FACE[type], { style, crop: true })}<b>${type}</b><span>${characters.filter((c) => c.group === type).length} drawings</span></a>`).join('')
+    + `<a href="art.html?style=${style}">${art('toucan', { style, crop: true })}<b>Everything</b><span>${characters.length} drawings</span></a>`;
 });
 wideArt($('reef'), 'footer-reef');

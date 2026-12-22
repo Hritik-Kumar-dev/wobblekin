@@ -74,6 +74,8 @@ export interface DrawOptions {
   motion?: boolean | MotionId;
   /** Leave out the motion rules, when the page already has them: see motionCss. */
   bare?: boolean;
+  /** Mark every figure in a scene with data-who="its id", so a page can tell them apart. */
+  names?: boolean;
   /** Width in pixels. Left out, the SVG fills its container. */
   size?: number;
   /** Trim the artboard to the drawing, so it can stand on an edge. */
@@ -85,8 +87,15 @@ export interface DrawOptions {
   decorative?: boolean;
 }
 const NONE: readonly Part[] = [];
+const plain = new WeakMap<Part, Part>();
+/** The same part every time, because marks that share a part are drawn as one group. */
+const nameless = (p: Part) => {
+  if (!p.who) return p;
+  if (!plain.has(p)) plain.set(p, { ...p, who: undefined });
+  return plain.get(p)!;
+};
 /** Draw a character as a standalone SVG string. */
-export function draw(id: string, { style = 'doodle', seed = 1, ink, colors = {}, weight = 1, wiggle = false, motion = true, bare = false, size, crop = false, className, accent, decorative = false }: DrawOptions = {}): string {
+export function draw(id: string, { style = 'doodle', seed = 1, ink, colors = {}, weight = 1, wiggle = false, motion = true, bare = false, names = false, size, crop = false, className, accent, decorative = false }: DrawOptions = {}): string {
   const look = STYLES[style];
   if (!look) throw new Error(`No style called "${style}"`);
   ink ??= look.ink ?? INK;
@@ -99,7 +108,7 @@ export function draw(id: string, { style = 'doodle', seed = 1, ink, colors = {},
   const body0 = own && !tall ? [bodyPart(own, bounds(still.flatMap((k) => k.pts)), id, -(rng(`${id}/${seed}`)() * 4))] : [];
   const partsOf = (k: Mark) => {
     if (motion === false) return NONE;
-    if (!parts.has(k.parts)) parts.set(k.parts, [...body0, ...k.parts]);
+    if (!parts.has(k.parts)) parts.set(k.parts, [...body0, ...(names ? k.parts : k.parts.map(nameless))]);
     return parts.get(k.parts)!;
   };
   const marks: Mark[] = still.map((k) => ({ ...k, parts: partsOf(k), fill: k.fill === INK ? ink : colors[k.fill] ?? k.fill }));
