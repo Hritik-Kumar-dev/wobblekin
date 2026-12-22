@@ -1,9 +1,10 @@
 import { characters, draw } from '../lib/index.ts';
 import { build, contrast, kinds, sections, toHtml, toReact } from '../sections/index.ts';
-import type { BuildOptions, Built, Palette, Section, SectionKind } from '../sections/index.ts';
-import { PALETTES, chip, fill, frame } from './frame.ts';
+import type { BuildOptions, Palette, Section, SectionKind } from '../sections/index.ts';
+import { htmlOf, mountView, preview } from './card.ts';
+import { PALETTES, chip, fill } from './frame.ts';
 import { looks } from './looks.ts';
-import { $, button, choices, press, copy, well, whenNear, wireDialog } from './ui.ts';
+import { $, button, choices, press, copy, well, wireDialog } from './ui.ts';
 
 const WIDTHS = [['390', 'Phone'], ['768', 'Tablet'], ['1440', 'Desktop']] as const;
 type Width = (typeof WIDTHS)[number][0];
@@ -11,13 +12,6 @@ const FORMATS = { html: ['HTML', toHtml], react: ['React', toReact] } as const;
 type Format = keyof typeof FORMATS;
 const channels = ['bg', 'ink', 'accent', 'soft'] as const;
 const NAMES: Record<keyof Palette, string> = { bg: 'Background', ink: 'Text', accent: 'Accent', soft: 'Surface' };
-// previews in one row share a height, so rows line up
-const CROP: Record<SectionKind, number> = { Heroes: 800, Headers: 380, Footers: 750, 'Calls to action': 680, Features: 1030, 'Pricing and questions': 950, 'App screens': 870 };
-
-const skeleton = '<div style="padding:7rem 5.5rem 4rem;display:grid;gap:1.25rem"><i style="width:52%;height:4.5rem"></i><i style="width:38%;height:4.5rem"></i><i style="width:30%;height:1.25rem;margin-top:1rem"></i><i style="width:26%;height:1.25rem"></i></div>';
-const htmlOf = (def: Section, out: Built) => out.html + (def.kind === 'Headers' ? skeleton : '');
-const preview = (def: Section, out: Built, width: number, ready: (f: HTMLIFrameElement) => void) => frame({ title: `${def.name} preview`, css: out.css, html: htmlOf(def, out), width }, ready);
-
 /* ── The shelf ── */
 
 interface Card { card: HTMLElement; open: HTMLElement; def: Section; text: string }
@@ -30,29 +24,17 @@ export function startShelf() {
     filter();
   });
   pick('All');
-  const scaler = new ResizeObserver((entries) => {
-    for (const { target, contentRect } of entries) (target as HTMLElement).style.setProperty('--z', String(contentRect.width / 1440));
-  });
   for (const kind of kinds) {
     const group = document.createElement('section');
     group.className = 'kind';
     group.style.setProperty('--cols', sections.filter((s) => s.kind === kind).length === 3 ? '3' : '2');
     group.innerHTML = `<h3>${kind}</h3><div class="kind-grid"></div>`;
     for (const def of sections.filter((s) => s.kind === kind)) {
-      const height = CROP[kind];
       const card = document.createElement('article');
       card.className = 'card';
       const open = button('<span class="view" inert></span>', () => openStudio(def.id), { class: 'card-open', 'aria-label': `Open ${def.name}` });
       const view = open.firstChild as HTMLElement;
-      view.style.setProperty('--h', String(height));
-      view.style.background = def.palette.bg;
-      scaler.observe(view);
-      whenNear(view, () => view.append(preview(def, build(def.id), 1440, (f) => {
-        f.height = String(height);
-        // shorter sections sit where they would on a page: footers at the bottom, blocks in the middle
-        if (kind !== 'Headers') f.contentDocument!.body.style.cssText = `background:${def.palette.bg};min-height:100vh;display:grid;align-content:${kind === 'Footers' ? 'end' : 'center'}`;
-        f.dataset.ready = '';
-      })));
+      mountView(view, def);
       const row = document.createElement('div');
       row.className = 'card-row';
       row.append(
@@ -219,7 +201,7 @@ function controls(now: Draft) {
   const cast = now.cast.length > 0;
   $('cast-field').hidden = $('style-field').hidden = !cast;
   if (!cast) return;
-  $('cast-hint').textContent = now.cast.length > 1 ? 'Tap a character to swap it for another.' : 'Tap to swap this character for another.';
+  $('cast-hint').textContent = now.cast.length > 1 ? 'Select one to replace it.' : 'Tap to swap this character for another.';
   $('slots').replaceChildren(...now.cast.map((who, i) => button(draw(who, { style: now.style }), () => openPicker(now, i), { 'aria-label': `Swap ${characters.find((c) => c.id === who)!.name}` })));
   $('looks').replaceChildren(...looks(now.cast[0], now.style, (s, i) => {
     now.style = s;

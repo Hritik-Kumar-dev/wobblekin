@@ -3,75 +3,104 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Wobblekin: hand-drawn art and page sections to copy</title>
+    <title>Wobblekin: free SVG illustrations and page sections</title>
     <meta name="description" content="A free library of hand-drawn SVG characters in ten art styles, and ready-made page sections. Copy the code into your website." />
     <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script type="module" src="/src/site/home.ts"></script>
   </head>
   <body class="home">
-    <a class="skip" href="#types">Skip to the art</a>
+    <a class="skip" href="#page-sections">Skip to the page sections</a>
     <header class="top">
-      <a class="logo" href="./" aria-current="page"><img src="/favicon.svg" alt="" width="40" height="40" />Wobblekin</a>
+      <a class="logo" href="./" aria-current="page"><img src="/favicon.svg" alt="" width="30" height="30" />Wobblekin</a>
       <nav aria-label="Main">
-        <a href="art.html">Art</a>
+        <a href="art.html">Illustrations</a>
         <a href="sections.html">Sections</a>
         <a href="https://github.com/Hritik-Kumar-dev/wobblekin">GitHub</a>
       </nav>
     </header>
     <main>
-      <section class="hero" id="top">
-        <canvas class="world" id="world" role="img" aria-label="A hand-drawn town full of animals, food and monsters, partly coloured in with different brushes"></canvas>
+      <section class="hero">
         <div class="hero-text">
-          <h1>Colour in your website.</h1>
-          <p><span data-count="art">305</span> drawings and <span data-count="sections">26</span> page sections, free to copy as code.</p>
+          <h1>Illustrations and page sections, ready to paste</h1>
+          <p><span data-count="art">311</span> SVG drawings in <span data-count="styles">10</span> styles, and <span data-count="sections">26</span> illustrated sections for landing pages. Free for personal and commercial work.</p>
           <div class="hero-actions">
-            <a class="btn solid" href="art.html">Browse the art</a>
-            <a class="btn" href="#build">Build a page</a>
+            <a class="btn solid" href="art.html">Browse illustrations</a>
+            <a class="btn" href="sections.html">See page sections</a>
+          </div>
+        </div>
+        <div class="try" role="group" aria-label="Try an illustration">
+          <div class="try-stage">
+            <div class="try-art" id="try-art"></div>
+            <div class="try-picks" id="try-picks" role="group" aria-label="Drawing"></div>
+          </div>
+          <div class="try-styles" id="try-styles" role="group" aria-label="Style"></div>
+          <div class="try-take">
+            <div class="seg" id="try-formats" role="group" aria-label="Code format"></div>
+            <button type="button" class="btn solid" id="try-copy"></button>
           </div>
         </div>
       </section>
-      <div class="paintbox">
-        <p>Pick a brush and paint the town</p>
-        <div class="brushes" id="brushes" role="group" aria-label="Brush style"></div>
-        <div class="paintbox-end">
-          <button type="button" class="btn" id="world-fill">Paint it all</button>
-          <button type="button" class="btn" id="world-clear">Clear</button>
-        </div>
-      </div>
 
-      <section class="types" id="types">
-        <div class="lead">
-          <h2><span data-count="types">17</span> kinds of thing, drawn <span data-count="styles">10</span> ways</h2>
-          <p>Every drawing comes in every style. Recolour it, then copy it as SVG, React, Vue or CSS.</p>
+      <section id="page-sections">
+        <div class="head">
+          <div>
+            <h2>Page sections with the artwork in place</h2>
+            <p>Heroes, headers, footers, pricing and more. Set your colours, choose the illustration and copy HTML or React.</p>
+          </div>
+          <a class="link" href="sections.html">All <span data-count="sections">26</span> sections</a>
         </div>
-        <div class="wall" id="wall"></div>
+        <div class="kind-grid" id="home-sections"></div>
+      </section>
+
+      <section>
+        <div class="head">
+          <div>
+            <h2>Every drawing in ten styles</h2>
+            <p>Pick the one that fits your brand and the whole library follows it.</p>
+          </div>
+        </div>
+        <div class="sheet-grid" id="home-styles"></div>
+      </section>
+
+      <section id="types">
+        <div class="head">
+          <div>
+            <h2>Browse by type</h2>
+            <p>Recolour a drawing, change its line weight, then copy it or save it as SVG or PNG.</p>
+          </div>
+          <a class="link" href="art.html">All <span data-count="art">311</span> illustrations</a>
+        </div>
+        <div class="kinds" id="home-types"></div>
       </section>
 
       <section class="build" id="build">
         <div class="build-side">
-          <h2>Build a page</h2>
-          <p>Swap the parts until you like it, then copy all of it at once.</p>
+          <h2>Build a whole page</h2>
+          <p>Choose each part, then copy the page as one file.</p>
           <div id="build-slots"></div>
           <div class="palettes" id="build-colours" role="group" aria-label="Page colours"></div>
           <div class="build-take">
             <button type="button" class="btn solid" id="build-html">Copy HTML</button>
             <button type="button" class="btn solid" id="build-react">Copy React</button>
-            <button type="button" class="btn" id="build-shuffle">Surprise me</button>
+            <button type="button" class="btn" id="build-shuffle">Shuffle</button>
           </div>
         </div>
         <div class="browser"><div class="build-stage" id="build-stage"></div></div>
-        <p class="build-more">Want to change one part at a time? <a href="sections.html">Open the <span data-count="sections">26</span> sections</a></p>
+      </section>
+
+      <section>
+        <ul class="facts">
+          <li><h3>Free to use</h3><p>Everything is under the MIT licence, including for commercial projects.</p></li>
+          <li><h3>Nothing to install</h3><p>You copy plain SVG, HTML and CSS, or typed React components. There is no package and no script to load.</p></li>
+          <li><h3>Safe to drop in</h3><p>Each section keeps its styles under its own class name, so it will not change the rest of your page.</p></li>
+        </ul>
       </section>
     </main>
 
-    <footer class="end" id="end">
-      <div class="end-row" id="end-row" aria-hidden="true"></div>
-      <p class="end-name" aria-hidden="true">Wobblekin</p>
-      <div class="end-text">
-        <p>Plain SVG, HTML and CSS under the MIT licence. Nothing to install. Section typefaces load from Google Fonts.</p>
-        <nav aria-label="Footer"><a href="art.html">Art</a><a href="sections.html">Sections</a><a href="https://github.com/Hritik-Kumar-dev/wobblekin">GitHub</a></nav>
-      </div>
+    <footer class="foot">
+      <p>Wobblekin is free and open source under the MIT licence.</p>
+      <nav aria-label="Footer"><a href="art.html">Illustrations</a><a href="sections.html">Sections</a><a href="https://github.com/Hritik-Kumar-dev/wobblekin">GitHub</a></nav>
     </footer>
     <div class="said" id="said" role="status" popover="manual"></div>
   </body>

@@ -6,13 +6,13 @@ import { $, button, calm, choices, copy, whenNear } from './ui.ts';
 const of = (...kinds: SectionKind[]) => sections.filter((s) => kinds.includes(s.kind));
 interface Slot { name: string; list: (Section | null)[]; none?: string }
 const SLOTS: Slot[] = [
-  { name: 'Header', list: [null, ...of('Headers')], none: 'Part of the hero' },
+  { name: 'Header', list: [null, ...of('Headers')], none: 'Built into the hero' },
   { name: 'Hero', list: of('Heroes') },
   { name: 'Middle', list: [...of('Features', 'Pricing and questions'), null], none: 'Nothing' },
   { name: 'Call to action', list: [...of('Calls to action'), null], none: 'Nothing' },
   { name: 'Footer', list: of('Footers') },
 ];
-const START = ['', 'hero-garden', 'features-bento', 'cta-parade', 'footer-crowd'];
+const START = ['', 'hero-garden', 'features-bento', 'cta-maker', 'footer-sea'];
 const state: { at: number[]; palette: string | null } = { at: SLOTS.map((s, i) => Math.max(0, s.list.findIndex((d) => (d?.id ?? '') === START[i]))), palette: null };
 let live: HTMLIFrameElement | null = null;
 

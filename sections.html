@@ -9,12 +9,12 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script type="module" src="/src/site/sections-page.ts"></script>
   </head>
-  <body class="">
+  <body>
     <a class="skip" href="#section-list">Skip to the sections</a>
     <header class="top">
-      <a class="logo" href="./"><img src="/favicon.svg" alt="" width="40" height="40" />Wobblekin</a>
+      <a class="logo" href="./"><img src="/favicon.svg" alt="" width="30" height="30" />Wobblekin</a>
       <nav aria-label="Main">
-        <a href="art.html">Art</a>
+        <a href="art.html">Illustrations</a>
         <a href="sections.html" aria-current="page">Sections</a>
         <a href="https://github.com/Hritik-Kumar-dev/wobblekin">GitHub</a>
       </nav>
@@ -23,16 +23,20 @@
       <section class="shelf" id="sections">
         <div class="shelf-head">
           <h1>Page sections</h1>
-          <p>Open one to change its colours, swap its characters and see it on a phone. The code keeps up.</p>
+          <p>Open a section to change its colours, swap the illustration and check it at phone and tablet size. Then copy it as HTML or React.</p>
         </div>
         <div class="finder">
           <div class="chips" id="kinds" role="group" aria-label="Kind of section"></div>
-          <label class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" /><path d="M13 13l5 5" /></svg><span class="sr">Search sections</span><input id="find-section" type="search" placeholder="Search: login" autocomplete="off" /></label>
+          <label class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" /><path d="M13 13l5 5" /></svg><span class="sr">Search sections</span><input id="find-section" type="search" placeholder="Search sections" autocomplete="off" /></label>
         </div>
         <div id="section-list"></div>
         <p class="nothing" id="no-sections" role="status" hidden></p>
       </section>
     </main>
+    <footer class="foot">
+      <p>Wobblekin is free and open source under the MIT licence.</p>
+      <nav aria-label="Footer"><a href="art.html">Illustrations</a><a href="sections.html">Sections</a><a href="https://github.com/Hritik-Kumar-dev/wobblekin">GitHub</a></nav>
+    </footer>
 
     <dialog class="studio" id="studio" aria-labelledby="studio-name">
       <div class="studio-bar">
@@ -55,7 +59,7 @@
             <p class="warn" id="contrast" role="status" hidden></p>
           </fieldset>
           <fieldset id="cast-field">
-            <legend>Cast</legend>
+            <legend>Illustrations</legend>
             <p class="hint" id="cast-hint"></p>
             <div class="slots" id="slots"></div>
           </fieldset>
@@ -63,7 +67,7 @@
             <legend>Art style</legend>
             <div class="looks" id="looks"></div>
           </fieldset>
-          <button type="button" class="text-btn" id="section-reset">Put everything back</button>
+          <button type="button" class="text-btn" id="section-reset">Reset changes</button>
         </div>
         <div class="take">
           <div class="seg" id="section-formats" role="group" aria-label="Code format"></div>
@@ -75,8 +79,8 @@
 
     <dialog class="picker" id="picker" aria-labelledby="picker-name">
       <div class="picker-head">
-        <h2 id="picker-name">Pick a character</h2>
-        <label class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" /><path d="M13 13l5 5" /></svg><span class="sr">Search characters</span><input id="find-pick" type="search" placeholder="Search: fox, happy" autocomplete="off" autofocus /></label>
+        <h2 id="picker-name">Choose an illustration</h2>
+        <label class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" /><path d="M13 13l5 5" /></svg><span class="sr">Search illustrations</span><input id="find-pick" type="search" placeholder="Search illustrations" autocomplete="off" autofocus /></label>
         <button type="button" class="icon" data-close aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" /></svg></button>
       </div>
       <div class="picks" id="picks"></div>
