@@ -14,7 +14,9 @@ import './art/world.ts';
 import './art/objects.ts';
 import './art/bits.ts';
 import './art/scenes.ts';
-import './art/wide.ts';
+import './art/heroes.ts';
+import './art/bands.ts';
+import './art/footers.ts';
 
 export { STYLES, INK, BODY_MOTIONS, bodyMotion, motionCss };
 export type { StyleId, MotionId };
