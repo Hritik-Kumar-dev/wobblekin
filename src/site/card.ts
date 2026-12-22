@@ -29,3 +29,23 @@ export function mountView(view: HTMLElement, def: Section, height = CROP[def.kin
     f.dataset.ready = '';
   })));
 }
+
+/** Fill a tile of any shape with a live section, laid out for a window `width` pixels wide. */
+export function mountTile(view: HTMLElement, def: Section, width: number) {
+  view.style.background = def.palette.bg;
+  whenNear(view, () => {
+    const { css, html } = build(def.id);
+    const f = frame({ title: `${def.name} preview`, css, html, width }, () => {
+      const small = def.id === 'notice-spot' ? ';justify-items:center' : '';
+      f.contentDocument!.body.style.cssText = `background:${def.palette.bg};min-height:100vh;display:grid;align-content:${def.kind === 'Footers' ? 'end' : 'center'}${small}`;
+      f.dataset.ready = '';
+    });
+    const fit = () => {
+      const z = view.clientWidth / width;
+      f.style.scale = String(z);
+      f.height = String(Math.ceil(view.clientHeight / z));
+    };
+    view.append(f);
+    new ResizeObserver(fit).observe(view);
+  });
+}

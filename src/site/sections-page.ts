@@ -1,10 +1,12 @@
 import './fonts.ts';
 import './style.css';
+import { startFind } from './find.ts';
 import { startLife } from './life.ts';
 import { startBuilder } from './builder.ts';
 import { hasSection, openStudio, startShelf, startStudio, studioId, whenStudioChanges } from './sections.ts';
 
 startLife();
+startFind();
 startShelf();
 startStudio();
 startBuilder();

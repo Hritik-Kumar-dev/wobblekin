@@ -143,6 +143,7 @@ function startIntroductions(styleNow: () => StyleId) {
   document.body.append(card);
   const [name, take, open] = card.children as unknown as [HTMLElement, HTMLButtonElement, HTMLAnchorElement];
   let who = '';
+  let look = styleNow();
   let timer: ReturnType<typeof setTimeout>;
   const later = (fn: () => void, ms: number) => {
     clearTimeout(timer);
@@ -153,7 +154,8 @@ function startIntroductions(styleNow: () => StyleId) {
   const meet = (el: Element) => {
     who = el.getAttribute('data-who')!;
     name.textContent = nameOf(who);
-    open.href = `art.html?style=${styleNow()}#${who}`;
+    look = (el.closest<HTMLElement>('[data-look]')?.dataset.look as StyleId | undefined) ?? styleNow();
+    open.href = `art.html?style=${look}#${who}`;
     card.hidden = false;
     const b = el.getBoundingClientRect();
     const c = card.getBoundingClientRect();
@@ -180,7 +182,7 @@ function startIntroductions(styleNow: () => StyleId) {
   });
   addEventListener('scroll', hide, { passive: true });
   addEventListener('keydown', (e) => e.key === 'Escape' && hide());
-  take.addEventListener('click', () => copy(draw(who, { style: styleNow() }), `Copied ${nameOf(who)} as SVG`));
+  take.addEventListener('click', () => copy(draw(who, { style: look }), `Copied ${nameOf(who)} as SVG`));
 }
 
 export function startLife(styleNow?: () => StyleId) {
@@ -202,65 +204,3 @@ export function startLife(styleNow?: () => StyleId) {
   addEventListener('scroll', () => (looked = 0), { passive: true });
   if (styleNow) startIntroductions(styleNow);
 }
-
-/* ── Click the ground and something grows ── */
-
-/** Fills a ground with whatever suits it, one at a time, where it is clicked. */
-export function grows(ground: HTMLElement, seeds: string[], styleNow: (x: number) => StyleId, { rooted = true, max = 14, from = 0 } = {}) {
-  let next = Math.floor(Math.random() * seeds.length);
-  ground.addEventListener('click', (e) => {
-    if ((e.target as Element).closest('a, button, input, label, h1, h2, h3, p, [data-who], .mock, .view') || getSelection()?.toString()) return;
-    const id = seeds[next++ % seeds.length];
-    const box = ground.getBoundingClientRect();
-    const el = document.createElement('span');
-    el.className = `sprung${rooted ? ' rooted' : ''}`;
-    el.dataset.who = id;
-    el.setAttribute('aria-hidden', 'true');
-    el.style.cssText = `left:${e.clientX - box.left}px;top:${e.clientY - box.top}px`;
-    el.dataset.style = styleNow(e.clientX);
-    el.innerHTML = art(id, { style: styleNow(e.clientX), crop: true });
-    ground.append(el);
-    if (!settle(el, ground, from)) return el.remove();
-    alive(el);
-    const all = ground.querySelectorAll(':scope > .sprung:not(.going)');
-    if (all.length > max) leave(all[0]);
-  });
-}
-const NEARBY = [0, 28, 56, 84, 112, 140].flatMap((far) => (far ? [0, 1, 2, 3, 4, 5, 6, 7] : [0]).map((k) => [Math.cos((k * Math.PI) / 4) * far, Math.sin((k * Math.PI) / 4) * far]));
-/** The nearest spot inside its ground that is clear of the words, smaller if it has to be. False when there is none. */
-function settle(el: HTMLElement, ground: HTMLElement, from: number): boolean {
-  const box = ground.getBoundingClientRect();
-  const words = [...ground.querySelectorAll('h1, h2, h3, p, a, button, .mock')].map((w) => w.getBoundingClientRect());
-  const wide = el.offsetWidth;
-  const at = [parseFloat(el.style.left), parseFloat(el.style.top)];
-  for (const size of [1, 0.75, 0.55]) {
-    el.style.width = `${wide * size}px`;
-    const [w, h] = [el.offsetWidth, el.offsetHeight];
-    // offsets, because the drawing is still growing to its full size
-    const up = el.classList.contains('rooted') ? h : h / 2;
-    for (const [dx, dy] of NEARBY) {
-      const x = Math.max(w / 2 + 4, Math.min(box.width - w / 2 - 4, at[0] + dx));
-      const y = Math.max(up + from + 4, Math.min(box.height - (h - up) - 4, at[1] + dy));
-      const [l, t] = [box.left + x - w / 2, box.top + y - up];
-      if (words.some((r) => r.left < l + w && r.right > l && r.top < t + h && r.bottom > t)) continue;
-      el.style.left = `${x}px`;
-      el.style.top = `${y}px`;
-      return true;
-    }
-  }
-  return false;
-}
-function leave(el: Element) {
-  el.classList.add('going');
-  const done = () => (eyelid.unobserve(el), awake.delete(el), el.remove());
-  if (quiet()) done();
-  else setTimeout(done, 260);
-}
-/** Redraw what has grown when the page changes style. */
-export const regrow = (style: StyleId, from: StyleId) => {
-  for (const el of document.querySelectorAll<HTMLElement>('.sprung')) {
-    if (el.dataset.style !== from) continue; // it grew on the line drawing's side
-    el.dataset.style = style;
-    el.innerHTML = art(el.dataset.who!, { style, crop: true });
-  }
-};

@@ -1,98 +1,182 @@
 import './fonts.ts';
 import './style.css';
 import './home.css';
-import { TYPES, characters } from '../lib/index.ts';
-import { sections, toHtml, toReact } from '../sections/index.ts';
-import { mountView } from './card.ts';
-import { art, nameOf } from './life.ts';
+import { FORMATS } from '../lib/formats.ts';
+import { BODY_MOTIONS, INK, STYLES, TYPES, bodyMotion, characters, colorsOf, draw } from '../lib/index.ts';
+import type { DrawOptions, MotionId, StyleId } from '../lib/index.ts';
+import { build, sections, toHtml, toReact } from '../sections/index.ts';
+import { benchStyle, startBench } from './bench.ts';
+import { mountTile } from './card.ts';
+import { startFind } from './find.ts';
+import { alive, art, nameOf, play, startLife } from './life.ts';
 import { styleList } from './looks.ts';
-import { PLACES, builtFor, mock, sectionFor } from './places.ts';
-import type { PlaceId } from './places.ts';
-import { $, choices, copy } from './ui.ts';
-import { painted, startWorld, wideArt, worldStyle } from './world.ts';
+import { PLACES, builtFor, mock } from './places.ts';
+import type { Mock, PlaceId } from './places.ts';
+import { tint } from './tints.ts';
+import { $, button, choices, copy, well, whenNear } from './ui.ts';
 
-const counts: Record<string, number> = { art: characters.length, styles: styleList.length, sections: sections.length };
+const counts: Record<string, number> = { art: characters.length, sections: sections.length };
 for (const el of document.querySelectorAll<HTMLElement>('[data-count]')) el.textContent = String(counts[el.dataset.count!]);
+const infoOf = (id: string) => characters.find((c) => c.id === id)!;
+const copySvg = (id: string, style: StyleId) => copy(FORMATS.svg.make(draw(id, { style }), id), `Copied ${nameOf(id)} in ${STYLES[style].label} as SVG`);
+const options = (list: readonly (readonly [value: string, label: string])[]) => list.map(([v, label]) => `<option value="${v}">${label}</option>`).join('');
 
-startWorld();
+startLife(benchStyle);
+startFind();
+startBench();
+alive($('cast'));
+alive($('bench-view'));
 
-/* ── A drawing on a page ── */
+/* ── The wall: real sections, each laid out for a window that suits its tile ── */
 
-const PICKS = ['hero-big-friend', 'footer-long-cat', 'section-road', 'cyclist', 'robot', 'fox', 'octopus', 'cactus'];
-const now: { place: PlaceId; id: string } = { place: 'hero', id: PICKS[0] };
-const page = mock();
-$('place-page').append(page.el);
-const show = () => {
-  page.show(now.place, now.id, worldStyle());
-  $<HTMLAnchorElement>('place-edit').href = `sections.html#${sectionFor(now.place, now.id)}`;
-};
-const setPlace = choices($('places'), PLACES.map((p) => [p.id, `<b>${p.label}</b><span>${p.hint}</span>`] as const), (id) => {
-  now.place = id;
-  show();
-});
-const pick = choices($('place-picks'), PICKS.map((id) => [id, ''] as const), (id) => {
-  now.id = id;
-  show();
-});
-for (const b of $('place-picks').children) {
-  const id = (b as HTMLElement).dataset.value!;
-  b.setAttribute('aria-label', nameOf(id));
-  if (characters.find((c) => c.id === id)!.tall) b.className = 'long';
-}
-painted($('place-picks'), (style) => {
-  for (const b of $('place-picks').children) b.innerHTML = art((b as HTMLElement).dataset.value!, { style, crop: true });
-});
-setPlace(now.place);
-pick(now.id);
-painted($('place-page'), show);
-for (const [id, label, make] of [['place-html', 'HTML', toHtml], ['place-react', 'React', toReact]] as const) {
-  $(id).addEventListener('click', () => copy(make(builtFor(now.place, now.id, worldStyle())), `Copied the section with ${nameOf(now.id)} as ${label}`));
-}
-
-for (const id of ['hero-garden', 'pricing-sizes', 'footer-sea']) {
+const WALL: [id: string, size: string, width: number][] = [
+  ['hero-ride', 'w8', 1440], ['signin-peek', 'w4', 760],
+  ['pricing-sizes', 'w7', 1440], ['notice-spot', 'w5 short', 640], ['header-pill', 'w5 short', 900],
+  ['lost-404', 'w5', 900], ['footer-sit', 'w7', 1240],
+];
+for (const [id, size, width] of WALL) {
   const def = sections.find((s) => s.id === id)!;
-  const card = document.createElement('a');
-  card.className = 'card-open';
-  card.href = `sections.html#${id}`;
-  card.innerHTML = `<span class="view" inert></span><span class="card-row"><b>${def.name}</b></span>`;
-  $('home-sections').append(card);
-  mountView(card.firstElementChild as HTMLElement, def, 900);
+  const tile = document.createElement('article');
+  tile.className = `tile ${size}`;
+  const link = document.createElement('a');
+  link.href = `sections.html#${id}`;
+  link.className = 'tile-view';
+  link.setAttribute('aria-label', `Open ${def.name}`);
+  link.innerHTML = '<span class="tile-page" inert></span>';
+  const row = document.createElement('div');
+  row.className = 'tile-row';
+  row.innerHTML = `<h3>${def.name}</h3><span>${def.kind}</span>`;
+  for (const [label, make] of [['HTML', toHtml], ['React', toReact]] as const) {
+    row.append(button(label, () => copy(make(build(id)), `Copied ${def.name} as ${label}`), { class: 'text-btn', 'aria-label': `Copy ${def.name} as ${label}` }));
+  }
+  tile.append(link, row);
+  $('wall-tiles').append(tile);
+  mountTile(link.firstElementChild as HTMLElement, def, width);
 }
 
-/* ── Underground: the wide scenes ── */
+/* ── The variant sheet ── */
 
-wideArt($('burrow'), 'section-burrow');
-const rail = $('rail');
-const GROUPS = [['Hero scenes', 'For heroes'], ['Section scenes', 'For sections'], ['Footer scenes', 'For footers']] as const;
-type Group = (typeof GROUPS)[number][0];
-let group: Group = 'Hero scenes';
-const ends = () => {
-  $<HTMLButtonElement>('rail-back').disabled = rail.scrollLeft < 8;
-  $<HTMLButtonElement>('rail-on').disabled = rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 8;
-};
-const fillRail = () => {
-  const style = worldStyle();
-  rail.innerHTML = characters.filter((c) => c.group === group).map((c) => `<a href="art.html?style=${style}#${c.id}"><span class="${c.id === 'section-burrow' ? 'full' : ''}">${art(c.id, { style })}</span><b>${c.name}</b></a>`).join('');
-  ends();
-};
-choices($('rail-groups'), GROUPS, (g) => {
-  group = g;
-  rail.scrollLeft = 0;
-  fillRail();
-})(group);
-painted(rail, fillRail);
-for (const by of [-1, 1]) $(by < 0 ? 'rail-back' : 'rail-on').addEventListener('click', () => rail.scrollBy({ left: by * rail.firstElementChild!.clientWidth, behavior: 'smooth' }));
-rail.addEventListener('scroll', ends, { passive: true });
-
-/* ── The sea: every type ── */
-
-const FACE: Record<string, string> = {
-  Animals: 'red-panda', Birds: 'flamingo', Bugs: 'bee', 'Sea life': 'whale', Plants: 'cactus', Food: 'burger', Characters: 'robot', Monsters: 'monster', People: 'reader',
-  Faces: 'starstruck', Hands: 'heart-hands', Places: 'castle', Vehicles: 'bus', 'Weather and sky': 'sun', Objects: 'camera', Scenes: 'scene-camp', Marks: 'sparkles',
-};
-const types = ['People', ...TYPES.filter((t) => t !== 'People' && FACE[t])];
-painted($('home-types'), (style) => {
-  $('home-types').innerHTML = types.map((type) => `<a href="art.html?style=${style}&type=${encodeURIComponent(type)}">${art(FACE[type], { style, crop: true })}<b>${type}</b><span>${characters.filter((c) => c.group === type).length} drawings</span></a>`).join('')
-    + `<a href="art.html?style=${style}">${art('toucan', { style, crop: true })}<b>Everything</b><span>${characters.length} drawings</span></a>`;
+const ROWS = ['cat', 'maker', 'monster', 'flamingo', 'burger', 'bus'];
+whenNear($('matrix'), () => {
+  $('matrix').innerHTML = `<thead><tr><td></td>${styleList.map(([, label]) => `<th scope="col">${label}</th>`).join('')}</tr></thead><tbody>${ROWS.map((id) =>
+    `<tr><th scope="row">${nameOf(id)}</th>${styleList.map(([s, label]) => `<td><button type="button" data-id="${id}" data-style="${s}" aria-label="Copy ${nameOf(id)} in ${label}">${art(id, { style: s, crop: true })}</button></td>`).join('')}</tr>`).join('')}</tbody>`;
+  alive($('matrix'));
 });
-wideArt($('reef'), 'footer-reef');
+$('matrix').addEventListener('click', (e) => {
+  const b = (e.target as Element).closest<HTMLElement>('button');
+  if (b) copySvg(b.dataset.id!, b.dataset.style as StyleId);
+});
+
+/* ── The grid of drawings ── */
+
+const grid = { type: 'Animals', style: 'flat' as StyleId };
+const fillGrid = () => {
+  $('grid').innerHTML = characters.filter((c) => c.group === grid.type).map((c) => `<button type="button" data-id="${c.id}" aria-label="Copy ${c.name} as SVG"${c.tall ? ' class="long"' : ''}>${art(c.id, { style: grid.style, crop: true })}<span>${c.name}</span></button>`).join('');
+  $<HTMLAnchorElement>('grid-all').href = `art.html?style=${grid.style}&type=${encodeURIComponent(grid.type)}`;
+};
+choices($('grid-types'), [...TYPES].sort((a, b) => Number(a.endsWith(' scenes')) - Number(b.endsWith(' scenes'))).map((t) => [t, `${t} <span>${characters.filter((c) => c.group === t).length}</span>`] as const), (t) => {
+  grid.type = t;
+  fillGrid();
+})(grid.type);
+const gridStyle = $<HTMLSelectElement>('grid-style');
+gridStyle.innerHTML = options(styleList);
+gridStyle.value = grid.style;
+gridStyle.addEventListener('change', () => {
+  grid.style = gridStyle.value as StyleId;
+  fillGrid();
+});
+whenNear($('grid'), fillGrid);
+alive($('grid'));
+$('grid').addEventListener('click', (e) => {
+  const b = (e.target as Element).closest<HTMLElement>('button');
+  if (b) copySvg(b.dataset.id!, grid.style);
+});
+
+/* ── One drawing, every option ── */
+
+const PICKS = ['dog', 'guitarist', 'dragon', 'whale', 'sunflower', 'windmill', 'camera', 'hero-town'];
+const fresh = () => ({ style: 'doodle' as StyleId, motion: 'own', colors: {} as Record<string, string>, ink: '', weight: 1, wiggle: false, place: '' as PlaceId | '' });
+let id = PICKS[0];
+let set = fresh();
+let page: Mock | null = null;
+const place = $<HTMLSelectElement>('try-place');
+const style = $<HTMLSelectElement>('try-style');
+const motion = $<HTMLSelectElement>('try-motion');
+const weight = $<HTMLInputElement>('try-weight');
+const wiggle = $<HTMLInputElement>('try-wiggle');
+const chosen = (): DrawOptions => ({
+  colors: set.colors, weight: set.weight, wiggle: set.wiggle, motion: set.motion === 'own' ? true : set.motion === 'still' ? false : (set.motion as MotionId), ...(set.ink ? { ink: set.ink } : {}),
+});
+function showOne() {
+  const host = $('try-art');
+  host.style.background = tint(infoOf(id).group);
+  host.dataset.look = set.style;
+  host.classList.toggle('wide', !!infoOf(id).tall);
+  if (set.place) {
+    if (!page) host.replaceChildren((page = mock()).el);
+    page.show(set.place, id, set.style, chosen());
+  } else {
+    page = null;
+    host.innerHTML = art(id, { style: set.style, ...chosen(), names: true });
+  }
+  $('try-copy').textContent = set.place ? 'Copy HTML' : 'Copy SVG';
+}
+function controls() {
+  const look = STYLES[set.style];
+  const own = bodyMotion(infoOf(id));
+  place.value = set.place;
+  style.value = set.style;
+  motion.innerHTML = options([['own', 'Its own'], ['still', 'Still'], ...(own ? BODY_MOTIONS.filter((m) => m !== own).map((m) => [m, m[0].toUpperCase() + m.slice(1)] as const) : [])]);
+  motion.value = set.motion;
+  weight.value = String(set.weight);
+  weight.disabled = !!look.view || set.style === 'flat';
+  wiggle.checked = set.wiggle;
+  wiggle.disabled = !look.live;
+  $('try-wells').replaceChildren(
+    well('Ink', set.ink || look.ink || INK, (v) => (set.ink = v, showOne())),
+    ...(look.mono ? [] : colorsOf(id).slice(0, 5).map((c, i) => well(`Fill ${i + 1}`, set.colors[c] ?? c, (v) => (set.colors[c] = v, showOne())))),
+  );
+}
+const change = (el: HTMLElement, type: string, fn: () => void, redo = false) => el.addEventListener(type, () => {
+  fn();
+  if (redo) controls();
+  showOne();
+});
+place.innerHTML = options([['', 'Nothing, just the drawing'], ...PLACES.map((p) => [p.id, p.label] as const)]);
+style.innerHTML = options(styleList);
+change(place, 'change', () => (set.place = place.value as PlaceId | ''));
+change(style, 'change', () => (set.style = style.value as StyleId), true);
+change(motion, 'change', () => {
+  set.motion = motion.value;
+  if (set.motion !== 'still') play();
+});
+change(weight, 'input', () => (set.weight = Number(weight.value)));
+change(wiggle, 'change', () => (set.wiggle = wiggle.checked));
+change($('try-reset'), 'click', () => (set = fresh()), true);
+choices($('try-picks'), PICKS.map((k) => [k, ''] as const), (k) => {
+  id = k;
+  set = { ...set, colors: {}, motion: 'own' };
+  controls();
+  showOne();
+})(id);
+for (const b of $('try-picks').children) {
+  const k = (b as HTMLElement).dataset.value!;
+  b.setAttribute('aria-label', nameOf(k));
+  b.innerHTML = art(k, { style: 'flat', crop: true, motion: false });
+  if (infoOf(k).tall) b.className = 'long';
+}
+const take = (react: boolean) => () => {
+  const label = react ? 'React' : set.place ? 'HTML' : 'SVG';
+  const text = set.place
+    ? (react ? toReact : toHtml)(builtFor(set.place, id, set.style, chosen()))
+    : FORMATS[react ? 'react' : 'svg'].make(draw(id, { style: set.style, ...chosen() }), id);
+  copy(text, set.place ? `Copied the section with ${nameOf(id)} as ${label}` : `Copied ${nameOf(id)} as ${label}`);
+};
+$('try-copy').addEventListener('click', take(false));
+$('try-react').addEventListener('click', take(true));
+controls();
+whenNear($('try-art'), showOne);
+alive($('try-art'));
+
+whenNear($('close-art'), () => ($('close-art').innerHTML = art('footer-garden', { style: 'flat', names: true })));
+alive($('close-art'));

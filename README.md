@@ -29,7 +29,7 @@ It is strict TypeScript with no framework. React code is copied as TSX.
 - `src/lib/crowd.ts`: the crowd of fluffy faces.
 - `src/sections/`: each section is a palette, a cast and two functions, `css` and `html`.
 - `src/sections/spots.ts`: the sections that take any one drawing.
-- `src/site/`: the website. `index.html`, `art.html` and `sections.html` are its three pages. `life.ts` holds what responds to the visitor: eyes that follow the pointer, figures to poke, ground that grows things, and the pause button.
+- `src/site/`: the website. `index.html`, `art.html` and `sections.html` are its three pages. `life.ts` holds what responds to the visitor: eyes that follow the pointer, figures to poke, and the pause button. `bench.ts` is the workbench at the top of the home page, `find.ts` the search box (Ctrl K) on every page.
 
 ```ts
 import { draw } from './src/lib/index.ts';

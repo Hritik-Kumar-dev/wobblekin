@@ -2,10 +2,12 @@ import './fonts.ts';
 import './style.css';
 import { TYPES } from '../lib/index.ts';
 import { styleList } from './looks.ts';
+import { startFind } from './find.ts';
 import { startLife } from './life.ts';
 import { castState, hasCharacter, setGroup, setStyle, show, startCast, whenCastChanges } from './cast.ts';
 
 startLife();
+startFind();
 startCast();
 
 // Links: art.html?type=Birds&style=crayon#flamingo
