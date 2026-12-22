@@ -1,4 +1,4 @@
-import instrument from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
+import instrument from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wdth-normal.woff2?url';
 import onest from '@fontsource-variable/onest/files/onest-latin-wght-normal.woff2?url';
 import familjen from '@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2?url';
 import pixel from '@fontsource-variable/pixelify-sans/files/pixelify-sans-latin-wght-normal.woff2?url';
@@ -12,5 +12,5 @@ export const faces = [
   ['Rozha One', rozha, '400'], ['Bagel Fat One', bagel, '400'], ['Caprasimo', capra, '400'],
 ].map(([name, url, weight]) => `@font-face{font-family:'${name}';src:url('${new URL(url, location.href).href}') format('woff2');font-weight:${weight};font-display:swap}`).join('\n');
 
-const own = `@font-face{font-family:'Instrument Sans';src:url('${new URL(instrument, location.href).href}') format('woff2');font-weight:400 700;font-display:swap}`;
+const own = `@font-face{font-family:'Instrument Sans';src:url('${new URL(instrument, location.href).href}') format('woff2');font-weight:400 700;font-stretch:75% 100%;font-display:swap}`;
 document.head.append(Object.assign(document.createElement('style'), { textContent: `${own}\n${faces}` }));

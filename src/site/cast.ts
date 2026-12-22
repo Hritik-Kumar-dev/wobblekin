@@ -2,7 +2,10 @@ import { FORMATS, dataUri } from '../lib/formats.ts';
 import type { FormatId } from '../lib/formats.ts';
 import { INK, STYLES, TYPES, characters, colorsOf, draw } from '../lib/index.ts';
 import type { CharacterInfo, DrawOptions, StyleId } from '../lib/index.ts';
+import { toHtml, toReact } from '../sections/index.ts';
 import { looks, styleList } from './looks.ts';
+import { PLACES, builtFor, mock } from './places.ts';
+import type { Mock, PlaceId } from './places.ts';
 import { tint } from './tints.ts';
 import { $, button, calm, choices, copy, well, whenNear, wireDialog } from './ui.ts';
 
@@ -25,7 +28,7 @@ export function startCast() {
     const shelf = document.createElement('section');
     shelf.className = 'type';
     shelf.style.setProperty('--tint', tint(type));
-    shelf.innerHTML = `<h2>${type}</h2><div class="people${type === 'Scenes' ? ' big' : ''}"></div>`;
+    shelf.innerHTML = `<h2>${type}</h2><div class="people${type === 'Scenes' ? ' big' : type.endsWith(' scenes') ? ' wide' : ''}"></div>`;
     shelves.set(type, shelf);
     $('cast-list').append(shelf);
   }
@@ -108,6 +111,11 @@ export function setStyle(s: StyleId) {
 interface Draft { id: string; seed: number; colors: Record<string, string>; ink: string | null; weight: number; wiggle: boolean }
 let open: Draft | null = null;
 let format: FormatId = 'svg';
+/** Where the drawing is shown: on its own, or in a place on a page. It stays put while you step through. */
+let place: PlaceId | null = null;
+let page: Mock | null = null;
+const FOR_PAGES = { html: ['HTML', toHtml], react: ['React', toReact] } as const;
+let pageFormat: keyof typeof FOR_PAGES = 'html';
 const inkOf = (d: Draft) => d.ink ?? STYLES[state.style].ink ?? INK;
 const options = (d: Draft): DrawOptions => ({ style: state.style, seed: d.seed, colors: d.colors, ink: inkOf(d), weight: d.weight, wiggle: d.wiggle });
 const nameOf = (d: Draft) => tiles.get(d.id)!.c.name;
@@ -118,6 +126,7 @@ export function show(id: string) {
   open = { id, seed: 1, colors: {}, ink: null, weight: 1, wiggle: false };
   $('sheet-name').textContent = nameOf(open);
   $('sheet-art').style.background = tint(tiles.get(id)!.c.group);
+  $('sheet-art').classList.toggle('wide', !!tiles.get(id)!.c.tall);
   const dialog = $<HTMLDialogElement>('sheet');
   if (!dialog.open) dialog.showModal();
   controls(open);
@@ -148,16 +157,38 @@ function controls(open: Draft) {
 }
 function render() {
   if (!open) return;
-  const svg = draw(open.id, options(open));
-  $('sheet-art').innerHTML = svg;
-  $('sheet-code').textContent = FORMATS[format].make(svg, open.id);
-  $('sheet-copy').textContent = `Copy ${FORMATS[format].label}`;
+  if (place) {
+    if (!page) $('sheet-art').replaceChildren((page = mock()).el);
+    page.show(place, open.id, state.style, inPlace(open));
+  } else {
+    page = null;
+    $('sheet-art').innerHTML = draw(open.id, options(open));
+  }
+  $('sheet-code').textContent = code(open).text;
+  $('sheet-copy').textContent = `Copy ${code(open).label}`;
+}
+/** Only what was changed by hand, so each section can still pick its own ink. */
+const inPlace = (d: Draft): DrawOptions => ({ seed: d.seed, colors: d.colors, weight: d.weight, wiggle: d.wiggle, ...(d.ink ? { ink: d.ink } : {}) });
+function code(d: Draft) {
+  if (!place) return { label: FORMATS[format].label, text: FORMATS[format].make(draw(d.id, options(d)), d.id) };
+  const [label, make] = FOR_PAGES[pageFormat];
+  return { label: `section as ${label}`, text: make(builtFor(place, d.id, state.style, inPlace(d))) };
+}
+/** A drawing copies in four formats, a whole section in two. */
+function formats() {
+  if (place) choices($('sheet-formats'), [['html', 'HTML'], ['react', 'React']] as const, (k) => (pageFormat = k, render()))(pageFormat);
+  else choices($('sheet-formats'), (Object.keys(FORMATS) as FormatId[]).map((k) => [k, FORMATS[k].label] as const), (k) => (format = k, render()))(format);
 }
 function startSheet() {
-  choices($('sheet-formats'), (Object.keys(FORMATS) as FormatId[]).map((k) => [k, FORMATS[k].label] as const), (k) => {
-    format = k;
+  const hint = () => ($('uses-hint').textContent = PLACES.find((p) => p.id === place)?.hint ?? 'Choose a place to see this drawing in a finished section, then copy that section.');
+  choices($('sheet-uses'), [['', 'Drawing only'], ...PLACES.map((p) => [p.id, p.label] as const)] as const, (id) => {
+    place = id || null;
+    hint();
+    formats();
     render();
-  })('svg');
+  })('');
+  hint();
+  formats();
   wireDialog($<HTMLDialogElement>('sheet'), {
     step: (by) => {
       if (!open) return;
@@ -179,15 +210,15 @@ function startSheet() {
   change(weight, 'input', (d) => (d.weight = Number(weight.value)));
   change(wiggle, 'change', (d) => (d.wiggle = wiggle.checked));
   $('sheet-reset').addEventListener('click', () => open && show(open.id));
-  $('sheet-copy').addEventListener('click', () => open && copy($('sheet-code').textContent ?? '', `Copied ${nameOf(open)} as ${FORMATS[format].label}`));
+  $('sheet-copy').addEventListener('click', () => open && copy(code(open).text, place ? `Copied the section with ${nameOf(open)}` : `Copied ${nameOf(open)} as ${FORMATS[format].label}`));
   $('dl-svg').addEventListener('click', () => open && save(open.id, new Blob([draw(open.id, options(open))], { type: 'image/svg+xml' }), 'svg'));
   $('dl-png').addEventListener('click', async () => {
     if (!open) return;
     const { id } = open;
     const img = new Image();
-    img.src = dataUri(draw(id, { ...options(open), wiggle: false, size: 1024 }));
+    img.src = dataUri(draw(id, { ...options(open), wiggle: false, size: tiles.get(id)!.c.tall ? 2400 : 1024 }));
     await img.decode();
-    const canvas = Object.assign(document.createElement('canvas'), { width: 1024, height: 1024 });
+    const canvas = Object.assign(document.createElement('canvas'), { width: img.naturalWidth, height: img.naturalHeight });
     canvas.getContext('2d')!.drawImage(img, 0, 0);
     canvas.toBlob((blob) => blob && save(id, blob, 'png'));
   });

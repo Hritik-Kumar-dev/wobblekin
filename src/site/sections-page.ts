@@ -1,9 +1,11 @@
 import './fonts.ts';
 import './style.css';
+import { startBuilder } from './builder.ts';
 import { hasSection, openStudio, startShelf, startStudio, studioId, whenStudioChanges } from './sections.ts';
 
 startShelf();
 startStudio();
+startBuilder();
 
 // Links: sections.html#hero-pile
 const recall = () => {

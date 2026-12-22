@@ -32,15 +32,29 @@
         <div id="section-list"></div>
         <p class="nothing" id="no-sections" role="status" hidden></p>
       </section>
+      <section class="build" id="build">
+        <div class="build-side">
+          <h2>Build a whole page</h2>
+          <p>Choose each part, then copy the page as one file.</p>
+          <div id="build-slots"></div>
+          <div class="palettes" id="build-colours" role="group" aria-label="Page colours"></div>
+          <div class="build-take">
+            <button type="button" class="btn solid" id="build-html">Copy HTML</button>
+            <button type="button" class="btn solid" id="build-react">Copy React</button>
+            <button type="button" class="btn" id="build-shuffle">Shuffle</button>
+          </div>
+        </div>
+        <div class="browser"><div class="build-stage" id="build-stage"></div></div>
+      </section>
     </main>
     <footer class="foot">
       <div class="foot-name">
         <a class="logo" href="./"><img src="/favicon.svg" alt="" width="30" height="30" />Wobblekin</a>
         <p>Free, open source illustrations and page sections under the MIT licence.</p>
       </div>
-      <nav aria-label="Illustrations"><b>Illustrations</b><a href="art.html?type=People">People</a><a href="art.html?type=Animals">Animals</a><a href="art.html?type=Scenes">Scenes</a><a href="art.html">All types</a></nav>
+      <nav aria-label="Illustrations"><b>Illustrations</b><a href="art.html?type=Hero+scenes">Hero scenes</a><a href="art.html?type=Footer+scenes">Footer scenes</a><a href="art.html?type=People">People</a><a href="art.html?type=Animals">Animals</a><a href="art.html">All types</a></nav>
       <nav aria-label="Sections"><b>Sections</b><a href="sections.html#hero-thinker">Heroes</a><a href="sections.html#pricing-sizes">Pricing</a><a href="sections.html#footer-sea">Footers</a><a href="sections.html">All sections</a></nav>
-      <nav aria-label="Project"><b>Project</b><a href="./#build">Page builder</a><a href="https://github.com/Hritik-Kumar-dev/wobblekin">GitHub</a><a href="https://github.com/Hritik-Kumar-dev/wobblekin/blob/main/LICENSE">Licence</a></nav>
+      <nav aria-label="Project"><b>Project</b><a href="sections.html#build">Page builder</a><a href="https://github.com/Hritik-Kumar-dev/wobblekin">GitHub</a><a href="https://github.com/Hritik-Kumar-dev/wobblekin/blob/main/LICENSE">Licence</a></nav>
     </footer>
 
     <dialog class="studio" id="studio" aria-labelledby="studio-name">

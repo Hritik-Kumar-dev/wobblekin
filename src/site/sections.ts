@@ -1,5 +1,5 @@
 import { characters, draw } from '../lib/index.ts';
-import { build, contrast, kinds, sections, toHtml, toReact } from '../sections/index.ts';
+import { build, contrast, isWide, kinds, sections, toHtml, toReact } from '../sections/index.ts';
 import type { BuildOptions, Palette, Section, SectionKind } from '../sections/index.ts';
 import { htmlOf, mountView, preview } from './card.ts';
 import { PALETTES, chip, fill } from './frame.ts';
@@ -66,7 +66,7 @@ function filter() {
 
 /* ── The studio ── */
 
-type Draft = Required<BuildOptions> & { id: string; palette: Palette };
+type Draft = Required<Omit<BuildOptions, 'art'>> & { id: string; palette: Palette };
 let now: Draft | null = null;
 let width: Width = matchMedia('(max-width: 48rem)').matches ? '390' : '1440';
 let format: Format = 'html';
@@ -218,7 +218,9 @@ function warn({ bg, ink }: Palette) {
 
 function openPicker(now: Draft, slot: number) {
   const picker = $<HTMLDialogElement>('picker');
-  const list = characters.map((c) => ({
+  // like for like first: scenes for a wide slot, characters for the rest
+  const wide = isWide(defOf(now.id).cast[slot]);
+  const list = [...characters].sort((a, b) => Number(!!b.tall === wide) - Number(!!a.tall === wide)).map((c) => ({
     c,
     b: button(`${draw(c.id, { style: now.style, decorative: true })}<span>${c.name}</span>`, () => {
       now.cast[slot] = c.id;

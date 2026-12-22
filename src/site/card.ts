@@ -4,7 +4,7 @@ import { frame } from './frame.ts';
 import { whenNear } from './ui.ts';
 
 // previews of one kind share a height, so rows line up
-const CROP: Record<SectionKind, number> = { Heroes: 800, Headers: 380, Footers: 750, 'Calls to action': 680, Features: 1030, 'Pricing and questions': 950, 'App screens': 870 };
+const CROP: Record<SectionKind, number> = { Heroes: 800, Headers: 380, Footers: 750, 'Calls to action': 680, Features: 1030, 'Pricing and questions': 950, 'App screens': 870, 'Page moments': 864 };
 
 const skeleton = '<div style="padding:7rem 5.5rem 4rem;display:grid;gap:1.25rem"><i style="width:52%;height:4.5rem"></i><i style="width:38%;height:4.5rem"></i><i style="width:30%;height:1.25rem;margin-top:1rem"></i><i style="width:26%;height:1.25rem"></i></div>';
 /** A header alone looks broken, so it gets the outline of a page under it. */

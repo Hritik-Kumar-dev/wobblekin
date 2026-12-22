@@ -1,92 +1,98 @@
 import './fonts.ts';
 import './style.css';
 import './home.css';
-import { FORMATS } from '../lib/formats.ts';
-import type { FormatId } from '../lib/formats.ts';
 import { TYPES, characters, draw } from '../lib/index.ts';
-import type { StyleId } from '../lib/index.ts';
-import { sections } from '../sections/index.ts';
-import { startBuilder } from './builder.ts';
+import { sections, toHtml, toReact } from '../sections/index.ts';
 import { mountView } from './card.ts';
 import { styleList } from './looks.ts';
-import { startScene } from './scene.ts';
-import { tint } from './tints.ts';
+import { PLACES, builtFor, mock, sectionFor } from './places.ts';
+import type { PlaceId } from './places.ts';
 import { $, choices, copy } from './ui.ts';
+import { painted, startWorld, wideArt, worldStyle } from './world.ts';
 
-const counts: Record<string, number> = { art: characters.length, types: TYPES.length, styles: styleList.length, sections: sections.length };
+const counts: Record<string, number> = { art: characters.length, styles: styleList.length, sections: sections.length };
 for (const el of document.querySelectorAll<HTMLElement>('[data-count]')) el.textContent = String(counts[el.dataset.count!]);
 const nameOf = (id: string) => characters.find((c) => c.id === id)!.name;
 
-startScene();
+startWorld();
 
-/* ── The panel: a drawing, a style, a format ── */
+/* ── A drawing on a page ── */
 
-const PICKS = ['explorer', 'reader', 'runner', 'fox', 'rocket'];
-const safe = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-/** The first lines, coloured in. The copy button always copies all of it. */
-const peek = (code: string) => safe(code.split('\n').slice(0, 24).map((l) => (l.length > 110 ? `${l.slice(0, 110)}…` : l)).join('\n'))
-  .replace(/("[^"\n]*["…]|'[^'\n]*')|(&lt;\/?[\w.]+|\/?>)|\b(import|type|from|export|function|return)\b/g, (m, text?: string, tag?: string) => `<i class="${text ? 'c-text' : tag ? 'c-tag' : 'c-word'}">${m}</i>`);
-const now: { id: string; style: StyleId; format: FormatId } = { id: PICKS[0], style: 'flat', format: 'react' };
+const PICKS = ['hero-big-friend', 'footer-long-cat', 'section-road', 'cyclist', 'robot', 'fox', 'octopus', 'cactus'];
+const now: { place: PlaceId; id: string } = { place: 'hero', id: PICKS[0] };
+const page = mock();
+$('place-page').append(page.el);
 const show = () => {
-  $('try-art').innerHTML = draw(now.id, { style: now.style, crop: true });
-  const { label, make } = FORMATS[now.format];
-  $('try-copy').textContent = `Copy ${label}`;
-  $('try-text').innerHTML = peek(make(draw(now.id, { style: now.style }), now.id));
-  $('try-text').scrollTop = 0;
+  page.show(now.place, now.id, worldStyle());
+  $<HTMLAnchorElement>('place-edit').href = `sections.html#${sectionFor(now.place, now.id)}`;
 };
-const setPick = choices($('try-picks'), PICKS.map((id) => [id, draw(id, { style: 'flat', crop: true })] as const), (id) => {
+const setPlace = choices($('places'), PLACES.map((p) => [p.id, `<b>${p.label}</b><span>${p.hint}</span>`] as const), (id) => {
+  now.place = id;
+  show();
+});
+const pick = choices($('place-picks'), PICKS.map((id) => [id, ''] as const), (id) => {
   now.id = id;
   show();
 });
-const setStyle = choices($('try-styles'), styleList, (style) => {
-  now.style = style;
-  show();
-});
-const setFormat = choices($('try-formats'), (Object.keys(FORMATS) as FormatId[]).map((f) => [f, FORMATS[f].label] as const), (format) => {
-  now.format = format;
-  show();
-});
-setPick(now.id);
-setStyle(now.style);
-setFormat(now.format);
-show();
-// on a phone the styles scroll sideways: start with the chosen one in view
-for (const id of ['try-styles', 'scene-styles']) {
-  const strip = $(id);
-  const chosen = strip.querySelector<HTMLElement>('[aria-pressed=true]')!;
-  strip.scrollLeft = chosen.offsetLeft - strip.offsetLeft - (strip.clientWidth - chosen.offsetWidth) / 2;
+for (const b of $('place-picks').children) {
+  const id = (b as HTMLElement).dataset.value!;
+  b.setAttribute('aria-label', nameOf(id));
+  if (characters.find((c) => c.id === id)!.tall) b.className = 'long';
 }
-$('try-copy').addEventListener('click', () => {
-  const { label, make } = FORMATS[now.format];
-  copy(make(draw(now.id, { style: now.style }), now.id), `Copied ${nameOf(now.id)} as ${label}`);
+painted($('place-picks'), (style) => {
+  for (const b of $('place-picks').children) b.innerHTML = draw((b as HTMLElement).dataset.value!, { style, crop: true, decorative: true });
 });
+setPlace(now.place);
+pick(now.id);
+painted($('place-page'), show);
+for (const [id, label, make] of [['place-html', 'HTML', toHtml], ['place-react', 'React', toReact]] as const) {
+  $(id).addEventListener('click', () => copy(make(builtFor(now.place, now.id, worldStyle())), `Copied the section with ${nameOf(now.id)} as ${label}`));
+}
 
-/* ── Sections ── */
-
-for (const id of ['hero-garden', 'hero-thinker', 'hero-ride', 'footer-sea', 'pricing-sizes']) {
+for (const id of ['hero-garden', 'pricing-sizes', 'footer-sea']) {
   const def = sections.find((s) => s.id === id)!;
   const card = document.createElement('a');
   card.className = 'card-open';
   card.href = `sections.html#${id}`;
-  card.innerHTML = `<span class="view" inert></span><span class="card-row"><b>${def.name}</b><span>${def.kind}</span></span>`;
+  card.innerHTML = `<span class="view" inert></span><span class="card-row"><b>${def.name}</b></span>`;
   $('home-sections').append(card);
-  // the large one is as tall as the two beside it
-  mountView(card.firstElementChild as HTMLElement, def, { 'hero-garden': 904, 'footer-sea': 900, 'pricing-sizes': 900 }[id]);
+  mountView(card.firstElementChild as HTMLElement, def, 900);
 }
 
-/* ── Styles and types ── */
+/* ── Underground: the wide scenes ── */
 
-const STYLE_HUES = [85, 45, 30, 60, 270, 350, 190, 100, 145, 120];
-$('home-styles').innerHTML = styleList.map(([s, label], i) => `<a href="art.html?style=${s}" style="--tint:oklch(95.5% 0.032 ${STYLE_HUES[i]})">${draw('cyclist', { style: s, decorative: true })}${label}</a>`).join('');
+wideArt($('burrow'), 'section-burrow');
+const rail = $('rail');
+const GROUPS = [['Hero scenes', 'For heroes'], ['Section scenes', 'For sections'], ['Footer scenes', 'For footers']] as const;
+type Group = (typeof GROUPS)[number][0];
+let group: Group = 'Hero scenes';
+const ends = () => {
+  $<HTMLButtonElement>('rail-back').disabled = rail.scrollLeft < 8;
+  $<HTMLButtonElement>('rail-on').disabled = rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 8;
+};
+const fillRail = () => {
+  const style = worldStyle();
+  rail.innerHTML = characters.filter((c) => c.group === group).map((c) => `<a href="art.html?style=${style}#${c.id}"><span class="${c.id === 'section-burrow' ? 'full' : ''}">${draw(c.id, { style, decorative: true })}</span><b>${c.name}</b></a>`).join('');
+  ends();
+};
+choices($('rail-groups'), GROUPS, (g) => {
+  group = g;
+  rail.scrollLeft = 0;
+  fillRail();
+})(group);
+painted(rail, fillRail);
+for (const by of [-1, 1]) $(by < 0 ? 'rail-back' : 'rail-on').addEventListener('click', () => rail.scrollBy({ left: by * rail.firstElementChild!.clientWidth, behavior: 'smooth' }));
+rail.addEventListener('scroll', ends, { passive: true });
+
+/* ── The sea: every type ── */
 
 const FACE: Record<string, string> = {
-  Animals: 'red-panda', Birds: 'flamingo', Bugs: 'bee', 'Sea life': 'octopus', Plants: 'cactus', Food: 'burger', Characters: 'robot', Monsters: 'monster', People: 'reader',
+  Animals: 'red-panda', Birds: 'flamingo', Bugs: 'bee', 'Sea life': 'whale', Plants: 'cactus', Food: 'burger', Characters: 'robot', Monsters: 'monster', People: 'reader',
   Faces: 'starstruck', Hands: 'heart-hands', Places: 'castle', Vehicles: 'bus', 'Weather and sky': 'sun', Objects: 'camera', Scenes: 'scene-camp', Marks: 'sparkles',
 };
-$('home-types').innerHTML = ['People', ...TYPES.filter((t) => t !== 'People')].map((type) => `<a href="art.html?type=${encodeURIComponent(type)}"><span class="box" style="background:${tint(type)}">${draw(FACE[type], { style: 'doodle', crop: true, decorative: true })}</span><b>${type}<i>${characters.filter((c) => c.group === type).length}</i></b></a>`).join('')
-    + `<a href="art.html"><span class="box all">${['cat', 'toucan', 'boba', 'ghost'].map((id) => draw(id, { style: 'doodle', crop: true, decorative: true })).join('')}</span><b>Everything<i>${characters.length}</i></b></a>`;
-
-startBuilder();
-
-$('close-row').innerHTML = ['wizard', 'flamingo', 'robot', 'reader', 'cactus', 'monster', 'penguin', 'astronaut', 'fox', 'burger', 'pirate']
-  .map((id) => `<span>${draw(id, { style: 'flat', crop: true, decorative: true })}</span>`).join('');
+const types = ['People', ...TYPES.filter((t) => t !== 'People' && FACE[t])];
+painted($('home-types'), (style) => {
+  $('home-types').innerHTML = types.map((type) => `<a href="art.html?style=${style}&type=${encodeURIComponent(type)}">${draw(FACE[type], { style, crop: true, decorative: true })}<b>${type}</b><span>${characters.filter((c) => c.group === type).length} drawings</span></a>`).join('')
+    + `<a href="art.html?style=${style}">${draw('toucan', { style, crop: true, decorative: true })}<b>Everything</b><span>${characters.length} drawings</span></a>`;
+});
+wideArt($('reef'), 'footer-reef');

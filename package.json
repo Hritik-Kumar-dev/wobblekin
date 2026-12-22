@@ -1,6 +1,6 @@
 {
   "name": "wobblekin",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Hand-drawn SVG art in ten styles and illustrated page sections. Copy the code into your website.",
   "type": "module",

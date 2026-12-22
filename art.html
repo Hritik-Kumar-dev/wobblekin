@@ -38,13 +38,20 @@
         <a class="logo" href="./"><img src="/favicon.svg" alt="" width="30" height="30" />Wobblekin</a>
         <p>Free, open source illustrations and page sections under the MIT licence.</p>
       </div>
-      <nav aria-label="Illustrations"><b>Illustrations</b><a href="art.html?type=People">People</a><a href="art.html?type=Animals">Animals</a><a href="art.html?type=Scenes">Scenes</a><a href="art.html">All types</a></nav>
+      <nav aria-label="Illustrations"><b>Illustrations</b><a href="art.html?type=Hero+scenes">Hero scenes</a><a href="art.html?type=Footer+scenes">Footer scenes</a><a href="art.html?type=People">People</a><a href="art.html?type=Animals">Animals</a><a href="art.html">All types</a></nav>
       <nav aria-label="Sections"><b>Sections</b><a href="sections.html#hero-thinker">Heroes</a><a href="sections.html#pricing-sizes">Pricing</a><a href="sections.html#footer-sea">Footers</a><a href="sections.html">All sections</a></nav>
-      <nav aria-label="Project"><b>Project</b><a href="./#build">Page builder</a><a href="https://github.com/Hritik-Kumar-dev/wobblekin">GitHub</a><a href="https://github.com/Hritik-Kumar-dev/wobblekin/blob/main/LICENSE">Licence</a></nav>
+      <nav aria-label="Project"><b>Project</b><a href="sections.html#build">Page builder</a><a href="https://github.com/Hritik-Kumar-dev/wobblekin">GitHub</a><a href="https://github.com/Hritik-Kumar-dev/wobblekin/blob/main/LICENSE">Licence</a></nav>
     </footer>
 
     <dialog class="sheet" id="sheet" aria-labelledby="sheet-name">
-      <div class="sheet-art" id="sheet-art"></div>
+      <div class="sheet-show">
+        <div class="sheet-art" id="sheet-art"></div>
+        <div class="sheet-uses">
+          <h3 id="uses-name">See it on a page</h3>
+          <div class="uses" id="sheet-uses" role="group" aria-labelledby="uses-name"></div>
+          <p id="uses-hint" role="status"></p>
+        </div>
+      </div>
       <div class="sheet-side">
         <div class="sheet-top">
           <h2 id="sheet-name" tabindex="-1" autofocus></h2>
