@@ -3,6 +3,7 @@ import type { FormatId } from '../lib/formats.ts';
 import { INK, STYLES, TYPES, characters, colorsOf, draw } from '../lib/index.ts';
 import type { CharacterInfo, DrawOptions, StyleId } from '../lib/index.ts';
 import { looks, styleList } from './looks.ts';
+import { tint } from './tints.ts';
 import { $, button, calm, choices, copy, well, whenNear, wireDialog } from './ui.ts';
 
 interface Tile { tile: HTMLElement; art: HTMLElement; c: CharacterInfo; seen: boolean; text: string }
@@ -23,6 +24,7 @@ export function startCast() {
   for (const type of TYPES) {
     const shelf = document.createElement('section');
     shelf.className = 'type';
+    shelf.style.setProperty('--tint', tint(type));
     shelf.innerHTML = `<h2>${type}</h2><div class="people${type === 'Scenes' ? ' big' : ''}"></div>`;
     shelves.set(type, shelf);
     $('cast-list').append(shelf);
@@ -115,6 +117,7 @@ const wiggle = $<HTMLInputElement>('wiggle');
 export function show(id: string) {
   open = { id, seed: 1, colors: {}, ink: null, weight: 1, wiggle: false };
   $('sheet-name').textContent = nameOf(open);
+  $('sheet-art').style.background = tint(tiles.get(id)!.c.group);
   const dialog = $<HTMLDialogElement>('sheet');
   if (!dialog.open) dialog.showModal();
   controls(open);

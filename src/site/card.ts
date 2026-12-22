@@ -18,13 +18,14 @@ const scaler = new ResizeObserver((entries) => {
 
 /** Fill an element with a live, scaled-down section once it comes near the screen. */
 export function mountView(view: HTMLElement, def: Section, height = CROP[def.kind]) {
+  const atEnd = def.kind === 'Footers' || height > CROP[def.kind];
   view.style.setProperty('--h', String(height));
   view.style.background = def.palette.bg;
   scaler.observe(view);
   whenNear(view, () => view.append(preview(def, build(def.id), 1440, (f) => {
     f.height = String(height);
     // shorter sections sit where they would on a page: footers at the bottom, blocks in the middle
-    if (def.kind !== 'Headers') f.contentDocument!.body.style.cssText = `background:${def.palette.bg};min-height:100vh;display:grid;align-content:${def.kind === 'Footers' ? 'end' : 'center'}`;
+    if (def.kind !== 'Headers') f.contentDocument!.body.style.cssText = `background:${def.palette.bg};min-height:100vh;display:grid;align-content:${atEnd ? 'end' : 'center'}`;
     f.dataset.ready = '';
   })));
 }

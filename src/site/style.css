@@ -118,11 +118,12 @@ h4 { font-size: 0.9375rem; font-weight: 550; letter-spacing: 0; }
 .type h2 { margin-bottom: 1rem; font-size: 1.25rem; }
 .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(10.5rem, 45%), 1fr)); gap: 1.25rem 1rem; }
 .people.big { grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr)); }
-.art { display: block; width: 100%; aspect-ratio: 1; padding: 13%; border-radius: 12px; background: var(--mat); transition: background-color 160ms; }
+.art { display: block; width: 100%; aspect-ratio: 1; padding: 13%; border-radius: 14px; background: var(--tint, var(--mat)); }
+.art svg { transition: transform 260ms var(--out); }
 .big .art { padding: 6%; }
 .piece-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 2.5rem; font-size: 0.9375rem; line-height: 1.2; }
 .piece .text-btn { font-size: 0.875rem; }
-@media (hover: hover) { .art:hover { background: var(--press); } .piece .text-btn { opacity: 0; } .piece:hover .text-btn, .piece .text-btn:focus-visible, .art:focus-visible + .piece-row .text-btn { opacity: 1; } }
+@media (hover: hover) { .art:hover svg { transform: scale(1.06); } .piece .text-btn { opacity: 0; } .piece:hover .text-btn, .piece .text-btn:focus-visible, .art:focus-visible + .piece-row .text-btn { opacity: 1; } }
 
 /* Dialogs */
 dialog { padding: 0; border: 0; color: inherit; background: var(--paper); overscroll-behavior: contain; }
@@ -197,9 +198,13 @@ legend { padding: 0; margin-bottom: 0.6rem; font-size: 0.9375rem; font-weight: 6
 @starting-style { .said:popover-open { opacity: 0; transform: translateY(10px); } }
 
 /* Footer */
-.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 3rem; padding: 2rem var(--side) 2.5rem; border-top: 1px solid var(--line); color: var(--quiet); font-size: 0.9375rem; }
-.foot nav { display: flex; gap: 1.6rem; }
-.foot nav a { padding: 0.6rem 0; }
+.foot { display: grid; grid-template-columns: 2.2fr repeat(3, 1fr); gap: 2rem; padding: 3.5rem var(--side) 4rem; border-top: 1px solid var(--line); color: var(--quiet); font-size: 0.9375rem; }
+.foot-name { display: grid; align-content: start; gap: 0.75rem; }
+.foot-name .logo { color: var(--ink); }
+.foot-name p { max-width: 34ch; }
+.foot nav { display: grid; align-content: start; justify-items: start; }
+.foot b { padding-bottom: 0.35rem; color: var(--ink); font-weight: 600; }
+.foot nav a { padding: 0.3rem 0; transition: color 160ms; }
 .foot nav a:hover { color: var(--ink); }
 
 @media (max-width: 60rem) {
@@ -232,6 +237,9 @@ legend { padding: 0; margin-bottom: 0.6rem; font-size: 0.9375rem; font-weight: 6
   .said { inset: 0.75rem 0 auto; }
 }
 @media (max-width: 48rem) {
+  .foot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .foot-name { grid-column: 1 / -1; }
+  .foot nav a { padding: 0.55rem 0; }
   .top { gap: 1.25rem; }
   .top nav { gap: 1.1rem; }
   .sheet[open] { display: block; }
