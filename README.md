@@ -18,6 +18,12 @@ A library of hand-drawn SVG art and illustrated page sections to copy into your 
 
 Sections are plain HTML and nested CSS, scoped to one class, with no scripts. `build(id, { motion: false })` leaves the animation out. Their typefaces load from Google Fonts. Company names and prices in them are made up: replace them with your own.
 
+## Launch video
+
+[![Watch the Wobblekin launch video](docs/launch.jpg)](docs/launch.mp4)
+
+Click the picture to watch (86 seconds, with sound).
+
 ## How it works
 
 It is strict TypeScript with no framework. React code is copied as TSX.
