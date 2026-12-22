@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Wobblekin: hand-drawn SVG characters to copy and paste</title>
+    <meta name="description" content="Cute animals, birds, funny faces and cartoon characters as SVG code, each in seven art styles. Recolour, redraw, copy." />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/site/main.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#gallery">Skip to the characters</a>
+    <header class="top">
+      <a class="mark" href="/">Wobblekin</a>
+      <h1>A crowd of wobbly little characters for your next project.</h1>
+      <p id="intro">Pick a style, pick a character, copy the code.</p>
+    </header>
+    <div class="lineup" id="lineup" role="group" aria-label="Art style"></div>
+
+    <div class="bar" id="bar">
+      <label class="search"><span class="sr">Search characters</span><input id="search" type="search" placeholder="Try sleepy or hat" autocomplete="off" /></label>
+      <div class="chips" id="groups" role="group" aria-label="Kind of character"></div>
+      <label class="style-pick">Style <select id="style"></select></label>
+    </div>
+
+    <main id="gallery" tabindex="-1"></main>
+    <p class="empty" id="empty" hidden></p>
+
+    <footer>
+      <p>Each drawing is plain SVG with no dependencies, ids or scripts, so you can paste the same one twice on a page without clashes.</p>
+    </footer>
+
+    <dialog id="sheet" aria-labelledby="sheet-name">
+      <div class="sheet">
+        <div class="stage-side">
+          <div class="stage" id="stage"></div>
+          <div class="under-stage">
+            <button type="button" id="prev">Previous</button>
+            <button type="button" class="again" id="again">Draw it again</button>
+            <button type="button" id="next">Next</button>
+          </div>
+        </div>
+        <div class="make-side">
+          <div class="sheet-head">
+            <h2 id="sheet-name" tabindex="-1" autofocus></h2>
+            <button type="button" id="close">Close</button>
+          </div>
+          <div class="mini" id="mini" role="group" aria-label="Art style"></div>
+          <div class="tweaks">
+            <div class="colors" id="colors" role="group" aria-label="Colours"></div>
+            <label class="weight">Line weight <input id="weight" type="range" min="0.5" max="1.8" step="0.1" /></label>
+            <label class="wiggle"><input id="wiggle" type="checkbox" /> Wiggle</label>
+            <button type="button" class="quiet" id="reset">Reset</button>
+          </div>
+          <div class="code">
+            <div class="tabs" id="tabs" role="group" aria-label="Code format"></div>
+            <pre id="code" tabindex="0" aria-label="Code"></pre>
+          </div>
+          <div class="take">
+            <button type="button" class="copy" id="copy"></button>
+            <button type="button" id="dl-svg">Download SVG</button>
+            <button type="button" id="dl-png">Download PNG</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+    <div class="said" id="said" role="status" popover="manual"></div>
+  </body>
+</html>
