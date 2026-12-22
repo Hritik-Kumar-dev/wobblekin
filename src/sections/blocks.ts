@@ -10,7 +10,7 @@ const edge = 'clamp(1.25rem, 6vw, 5.5rem)';
 /* ── Calls to action ── */
 
 add({
-  id: 'cta-parade', kind: 'Calls to action', name: 'Parade', tags: 'sign up banner row characters centered', height: 560, fonts: ['bagel'],
+  id: 'cta-parade', kind: 'Calls to action', name: 'Centred call to action', tags: 'sign up banner row characters centered', height: 560, fonts: ['bagel'],
   palette: { bg: '#c9f26b', ink: '#17131f', accent: '#17131f', soft: '#17131f' }, style: 'sticker', cast: ['elephant', 'lion', 'frog', 'bear', 'flamingo', 'panda', 'turtle', 'bunny'],
   css: ({ p }) => `${btnCss()}${main(p)}
     padding-top: 5rem; text-align: center;
@@ -30,7 +30,7 @@ add({
 });
 
 add({
-  id: 'cta-letter', kind: 'Calls to action', name: 'Post for you', tags: 'newsletter email form subscribe', height: 520, fonts: ['rozha'],
+  id: 'cta-letter', kind: 'Calls to action', name: 'Newsletter signup', tags: 'newsletter email form subscribe', height: 520, fonts: ['rozha'],
   palette: { bg: '#ff5a36', ink: '#17131f', accent: '#17131f', soft: '#ffffff' }, style: 'doodle', cast: ['duck', 'envelope'],
   css: ({ p }) => `${btnCss()}
     display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 2rem; padding: 4rem ${edge};
@@ -61,7 +61,7 @@ add({
 });
 
 add({
-  id: 'cta-maker', kind: 'Calls to action', name: 'Start building', tags: 'developer laptop trial split card', height: 600, fonts: ['familjen'],
+  id: 'cta-maker', kind: 'Calls to action', name: 'Boxed call to action', tags: 'developer laptop trial split card', height: 600, fonts: ['familjen'],
   palette: { bg: '#ffffff', ink: '#17131f', accent: '#ffd23f', soft: '#d9f3ef' }, style: 'flat', cast: ['maker'],
   css: ({ p }) => `${btnCss('14px')}${main(p)}
     padding: 3rem clamp(0.75rem, 4vw, 3.5rem);
@@ -87,7 +87,7 @@ add({
 /* ── Page blocks ── */
 
 add({
-  id: 'features-bento', kind: 'Features', name: 'Odd boxes', tags: 'bento grid product benefits', height: 900, fonts: ['familjen'],
+  id: 'features-bento', kind: 'Features', name: 'Feature grid', tags: 'bento grid product benefits', height: 900, fonts: ['familjen'],
   palette: { bg: '#ffffff', ink: '#17131f', accent: '#ff3d8b', soft: '#ffe04a' }, style: 'doodle', cast: ['octopus', 'snail', 'magnifier', 'hedgehog'],
   css: ({ p }) => `
     padding: 5rem ${edge};
@@ -117,7 +117,7 @@ add({
 });
 
 add({
-  id: 'steps-trail', kind: 'Features', name: 'Follow the snail', tags: 'how it works process timeline onboarding', height: 660, fonts: ['capra'],
+  id: 'steps-trail', kind: 'Features', name: 'Three steps', tags: 'how it works process timeline onboarding', height: 660, fonts: ['capra'],
   palette: { bg: '#eaf6e3', ink: '#17342a', accent: '#ff7a3d', soft: '#ffffff' }, style: 'crayon', cast: ['snail', 'fox', 'rocket'],
   css: () => `
     padding: 5rem ${edge};
@@ -143,7 +143,7 @@ add({
 });
 
 add({
-  id: 'pricing-sizes', kind: 'Pricing and questions', name: 'Mouse to elephant', tags: 'plans tiers cost compare', height: 860, fonts: ['capra'],
+  id: 'pricing-sizes', kind: 'Pricing and questions', name: 'Three-tier pricing', tags: 'plans tiers cost compare', height: 860, fonts: ['capra'],
   palette: { bg: '#fff3f7', ink: '#2b1030', accent: '#ff3d8b', soft: '#ffffff' }, style: 'candy', cast: ['mouse', 'bear', 'elephant'],
   css: ({ p }) => `${btnCss()}
     padding: 5rem ${edge};
@@ -169,7 +169,7 @@ add({
 });
 
 add({
-  id: 'faq-owl', kind: 'Pricing and questions', name: 'Wise guy', tags: 'faq help accordion support', height: 680, fonts: ['familjen'],
+  id: 'faq-owl', kind: 'Pricing and questions', name: 'Questions and answers', tags: 'faq help accordion support', height: 680, fonts: ['familjen'],
   palette: { bg: '#ffffff', ink: '#17131f', accent: '#2456e6', soft: '#dfe8ff' }, style: 'lino', cast: ['owl'],
   css: () => `
     display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 3rem clamp(2rem, 6vw, 6rem); align-items: center; padding: 5rem ${edge};
@@ -196,7 +196,7 @@ add({
 });
 
 add({
-  id: 'lost-404', kind: 'App screens', name: 'Lost page', tags: '404 error not found ghost', height: 720, fonts: ['bagel'],
+  id: 'lost-404', kind: 'App screens', name: 'Page not found', tags: '404 error not found ghost', height: 720, fonts: ['bagel'],
   palette: { bg: '#9b7bff', ink: '#17131f', accent: '#17131f', soft: '#ffffff' }, style: 'doodle', cast: ['ghost'],
   css: ({ p }) => `${btnCss()}${main(p)}
     display: grid; place-content: center; justify-items: center; gap: 1.25rem; min-height: 45rem; padding: 3rem 1.25rem; text-align: center;
@@ -216,7 +216,7 @@ add({
 });
 
 add({
-  id: 'signin-peek', kind: 'App screens', name: 'No peeking', tags: 'login sign in form auth password', height: 780, fonts: ['familjen'],
+  id: 'signin-peek', kind: 'App screens', name: 'Sign-in form', tags: 'login sign in form auth password', height: 780, fonts: ['familjen'],
   palette: { bg: '#bfe8ff', ink: '#17131f', accent: '#17131f', soft: '#ffffff' }, style: 'doodle', cast: ['frog', 'panda', 'cat'],
   css: ({ p }) => `${btnCss('12px')}
     display: grid; place-content: center; min-height: 48rem; padding: 3rem 1rem;
@@ -249,7 +249,7 @@ add({
 });
 
 add({
-  id: 'empty-inbox', kind: 'App screens', name: 'Nothing here yet', tags: 'empty state inbox zero blank app', height: 560, fonts: ['familjen'],
+  id: 'empty-inbox', kind: 'App screens', name: 'Empty state', tags: 'empty state inbox zero blank app', height: 560, fonts: ['familjen'],
   palette: { bg: '#ffffff', ink: '#17131f', accent: '#2456e6', soft: '#eef2ff' }, style: 'line', cast: ['sleepy-cat'],
   css: ({ p }) => `${btnCss('12px')}${main(p)}
     display: grid; justify-items: center; align-content: center; gap: 0.9rem; min-height: 35rem; padding: 3rem 1.25rem; text-align: center;

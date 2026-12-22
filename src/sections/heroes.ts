@@ -10,7 +10,7 @@ const main = (p: Palette) => `
     @media (hover: hover) { .wk-main:hover { background: ${mix(p.accent, '#000000', 0.1)}; } .wk-btn:not(.wk-main):hover { background: var(--ink); color: var(--bg); } }`;
 
 add({
-  id: 'hero-thinker', kind: 'Heroes', name: 'Deep thought', tags: 'split saas agency product work', height: 780, fonts: ['familjen'],
+  id: 'hero-thinker', kind: 'Heroes', name: 'Split hero with portrait', tags: 'split saas agency product work', height: 780, fonts: ['familjen'],
   palette: { bg: '#ffffff', ink: '#17131f', accent: '#ff8a1f', soft: '#fff0df' }, style: 'doodle', cast: ['thinker'],
   css: ({ p }) => `${navCss}${btnCss('14px')}${main(p)}
     h1 { font: 700 clamp(2.75rem, 6.1vw, 5.6rem)/0.98 'Familjen Grotesk', sans-serif; letter-spacing: -0.035em; }
@@ -35,7 +35,7 @@ add({
 type Placed = [who: number, x: number, y: number, size: number, turn: number];
 const pile = (art: Art, items: Placed[]) => items.map(([who, x, y, size, turn]) => `<div style="--x:${x}%;--y:${y}%;--s:${size}%;--r:${turn}deg">${art(who)}</div>`).join('\n          ');
 add({
-  id: 'hero-pile', kind: 'Heroes', name: 'Pixel pile', tags: 'centered agency studio retro black white 8-bit', height: 800, fonts: ['pixel'],
+  id: 'hero-pile', kind: 'Heroes', name: 'Centred hero with pixel icons', tags: 'centered agency studio retro black white 8-bit', height: 800, fonts: ['pixel'],
   palette: { bg: '#ffffff', ink: '#111111', accent: '#111111', soft: '#36e0a0' }, style: 'bitmap', cast: ['rocket', 'computer', 'coin', 'gift', 'cat', 'robot', 'globe', 'window', 'trophy', 'chat', 'envelope', 'plant'],
   css: ({ p }) => `${navCss}${btnCss('0')}${main(p)}
     min-height: 50rem;
@@ -71,7 +71,7 @@ add({
 });
 
 add({
-  id: 'hero-splash', kind: 'Heroes', name: 'Yellow splash', tags: 'food restaurant bold sketch pencil editorial', height: 800, fonts: ['rozha'],
+  id: 'hero-splash', kind: 'Heroes', name: 'Split hero with colour shape', tags: 'food restaurant bold sketch pencil editorial', height: 800, fonts: ['rozha'],
   palette: { bg: '#ffffff', ink: '#17131f', accent: '#ffcc00', soft: '#fff3bf' }, style: 'pencil', cast: ['bunny'],
   css: ({ p }) => `${navCss}${btnCss()}${main(p)}
     h1 { position: relative; z-index: 2; font: 400 clamp(3.6rem, 9.4vw, 8.75rem)/0.9 'Rozha One', serif; letter-spacing: -0.025em; margin-right: -30%; }
@@ -100,7 +100,7 @@ add({
 });
 
 add({
-  id: 'hero-ride', kind: 'Heroes', name: 'Morning ride', tags: 'app travel blobs overlap mobile colourful', height: 860, fonts: ['capra'],
+  id: 'hero-ride', kind: 'Heroes', name: 'Split hero with phone card', tags: 'app travel blobs overlap mobile colourful', height: 860, fonts: ['capra'],
   palette: { bg: '#fdf6ec', ink: '#17131f', accent: '#2f6bff', soft: '#ffffff' }, style: 'line', cast: ['cyclist', 'runner-dog'],
   css: ({ p, dark }) => `${navCss}${btnCss()}${main(p)}
     h1 { font: 400 clamp(3.2rem, 6.6vw, 6.2rem)/0.98 Caprasimo, serif; letter-spacing: -0.03em; }
@@ -143,7 +143,7 @@ add({
 });
 
 add({
-  id: 'hero-orbit', kind: 'Heroes', name: 'In orbit', tags: 'portfolio personal minimal line space freelance', height: 780, fonts: ['familjen'], body: 'familjen',
+  id: 'hero-orbit', kind: 'Heroes', name: 'Portfolio hero', tags: 'portfolio personal minimal line space freelance', height: 780, fonts: ['familjen'], body: 'familjen',
   palette: { bg: '#f4f2ff', ink: '#1d1736', accent: '#ff6a2b', soft: '#ffffff' }, style: 'line', cast: ['stargazer', 'planet', 'globe', 'rocket'],
   css: ({ p }) => `${navCss}${btnCss()}${main(p)}
     h1 { font-size: clamp(3rem, 6.3vw, 5.9rem); font-weight: 600; line-height: 0.98; letter-spacing: -0.04em; }
@@ -182,7 +182,7 @@ add({
 });
 
 add({
-  id: 'hero-garden', kind: 'Heroes', name: 'Search party', tags: 'hiring jobs recruitment nature leaves flat illustration', height: 800, fonts: ['rozha'],
+  id: 'hero-garden', kind: 'Heroes', name: 'Split hero with scene', tags: 'hiring jobs recruitment nature leaves flat illustration', height: 800, fonts: ['rozha'],
   palette: { bg: '#fff0c9', ink: '#2c1230', accent: '#f0475f', soft: '#ffffff' }, style: 'flat', cast: ['explorer'],
   css: ({ p }) => `${navCss}${btnCss('8px')}${main(p)}
     h1 { font: 400 clamp(3.4rem, 7.4vw, 7rem)/0.94 'Rozha One', serif; letter-spacing: -0.025em; }
@@ -206,7 +206,7 @@ add({
 });
 
 add({
-  id: 'hero-crowd', kind: 'Heroes', name: 'Everyone is here', tags: 'community event social fluffy faces fun centered', height: 860, fonts: ['bagel'],
+  id: 'hero-crowd', kind: 'Heroes', name: 'Centred hero with crowd', tags: 'community event social fluffy faces fun centered', height: 860, fonts: ['bagel'],
   palette: { bg: '#ff9cc7', ink: '#17131f', accent: '#17131f', soft: '#ffffff' },
   css: ({ p }) => `${navCss}${btnCss()}${main(p)}
     min-height: 53.75rem;
@@ -228,7 +228,7 @@ add({
 });
 
 add({
-  id: 'hero-stickers', kind: 'Heroes', name: 'Sticker sheet', tags: 'kids festival school playful centered characters', height: 800, fonts: ['bagel'],
+  id: 'hero-stickers', kind: 'Heroes', name: 'Event hero with stickers', tags: 'kids festival school playful centered characters', height: 800, fonts: ['bagel'],
   palette: { bg: '#3557ff', ink: '#ffffff', accent: '#ffe04a', soft: '#ffffff' }, style: 'sticker', cast: ['monster', 'bulb', 'frog', 'astronaut', 'donut', 'octopus', 'pencil', 'fox'],
   css: ({ p }) => `${navCss}${btnCss()}${main(p)}
     min-height: 47rem;

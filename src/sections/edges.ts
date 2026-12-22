@@ -15,7 +15,7 @@ const menuCss = `
 /* ── Headers ── */
 
 add({
-  id: 'header-hang', kind: 'Headers', name: 'Just hanging', tags: 'nav bar sloth simple sticky', height: 300, spill: true,
+  id: 'header-hang', kind: 'Headers', name: 'Simple header', tags: 'nav bar sloth simple sticky', height: 300, spill: true,
   palette: { bg: '#ffffff', ink: '#17131f', accent: '#1f9d63', soft: '#ffffff' }, style: 'doodle', cast: ['sloth'],
   css: ({ p }) => `${navCss}${menuCss}${btnCss()}
     border-bottom: 3px solid var(--ink);
@@ -38,7 +38,7 @@ add({
 });
 
 add({
-  id: 'header-pill', kind: 'Headers', name: 'Pop-up pill', tags: 'nav floating rounded mascot logo', height: 200, spill: true,
+  id: 'header-pill', kind: 'Headers', name: 'Floating header', tags: 'nav floating rounded mascot logo', height: 200, spill: true,
   palette: { bg: '#ffd84d', ink: '#17131f', accent: '#17131f', soft: '#ffffff' }, style: 'doodle', cast: ['chick'],
   css: ({ p }) => `${menuCss}${btnCss()}
     padding: 2.75rem clamp(0.75rem, 4vw, 3rem) 1.5rem;
@@ -64,7 +64,7 @@ add({
 });
 
 add({
-  id: 'header-notice', kind: 'Headers', name: 'Special delivery', tags: 'nav announcement banner bar news pigeon', height: 190,
+  id: 'header-notice', kind: 'Headers', name: 'Header with announcement', tags: 'nav announcement banner bar news pigeon', height: 190,
   palette: { bg: '#ffffff', ink: '#17131f', accent: '#5b2ee5', soft: '#ffffff' }, style: 'doodle', cast: ['pigeon'],
   css: ({ p }) => `${navCss}${menuCss}
     overflow: visible;
@@ -89,7 +89,7 @@ add({
 });
 
 add({
-  id: 'header-mega', kind: 'Headers', name: 'Open cupboard', tags: 'nav dropdown mega menu shop categories', height: 520, spill: true, fonts: ['capra'],
+  id: 'header-mega', kind: 'Headers', name: 'Header with menu panel', tags: 'nav dropdown mega menu shop categories', height: 520, spill: true, fonts: ['capra'],
   palette: { bg: '#123c2f', ink: '#ffffff', accent: '#ffb3cf', soft: '#1b5140' }, style: 'candy', cast: ['mushroom', 'cactus', 'flower', 'plant'],
   css: ({ p }) => `${navCss}
     .wk-brand { font: 400 1.9rem/1 Caprasimo, serif; }
@@ -132,7 +132,7 @@ const colsCss = `
     .wk-cols a:hover { text-decoration-color: currentColor; }`;
 
 add({
-  id: 'footer-crowd', kind: 'Footers', name: 'Curtain call', tags: 'fluffy faces links community big', height: 720, fonts: ['bagel'],
+  id: 'footer-crowd', kind: 'Footers', name: 'Footer with crowd', tags: 'fluffy faces links community big', height: 720, fonts: ['bagel'],
   palette: { bg: '#ffd21f', ink: '#17131f', accent: '#ff3d8b', soft: '#ffffff' },
   css: () => `${colsCss}
     padding-top: 5rem;
@@ -154,7 +154,7 @@ add({
 });
 
 add({
-  id: 'footer-sea', kind: 'Footers', name: 'Deep end', tags: 'ocean waves fish whale blue water', height: 700, fonts: ['capra'],
+  id: 'footer-sea', kind: 'Footers', name: 'Layered footer', tags: 'ocean waves fish whale blue water', height: 700, fonts: ['capra'],
   palette: { bg: '#e9f7ff', ink: '#ffffff', accent: '#ffd23f', soft: '#0b4f8a' }, style: 'candy', cast: ['whale', 'fish', 'jellyfish', 'octopus', 'crab'],
   css: ({ p }) => `${colsCss}
     .wk-waves { width: max(100%, 62rem); height: 17rem; }
@@ -188,7 +188,7 @@ add({
 });
 
 add({
-  id: 'footer-night', kind: 'Footers', name: 'Lights out', tags: 'dark sleep moon stars calm bedtime', height: 660, fonts: ['capra'],
+  id: 'footer-night', kind: 'Footers', name: 'Dark footer', tags: 'dark sleep moon stars calm bedtime', height: 660, fonts: ['capra'],
   palette: { bg: '#1a1440', ink: '#ffffff', accent: '#ffd23f', soft: '#35297a' }, style: 'flat', cast: ['moon', 'sleepy-cat', 'owl'],
   css: () => `${colsCss}
     padding-top: 4.5rem;
@@ -224,7 +224,7 @@ add({
 });
 
 add({
-  id: 'footer-sit', kind: 'Footers', name: 'Wordmark bench', tags: 'big logo type characters sitting bold', height: 620, fonts: ['bagel'],
+  id: 'footer-sit', kind: 'Footers', name: 'Footer with large name', tags: 'big logo type characters sitting bold', height: 620, fonts: ['bagel'],
   palette: { bg: '#ffffff', ink: '#17131f', accent: '#ff5a36', soft: '#ffffff' }, style: 'doodle', cast: ['cat', 'robot', 'penguin', 'ghost'],
   css: ({ p }) => `${colsCss}
     padding-top: 3.5rem;
