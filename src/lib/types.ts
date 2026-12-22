@@ -1,0 +1,86 @@
+import type { Rand } from './geometry.ts';
+
+/** x, y, and whether the outline turns a hard corner here. */
+export type Point = [x: number, y: number, sharp?: boolean];
+
+/**
+ * shape  outlined, filled form          patch  fill with no outline (bellies, spots)
+ * line   open ink stroke                dot    solid ink (eyes, noses)
+ * glint  highlight inside a dot         blush  cheek colour
+ */
+export type MarkKind = 'shape' | 'patch' | 'line' | 'dot' | 'glint' | 'blush';
+export interface Mark {
+  kind: MarkKind;
+  pts: Point[];
+  closed: boolean;
+  fill: string;
+  /** Stroke weight of a line, relative to the style's own. */
+  w: number;
+}
+
+/** What a drawing function draws with. Paths are text: "10,20 30,40!", where ! is a hard corner. */
+export interface Pen {
+  /** Outlined oval and outlined path. */
+  o(x: number, y: number, rx: number, ry: number, fill: string, rot?: number): void;
+  b(path: string, fill: string): void;
+  /** Oval and path with no outline. */
+  po(x: number, y: number, rx: number, ry: number, fill: string, rot?: number): void;
+  pb(path: string, fill: string): void;
+  /** Ink: a stroke, a dot, a solid path, a highlight. */
+  l(path: string, weight?: number, color?: string): void;
+  dot(x: number, y: number, r: number, ry?: number, rot?: number): void;
+  bd(path: string): void;
+  glint(x: number, y: number, r: number): void;
+  /** Draw twice, mirrored left to right, or draw moved, turned and scaled. */
+  mir(draw: () => unknown): void;
+  at(x: number, y: number, rot: number, scale: number, draw: () => unknown): void;
+  /** A sausage along a path: arms, legs, tails, tubes. `end` tapers the far end. */
+  limb(path: string, width: number, fill: string, end?: number): void;
+  ring(x: number, y: number, rx: number, ry?: number, weight?: number, color?: string): void;
+  /** Four hard corners: signs, screens, boxes. */
+  box(x: number, y: number, w: number, h: number, fill: string, patch?: boolean): void;
+  /** Puffy outline: clouds, wool, bushes. */
+  puff(x: number, y: number, rx: number, ry: number, lobes: number, fill: string): void;
+  /** Pointed star or burst. */
+  star(x: number, y: number, outer: number, inner: number, points: number, fill: string, rot?: number, patch?: boolean): void;
+  // little faces
+  eye(x: number, y: number, r?: number): void;
+  eyes(x: number, y: number, gap: number, r?: number): void;
+  shut(x: number, y: number, w?: number, up?: number): void;
+  smile(x: number, y: number, w?: number, h?: number): void;
+  snout(x: number, y: number, w?: number): void;
+  laugh(x: number, y: number, w?: number, h?: number): void;
+  blush(x: number, y: number, gap: number, r?: number, fill?: string): void;
+}
+export type Drawing = (pen: Pen) => unknown;
+
+export interface Character {
+  id: string;
+  name: string;
+  group: string;
+  tags: string[];
+  /** Side of the square artboard. */
+  size: number;
+  draw: Drawing;
+}
+
+export interface StyleContext {
+  ink: string;
+  weight: number;
+  size: number;
+  rand: Rand;
+  /** The one fill the pencil style keeps in colour. */
+  accent?: string;
+}
+export interface Style {
+  label: string;
+  draw(marks: Mark[], context: StyleContext): string;
+  /** Drawn by hand, so it can be redrawn and wiggled. */
+  live?: boolean;
+  /** One ink colour; fills are ignored. */
+  mono?: boolean;
+  /** Drawn on a grid of cells instead of the artboard. */
+  view?: boolean;
+  /** Default ink, when it is not the house ink. */
+  ink?: string;
+}

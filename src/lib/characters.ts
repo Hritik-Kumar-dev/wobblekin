@@ -1,6 +1,8 @@
 // The cast. Coordinates are loose: every drawing is scaled to fit its artboard.
 // See pen.js for what each instruction does.
 
+import type { Character, Drawing, Pen } from './types.ts';
+
 export const C = {
   white: '#ffffff', cream: '#fff1cf', pink: '#ffa9bd', hot: '#f2587e', red: '#ea4b3f', orange: '#ff9a45',
   yellow: '#ffd23f', lime: '#b4dc55', green: '#4fb86c', teal: '#41b9b0', sky: '#86d3f6', blue: '#4b80f0',
@@ -9,14 +11,14 @@ export const C = {
 };
 
 // Shared bits of anatomy
-const stub = (p, f, y = 108) =>
+export const stub = (p: Pen, f: string, y = 108) =>
   p.b(`74,${y} 67,158 70,180 80,185 90,180 94,172! 106,172! 110,180 120,185 130,180 133,158 126,${y}`, f);
-const paws = (p, y = 140) => p.mir(() => p.l(`78,${y - 8} 90,${y - 2} 84,${y + 8} 77,${y + 6}`));
-const whiskers = (p, x, y) => p.mir(() => (p.l(`${x},${y} ${x - 14},${y - 3}`, 0.8), p.l(`${x + 1},${y + 9} ${x - 12},${y + 11}`, 0.8)));
-const catHead = (p, f) => p.b('38,80 46,50 52,24 68,20 84,38! 116,38! 132,20 148,24 154,50 162,80 144,110 100,119 56,110', f);
+export const paws = (p: Pen, y = 140) => p.mir(() => p.l(`78,${y - 8} 90,${y - 2} 84,${y + 8} 77,${y + 6}`));
+export const whiskers = (p: Pen, x: number, y: number) => p.mir(() => (p.l(`${x},${y} ${x - 14},${y - 3}`, 0.8), p.l(`${x + 1},${y + 9} ${x - 12},${y + 11}`, 0.8)));
+export const catHead = (p: Pen, f: string) => p.b('38,80 46,50 52,24 68,20 84,38! 116,38! 132,20 148,24 154,50 162,80 144,110 100,119 56,110', f);
 
-const list = [];
-export const add = (group, id, name, tags, draw, size = 200) => list.push({ id, name, group, tags: tags.split(' '), draw, size });
+const list: Character[] = [];
+export const add = (group: string, id: string, name: string, tags: string, draw: Drawing, size = 200) => list.push({ id, name, group, tags: tags.split(' '), draw, size });
 
 /* ───────────── Animals ───────────── */
 
@@ -250,7 +252,7 @@ add('Birds', 'pigeon', 'Pigeon', 'city bird coo bread', (p) => {
 
 /* ───────────── Funny faces ───────────── */
 
-const face = (p, f) => p.o(100, 101, 77, 75, f);
+const face = (p: Pen, f: string) => p.o(100, 101, 77, 75, f);
 add('Funny faces', 'grin', 'Big grin', 'happy smile laugh emoji', (p) => {
   face(p, C.yellow); p.eyes(100, 78, 30, 9);
   p.b('50,102! 100,108 150,102! 140,140 100,156 60,140', C.white); p.l('54,121 100,127 146,121', 0.9); p.l('78,106 80,150', 0.8); p.l('100,108 100,155', 0.8); p.l('122,106 120,150', 0.8);

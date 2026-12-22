@@ -1,22 +1,23 @@
 {
   "name": "wobblekin",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "description": "Illustrated page sections and hand-drawn SVG characters. Copy the code, use them anywhere.",
+  "description": "Hand-drawn SVG art in ten styles and illustrated page sections. Copy the code into your website.",
   "type": "module",
   "exports": {
-    ".": "./src/lib/index.js",
-    "./sections": "./src/sections/index.js"
+    ".": "./src/lib/index.ts",
+    "./sections": "./src/sections/index.ts"
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "typecheck": "tsc",
+    "build": "tsc && vite build",
     "preview": "vite preview",
-    "test": "node --test",
-    "export": "node scripts/export.js"
+    "test": "node --test 'test/*.test.ts'",
+    "export": "node scripts/export.ts"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.18"
   },
   "license": "MIT",
   "devDependencies": {
@@ -25,7 +26,10 @@
     "@fontsource-variable/pixelify-sans": "^5.3.1",
     "@fontsource/bagel-fat-one": "^5.3.1",
     "@fontsource/caprasimo": "^5.3.1",
+    "@fontsource/dela-gothic-one": "^5.3.1",
     "@fontsource/rozha-one": "^5.3.1",
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2",
     "vite": "^8.4.5"
   }
 }

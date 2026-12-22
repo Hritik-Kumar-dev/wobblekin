@@ -1,17 +1,21 @@
-import { bounds, flatten, inside, perimeter, scan, toPath, wobble } from './geometry.js';
-import { deepen, light, mix } from './color.js';
+import { bounds, flatten, inside, perimeter, scan, toPath, wobble } from './geometry.ts';
+import type { Rand, Span } from './geometry.ts';
+import type { Mark, Point, Style, StyleContext } from './types.ts';
+import { deepen, light, mix } from './color.ts';
 
-const el = (d, attrs) =>
+type Attributes = Record<string, string | number>;
+
+const el = (d: string, attrs: Attributes) =>
   `<path d="${d}"${Object.entries(attrs).map(([k, v]) => ` ${k}="${v}"`).join('')}/>`;
-const n1 = (n) => +n.toFixed(1);
-const stroke = (color, width) => ({ fill: 'none', stroke: color, 'stroke-width': n1(width) });
-const middle = (k) => {
+const n1 = (n: number) => +n.toFixed(1);
+const stroke = (color: string, width: number): Attributes => ({ fill: 'none', stroke: color, 'stroke-width': n1(width) });
+const middle = (k: Mark): Point => {
   if (!k.closed) return k.pts[k.pts.length >> 1];
   const b = bounds(k.pts);
   return [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2];
 };
 /** The fill directly underneath a mark, so eyes stay visible on dark fur. */
-const beneath = (marks, i) => {
+const beneath = (marks: Mark[], i: number): string => {
   const [x, y] = middle(marks[i]);
   for (let j = i - 1; j >= 0; j--) {
     const k = marks[j];
@@ -24,7 +28,7 @@ const beneath = (marks, i) => {
  * One pass of the pen. Long outlines are drawn in a few strokes with small lifts between
  * them (lifts = true), or in one go that runs slightly past its own start.
  */
-function pass(k, amount, rand, lifts = false) {
+function pass(k: Mark, amount: number, rand: Rand, lifts = false): string {
   const pts = flatten(k.pts, k.closed, lifts ? 6 : 11);
   const moved = wobble(pts, k.closed, amount, rand);
   if (!k.closed || pts.length < 12) return toPath(moved, k.closed);
@@ -40,17 +44,17 @@ function pass(k, amount, rand, lifts = false) {
   }
   const [a, b] = run;
   const slip = amount * 1.2;
-  const near = (p, r) => [p[0] + r * (rand() - 0.5), p[1] + r * (rand() - 0.5), p[2]];
+  const near = (p: Point, r: number): Point => [p[0] + r * (rand() - 0.5), p[1] + r * (rand() - 0.5), p[2]];
   return toPath([...run, near(a, slip), near(b, slip * 2)], false);
 }
 
-const slashes = (k, color, w) => {
+const slashes = (k: Mark, color: string, w: number) => {
   const [x, y] = middle(k);
   const h = (bounds(k.pts).y1 - bounds(k.pts).y0) * 0.45;
   return el([-1, 0, 1].map((i) => `M${n1(x + i * h * 1.1 + h * 0.35)} ${n1(y - h)}l${n1(-h * 0.7)} ${n1(h * 2)}`).join(''), stroke(color, w));
 };
 
-function doodle(marks, { ink, weight, rand }) {
+function doodle(marks: Mark[], { ink, weight, rand }: StyleContext): string {
   return marks.map((k) => {
     const w = 3.6 * weight;
     if (k.kind === 'shape') {
@@ -63,16 +67,16 @@ function doodle(marks, { ink, weight, rand }) {
   }).join('');
 }
 
-function crayon(marks, { ink, weight, rand }) {
-  const scribble = (k, gap, width, color) => {
+function crayon(marks: Mark[], { ink, weight, rand }: StyleContext): string {
+  const scribble = (k: Mark, gap: number, width: number, color: string) => {
     let d = '';
-    let last = null;
+    let last: Point | null = null;
     let flip = false;
     for (const row of scan(flatten(k.pts, true, 5), -0.75 + (rand() - 0.5) * 0.3, gap)) {
       for (const [a, b, len] of row) {
         if (len < 2) continue;
         const pull = Math.min(len * 0.2, 1 + rand() * 3) / len;
-        let [p, q] = [
+        let [p, q]: [Point, Point] = [
           [a[0] + (b[0] - a[0]) * pull, a[1] + (b[1] - a[1]) * pull],
           [b[0] + (a[0] - b[0]) * pull, b[1] + (a[1] - b[1]) * pull],
         ];
@@ -100,7 +104,7 @@ function crayon(marks, { ink, weight, rand }) {
   }).join('');
 }
 
-function line(marks, { ink, weight, rand }) {
+function line(marks: Mark[], { ink, weight, rand }: StyleContext): string {
   const w = 3.4 * weight;
   return marks.map((k, i) => {
     if (k.kind === 'shape' || k.kind === 'patch') {
@@ -118,10 +122,10 @@ function line(marks, { ink, weight, rand }) {
   }).join('');
 }
 
-function lino(marks, { ink, weight, rand }) {
+function lino(marks: Mark[], { ink, weight, rand }: StyleContext): string {
   const PAPER = '#ffffff';
-  const tone = (hex) => (light(hex) > 0.8 ? PAPER : ink);
-  const other = (c) => (c === ink ? PAPER : ink);
+  const tone = (hex: string) => (light(hex) > 0.8 ? PAPER : ink);
+  const other = (c: string) => (c === ink ? PAPER : ink);
   const w = 3.2 * weight;
   let lastDot = ink;
   return marks.map((k, i) => {
@@ -138,7 +142,7 @@ function lino(marks, { ink, weight, rand }) {
           if (!span || span[2] < 26) continue;
           const [a, b, len] = span;
           const [from, to] = [1 - (5 + rand() * 2) / len, 1 - (12 + rand() * Math.min(12, len * 0.16)) / len];
-          const p = (t) => `${n1(a[0] + (b[0] - a[0]) * t)} ${n1(a[1] + (b[1] - a[1]) * t)}`;
+          const p = (t: number) => `${n1(a[0] + (b[0] - a[0]) * t)} ${n1(a[1] + (b[1] - a[1]) * t)}`;
           cut += `M${p(from)}L${p(to)}`;
         }
         if (cut) out += el(cut, stroke(PAPER, w * 0.62));
@@ -154,10 +158,10 @@ function lino(marks, { ink, weight, rand }) {
   }).join('');
 }
 
-function sticker(marks, { ink, weight }) {
+function sticker(marks: Mark[], { ink, weight }: StyleContext): string {
   const w = 5 * weight;
   const rim = marks.filter((k) => k.kind === 'shape' || k.kind === 'line').map((k) => toPath(k.pts, k.closed)).join('');
-  const edge = (color, width) => el(rim, { fill: 'none', stroke: color, 'stroke-width': n1(width) });
+  const edge = (color: string, width: number) => el(rim, { fill: 'none', stroke: color, 'stroke-width': n1(width) });
   return edge('#cfd3e2', w + 17) + edge('#ffffff', w + 13.5) + marks.map((k) => {
     const d = toPath(k.pts, k.closed);
     if (k.kind === 'shape') return el(d, { fill: k.fill, stroke: ink, 'stroke-width': n1(w) });
@@ -166,7 +170,7 @@ function sticker(marks, { ink, weight }) {
   }).join('');
 }
 
-function candy(marks, { ink, weight }) {
+function candy(marks: Mark[], { ink, weight }: StyleContext): string {
   const soft = mix(ink, '#7a3f78', 0.45);
   return marks.map((k) => {
     const d = toPath(k.pts, k.closed);
@@ -179,12 +183,15 @@ function candy(marks, { ink, weight }) {
 }
 
 export const CELL = 200 / 48;
-function pixel(marks, { ink, size, bits }) {
+type Run = [x: number, y: number, w: number, h: number, color: string];
+function pixel(marks: Mark[], { ink, size, bits = false }: StyleContext & { bits?: boolean }): string {
   const cell = CELL;
   const GRID = Math.ceil(size / cell);
-  const grid = Array(GRID * GRID).fill(null);
-  const rims = new Set();
-  const put = (x, y, c) => x >= 0 && y >= 0 && x < GRID && y < GRID && (grid[y * GRID + x] = c);
+  const grid: (string | null)[] = Array(GRID * GRID).fill(null);
+  const rims = new Set<number>();
+  const put = (x: number, y: number, c: string) => {
+    if (x >= 0 && y >= 0 && x < GRID && y < GRID) grid[y * GRID + x] = c;
+  };
   for (const k of marks) {
     if (k.kind === 'glint') {
       const b = bounds(k.pts);
@@ -196,7 +203,7 @@ function pixel(marks, { ink, size, bits }) {
       continue;
     }
     const poly = flatten(k.pts, true, 3);
-    const hit = new Set();
+    const hit = new Set<number>();
     const box = bounds(poly);
     const [left, right] = [Math.max(0, Math.floor(box.x0 / cell)), Math.min(GRID - 1, Math.floor(box.x1 / cell))];
     const [top, bottom] = [Math.max(0, Math.floor(box.y0 / cell)), Math.min(GRID - 1, Math.floor(box.y1 / cell))];
@@ -213,7 +220,10 @@ function pixel(marks, { ink, size, bits }) {
       if (k.kind !== 'shape' && k.kind !== 'dot' && rims.has(i)) continue;
       const edge = rim && (x === 0 || x === GRID - 1 || ![i - 1, i + 1, i - GRID, i + GRID].every((j) => hit.has(j)));
       grid[i] = edge ? rim : k.fill;
-      if (k.kind === 'shape') edge ? rims.add(i) : rims.delete(i);
+      if (k.kind === 'shape') {
+        if (edge) rims.add(i);
+        else rims.delete(i);
+      }
     }
   }
   if (bits) {
@@ -226,11 +236,11 @@ function pixel(marks, { ink, size, bits }) {
     });
   }
   // merge runs, then stack identical runs, one path per colour
-  const paths = new Map();
-  const open = new Map();
-  const flush = ([x, y, w, h, c]) => paths.set(c, `${paths.get(c) ?? ''}M${x} ${y}h${w}v${h}h-${w}z`);
+  const paths = new Map<string, string>();
+  const open = new Map<string, Run>();
+  const flush = ([x, y, w, h, c]: Run) => paths.set(c, `${paths.get(c) ?? ''}M${x} ${y}h${w}v${h}h-${w}z`);
   for (let y = 0; y <= GRID; y++) {
-    const row = new Map();
+    const row = new Map<string, Run>();
     for (let x = 0; y < GRID && x < GRID; ) {
       const c = grid[y * GRID + x];
       let w = 1;
@@ -239,8 +249,10 @@ function pixel(marks, { ink, size, bits }) {
       x += w;
     }
     for (const [key, run] of open) {
-      if (row.has(key)) run[3]++, row.set(key, run);
-      else flush(run);
+      if (row.has(key)) {
+        run[3]++;
+        row.set(key, run);
+      } else flush(run);
     }
     open.clear();
     for (const [key, run] of row) open.set(key, run);
@@ -249,7 +261,7 @@ function pixel(marks, { ink, size, bits }) {
 }
 
 /** Graphite: white paper forms, a heavy searching outline, shading down the far side. */
-function pencil(marks, { ink, weight, rand, accent }) {
+function pencil(marks: Mark[], { ink, weight, rand, accent }: StyleContext): string {
   const w = 3.3 * weight;
   return marks.map((k, i) => {
     const onDark = light(beneath(marks, i)) < 0.28;
@@ -266,7 +278,7 @@ function pencil(marks, { ink, weight, rand, accent }) {
           for (const [a, b, len] of row) {
             if (len < 5) continue;
             const from = full ? 0.02 : 1 - Math.min(0.42, 26 / len) * (0.55 + rand() * 0.6);
-            const at = (t) => `${n1(a[0] + (b[0] - a[0]) * t)} ${n1(a[1] + (b[1] - a[1]) * t)}`;
+            const at = (t: number) => `${n1(a[0] + (b[0] - a[0]) * t)} ${n1(a[1] + (b[1] - a[1]) * t)}`;
             d += `M${at(from)}L${at(1 - (1 + rand()) / len)}`;
           }
         }
@@ -282,7 +294,7 @@ function pencil(marks, { ink, weight, rand, accent }) {
 }
 
 /** Poster flat: no outlines, a deeper band of the same hue on the side away from the light. */
-function flat(marks, { ink }) {
+function flat(marks: Mark[]): string {
   return marks.map((k) => {
     const d = toPath(k.pts, k.closed);
     if (k.kind === 'line') return el(d, stroke(k.fill, 3.6 * k.w));
@@ -290,7 +302,8 @@ function flat(marks, { ink }) {
     const paper = light(k.fill) > 0.97 ? '#f3f0fb' : k.fill;
     let out = el(d, { fill: paper });
     // follow the far edge only while it is one continuous side
-    let [rows, run] = [[], []];
+    let rows: Span[] = [];
+    let run: Span[] = [];
     for (const row of scan(flatten(k.pts, true, 4), 0.2, 5)) {
       const span = row[row.length - 1];
       const last = run[run.length - 1];
@@ -300,12 +313,12 @@ function flat(marks, { ink }) {
     }
     if (rows.length > 4) {
       const outer = rows.map(([, b]) => b);
-      const inner = rows.map(([a, b, len], i) => {
+      const inner = rows.map(([a, b, len], i): Point => {
         const swell = Math.sin(((i + 0.5) / rows.length) * Math.PI);
         const t = Math.min(0.3, 20 / len) * swell;
         return [b[0] + (a[0] - b[0]) * t, b[1] + (a[1] - b[1]) * t];
       });
-      const thin = (list) => list.filter((_, i) => i % 3 === 0 || i === list.length - 1);
+      const thin = (list: Point[]) => list.filter((_, i) => i % 3 === 0 || i === list.length - 1);
       const shade = light(k.fill) < 0.3 ? mix(k.fill, '#ffffff', 0.12) : mix(k.fill, light(k.fill) > 0.9 ? '#8f86b8' : '#7a1f4e', light(k.fill) > 0.9 ? 0.26 : 0.2);
       out += el(toPath([...thin(outer), ...thin(inner).reverse()], true), { fill: shade });
     }
@@ -313,9 +326,10 @@ function flat(marks, { ink }) {
   }).join('');
 }
 
-const bitmap = (marks, o) => pixel(marks, { ...o, bits: true });
+const bitmap = (marks: Mark[], o: StyleContext) => pixel(marks, { ...o, bits: true });
 
-export const STYLES = {
+export type StyleId = 'doodle' | 'crayon' | 'line' | 'lino' | 'sticker' | 'candy' | 'flat' | 'pencil' | 'pixel' | 'bitmap';
+export const STYLES: Record<StyleId, Style> = {
   doodle: { label: 'Doodle', draw: doodle, live: true },
   crayon: { label: 'Crayon', draw: crayon, live: true },
   line: { label: 'Line', draw: line, live: true, mono: true, ink: '#5b2a14' },

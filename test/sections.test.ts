@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { transformWithOxc } from 'vite';
-import { build, contrast, sections, toHtml, toReact } from '../src/sections/index.js';
+import { build, buildPage, contrast, pageToHtml, pageToReact, sections, toHtml, toReact } from '../src/sections/index.ts';
 
 test('ids are unique', () => assert.equal(new Set(sections.map((s) => s.id)).size, sections.length));
 
@@ -20,7 +20,7 @@ for (const s of sections) {
   test(`${s.id}: React output compiles`, async () => {
     const code = toReact(build(s.id));
     assert.doesNotMatch(code, / class=| for=| stroke-width=| style="/);
-    await transformWithOxc(code, `${s.id}.jsx`);
+    await transformWithOxc(code, `${s.id}.tsx`);
   });
   test(`${s.id}: can be recast and recoloured`, () => {
     const out = toHtml(build(s.id, { palette: { bg: '#123456' }, cast: s.cast.map(() => 'fox'), style: 'line' }));
@@ -32,3 +32,21 @@ for (const s of sections) {
     assert.ok(contrast(ground, s.palette.ink) >= 4.5);
   });
 }
+
+test('a whole page has one menu, one stylesheet and compiles', async () => {
+  const page = buildPage(['header-pill', 'hero-garden', 'features-bento', 'cta-parade', 'footer-crowd']);
+  const html = pageToHtml(page);
+  assert.equal(html.match(/<header/g)?.length, 1);
+  assert.equal(html.match(/<style>/g)?.length, 1);
+  assert.match(html, /class="wk-hero-garden"/);
+  await transformWithOxc(pageToReact(page), 'page.tsx');
+  // without a header, the hero keeps its own
+  assert.match(pageToHtml(buildPage(['hero-garden', 'footer-sea'])), /<header class="wk-nav">/);
+});
+
+test('line art on a dark palette is drawn in light lines, not as a white blob', () => {
+  const { html } = build('hero-ride', { palette: { bg: '#17123a', ink: '#ffffff' } });
+  const art = html.slice(html.indexOf('wk-card'));
+  assert.match(art, /fill="#17123a"/);
+  assert.doesNotMatch(art, /fill="#ffffff"[^>]*stroke="#ffffff"/);
+});

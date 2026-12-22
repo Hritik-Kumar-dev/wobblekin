@@ -1,6 +1,7 @@
-import { C, add } from './characters.js';
+import { C, add } from '../characters.ts';
+import type { Drawing } from '../types.ts';
 
-const thing = (id, name, tags, draw) => add('Objects', id, name, tags, draw);
+const thing = (id: string, name: string, tags: string, draw: Drawing) => add('Objects', id, name, tags, draw);
 
 thing('rocket', 'Rocket', 'launch space startup ship', (p) => {
   p.b('84,152 74,180 88,176 100,198 112,176 126,180 116,152', C.orange); p.pb('92,154 90,170 100,184 110,170 108,154', C.yellow);
