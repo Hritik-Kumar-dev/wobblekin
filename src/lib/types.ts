@@ -59,8 +59,10 @@ export interface Character {
   name: string;
   group: string;
   tags: string[];
-  /** Side of the square artboard. */
+  /** Side of the square artboard, or the width of a wide one. */
   size: number;
+  /** Height of a wide artboard. Its drawing runs off the edges on purpose. */
+  tall?: number;
   draw: Drawing;
 }
 
@@ -68,6 +70,8 @@ export interface StyleContext {
   ink: string;
   weight: number;
   size: number;
+  /** Set on wide artboards. */
+  tall?: number;
   rand: Rand;
   /** The one fill the pencil style keeps in colour. */
   accent?: string;

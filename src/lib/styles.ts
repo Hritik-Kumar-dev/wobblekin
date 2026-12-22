@@ -67,7 +67,8 @@ function doodle(marks: Mark[], { ink, weight, rand }: StyleContext): string {
   }).join('');
 }
 
-function crayon(marks: Mark[], { ink, weight, rand }: StyleContext): string {
+function crayon(marks: Mark[], { ink, weight, rand, tall }: StyleContext): string {
+  const broad = tall ? 1.7 : 1; // bigger strokes on wide artboards
   const scribble = (k: Mark, gap: number, width: number, color: string) => {
     let d = '';
     let last: Point | null = null;
@@ -97,7 +98,7 @@ function crayon(marks: Mark[], { ink, weight, rand }: StyleContext): string {
     const wax = light(k.fill) > 0.97 ? '#dfe4f1' : light(k.fill) > 0.93 ? mix(k.fill, '#e6b984', 0.4) : k.fill;
     if (k.kind === 'blush') return scribble(k, 4, 2.6, wax);
     const base = el(toPath(wobble(flatten(k.pts, true, 14), true, 1, rand), true), { fill: mix(k.fill, '#ffffff', small ? 0.1 : 0.58) });
-    const wax2 = small ? '' : scribble(k, 6, 3.9, wax);
+    const wax2 = small ? '' : scribble(k, 6 * broad, 3.9 * broad, wax);
     if (k.kind === 'patch') return base + wax2;
     const edge = deepen(light(k.fill) > 0.97 ? k.fill : wax, 0.5);
     return base + wax2 + el(pass(k, 1.8, rand), stroke(edge, 3.6 * weight)) + (small ? '' : el(pass(k, 2.6, rand), stroke(edge, 1.7 * weight)));
@@ -184,13 +185,14 @@ function candy(marks: Mark[], { ink, weight }: StyleContext): string {
 
 export const CELL = 200 / 48;
 type Run = [x: number, y: number, w: number, h: number, color: string];
-function pixel(marks: Mark[], { ink, size, bits = false }: StyleContext & { bits?: boolean }): string {
+function pixel(marks: Mark[], { ink, size, tall, bits = false }: StyleContext & { bits?: boolean }): string {
   const cell = CELL;
   const GRID = Math.ceil(size / cell);
-  const grid: (string | null)[] = Array(GRID * GRID).fill(null);
+  const ROWS = tall ? Math.ceil(tall / cell) : GRID;
+  const grid: (string | null)[] = Array(GRID * ROWS).fill(null);
   const rims = new Set<number>();
   const put = (x: number, y: number, c: string) => {
-    if (x >= 0 && y >= 0 && x < GRID && y < GRID) grid[y * GRID + x] = c;
+    if (x >= 0 && y >= 0 && x < GRID && y < ROWS) grid[y * GRID + x] = c;
   };
   for (const k of marks) {
     if (k.kind === 'glint') {
@@ -199,26 +201,43 @@ function pixel(marks: Mark[], { ink, size, bits = false }: StyleContext & { bits
       continue;
     }
     if (k.kind === 'line') {
-      for (const [x, y] of flatten(k.pts, false, 1.5)) put(Math.floor(x / cell), Math.floor(y / cell), k.fill);
+      const r = k.w > 5 ? Math.round((k.w * 1.8) / cell) : 0; // broad strokes, such as tunnels
+      for (const [x, y] of flatten(k.pts, false, r ? cell : 1.5)) {
+        for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) if (i * i + j * j <= r * r) put(Math.floor(x / cell) + i, Math.floor(y / cell) + j, k.fill);
+      }
       continue;
     }
     const poly = flatten(k.pts, true, 3);
     const hit = new Set<number>();
     const box = bounds(poly);
     const [left, right] = [Math.max(0, Math.floor(box.x0 / cell)), Math.min(GRID - 1, Math.floor(box.x1 / cell))];
-    const [top, bottom] = [Math.max(0, Math.floor(box.y0 / cell)), Math.min(GRID - 1, Math.floor(box.y1 / cell))];
-    for (let y = top; y <= bottom; y++) for (let x = left; x <= right; x++) {
-      if (inside(poly, (x + 0.5) * cell, (y + 0.5) * cell)) hit.add(y * GRID + x);
+    const [top, bottom] = [Math.max(0, Math.floor(box.y0 / cell)), Math.min(ROWS - 1, Math.floor(box.y1 / cell))];
+    for (let y = top; y <= bottom; y++) {
+      // where this row's middle crosses the outline; cells between each pair are inside
+      const cy = (y + 0.5) * cell;
+      const cuts: number[] = [];
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const [[xi, yi], [xj, yj]] = [poly[i], poly[j]];
+        if (yi > cy !== yj > cy) cuts.push(((xj - xi) * (cy - yi)) / (yj - yi) + xi);
+      }
+      cuts.sort((a, b) => a - b);
+      for (let c = 0; c + 1 < cuts.length; c += 2) {
+        for (let x = Math.max(left, Math.ceil(cuts[c] / cell - 0.5)); x <= right && (x + 0.5) * cell < cuts[c + 1]; x++) hit.add(y * GRID + x);
+      }
     }
     if (!hit.size) {
-      const [x, y] = middle(k);
-      hit.add(Math.floor(y / cell) * GRID + Math.floor(x / cell));
+      const [x, y] = middle(k).map((n) => Math.floor((n as number) / cell));
+      if (x < 0 || y < 0 || x >= GRID || y >= ROWS) continue;
+      hit.add(y * GRID + x);
     }
     const rim = k.kind === 'shape' && hit.size > 8 ? (light(k.fill) < 0.28 ? mix(ink, '#000000', 0.4) : ink) : null;
     for (const i of hit) {
       const x = i % GRID;
       if (k.kind !== 'shape' && k.kind !== 'dot' && rims.has(i)) continue;
-      const edge = rim && (x === 0 || x === GRID - 1 || ![i - 1, i + 1, i - GRID, i + GRID].every((j) => hit.has(j)));
+      const y = Math.floor(i / GRID);
+      // a wide drawing runs off its artboard, so the artboard's own edge is not an outline
+      const near = (dx: number, dy: number) => (tall && (x + dx < 0 || x + dx >= GRID || y + dy < 0 || y + dy >= ROWS) ? true : x + dx >= 0 && x + dx < GRID && hit.has(i + dx + dy * GRID));
+      const edge = rim && !(near(-1, 0) && near(1, 0) && near(0, -1) && near(0, 1));
       grid[i] = edge ? rim : k.fill;
       if (k.kind === 'shape') {
         if (edge) rims.add(i);
@@ -239,9 +258,9 @@ function pixel(marks: Mark[], { ink, size, bits = false }: StyleContext & { bits
   const paths = new Map<string, string>();
   const open = new Map<string, Run>();
   const flush = ([x, y, w, h, c]: Run) => paths.set(c, `${paths.get(c) ?? ''}M${x} ${y}h${w}v${h}h-${w}z`);
-  for (let y = 0; y <= GRID; y++) {
+  for (let y = 0; y <= ROWS; y++) {
     const row = new Map<string, Run>();
-    for (let x = 0; y < GRID && x < GRID; ) {
+    for (let x = 0; y < ROWS && x < GRID; ) {
       const c = grid[y * GRID + x];
       let w = 1;
       while (x + w < GRID && grid[y * GRID + x + w] === c) w++;
@@ -261,7 +280,8 @@ function pixel(marks: Mark[], { ink, size, bits = false }: StyleContext & { bits
 }
 
 /** Graphite: white paper forms, a heavy searching outline, shading down the far side. */
-function pencil(marks: Mark[], { ink, weight, rand, accent }: StyleContext): string {
+function pencil(marks: Mark[], { ink, weight, rand, accent, tall }: StyleContext): string {
+  const broad = tall ? 1.8 : 1;
   const w = 3.3 * weight;
   return marks.map((k, i) => {
     const onDark = light(beneath(marks, i)) < 0.28;
@@ -272,7 +292,7 @@ function pencil(marks: Mark[], { ink, weight, rand, accent }: StyleContext): str
       let out = el(toPath(wobble(flatten(k.pts, true, 16), true, 0.9, rand), true), { fill: face });
       if (v < 0.4 || length > 120) {
         const full = v < 0.4;
-        const gap = full ? 2.7 : 4.2;
+        const gap = (full ? 2.7 : 4.2) * broad;
         let d = '';
         for (const row of scan(flatten(k.pts, true, 6), full ? -0.9 : -0.62, gap)) {
           for (const [a, b, len] of row) {
@@ -282,7 +302,7 @@ function pencil(marks: Mark[], { ink, weight, rand, accent }: StyleContext): str
             d += `M${at(from)}L${at(1 - (1 + rand()) / len)}`;
           }
         }
-        if (d) out += el(d, { ...stroke(ink, full ? 2.5 : 0.9), ...(full ? {} : { opacity: 0.62 }) });
+        if (d) out += el(d, { ...stroke(ink, (full ? 2.5 : 0.9) * broad), ...(full ? {} : { opacity: 0.62 }) });
       }
       if (k.kind === 'patch') return out + el(pass(k, 1, rand), stroke(ink, w * 0.4));
       return out + el(pass(k, 1.5, rand), stroke(ink, w)) + (length > 120 ? el(pass(k, 2.4, rand), stroke(ink, w * 0.4)) : '');

@@ -18,7 +18,7 @@ export const whiskers = (p: Pen, x: number, y: number) => p.mir(() => (p.l(`${x}
 export const catHead = (p: Pen, f: string) => p.b('38,80 46,50 52,24 68,20 84,38! 116,38! 132,20 148,24 154,50 162,80 144,110 100,119 56,110', f);
 
 const list: Character[] = [];
-export const add = (group: string, id: string, name: string, tags: string, draw: Drawing, size = 200) => list.push({ id, name, group, tags: tags.split(' '), draw, size });
+export const add = (group: string, id: string, name: string, tags: string, draw: Drawing, size = 200, tall?: number) => list.push({ id, name, group, tags: tags.split(' '), draw, size, tall });
 
 /* ───────────── Animals ───────────── */
 

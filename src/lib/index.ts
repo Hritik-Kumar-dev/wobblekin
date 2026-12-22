@@ -13,12 +13,13 @@ import './art/world.ts';
 import './art/objects.ts';
 import './art/bits.ts';
 import './art/scenes.ts';
+import './art/wide.ts';
 
 export { STYLES, INK };
 export type { StyleId };
 
 /** The types, in shelf order. */
-export const TYPES = ['Animals', 'Birds', 'Bugs', 'Sea life', 'Plants', 'Food', 'Characters', 'Monsters', 'People', 'Faces', 'Hands', 'Places', 'Vehicles', 'Weather and sky', 'Objects', 'Scenes', 'Marks'];
+export const TYPES = ['Hero scenes', 'Section scenes', 'Footer scenes', 'Animals', 'Birds', 'Bugs', 'Sea life', 'Plants', 'Food', 'Characters', 'Monsters', 'People', 'Faces', 'Hands', 'Places', 'Vehicles', 'Weather and sky', 'Objects', 'Scenes', 'Marks'];
 const RENAMED: Record<string, string> = { 'Funny faces': 'Faces', 'Cartoon characters': 'Characters', 'Food and things': 'Food' };
 const MOVED: Record<string, string> = {
   ghost: 'Monsters', monster: 'Monsters', alien: 'Monsters', cyclops: 'Monsters', cloud: 'Weather and sky', star: 'Weather and sky', moon: 'Weather and sky', planet: 'Weather and sky',
@@ -36,13 +37,13 @@ const find = (id: string) => {
 };
 const marksOf = (id: string) => {
   let marks = cache.get(id);
-  if (!marks) cache.set(id, (marks = record(find(id).draw, find(id).size)));
+  if (!marks) cache.set(id, (marks = record(find(id).draw, find(id).size, !!find(id).tall)));
   return marks;
 };
 
 /** Every character: { id, name, group, tags, size } */
 export type CharacterInfo = Omit<Character, 'draw'>;
-export const characters: CharacterInfo[] = CHARACTERS.map(({ id, name, group, tags, size }) => ({ id, name, group, tags, size }));
+export const characters: CharacterInfo[] = CHARACTERS.map(({ id, name, group, tags, size, tall }) => ({ id, name, group, tags, size, tall }));
 
 /** The colours a character uses, most used first. */
 export function colorsOf(id: string): string[] {
@@ -79,9 +80,9 @@ export function draw(id: string, { style = 'doodle', seed = 1, ink, colors = {},
   const look = STYLES[style];
   if (!look) throw new Error(`No style called "${style}"`);
   ink ??= look.ink ?? INK;
-  const board = find(id).size;
+  const { size: board, tall } = find(id);
   const marks = marksOf(id).map((k) => ({ ...k, fill: k.fill === INK ? ink : colors[k.fill] ?? k.fill }));
-  const frame = (n: number) => look.draw(marks, { ink, weight, accent, size: board, rand: rng(`${id}/${seed}/${n}`) });
+  const frame = (n: number) => look.draw(marks, { ink, weight, accent, size: board, tall, rand: rng(`${id}/${seed}/${n}`) });
 
   let body = frame(0);
   if (wiggle && look.live) {
@@ -92,8 +93,8 @@ export function draw(id: string, { style = 'doodle', seed = 1, ink, colors = {},
     }).join('');
   }
   const cell = look.view ? CELL : 1;
-  let [x, y, w, h] = [0, 0, Math.ceil(board / cell), Math.ceil(board / cell)];
-  if (crop) {
+  let [x, y, w, h] = [0, 0, tall ? Math.floor(board / cell) : Math.ceil(board / cell), tall ? Math.floor(tall / cell) : Math.ceil(board / cell)];
+  if (crop && !tall) {
     // trim to the drawing, so it can stand on an edge
     const b = bounds(marks.flatMap((k) => flatten(k.pts, k.closed, 6)));
     const pad = look.view ? 1 : style === 'sticker' ? 12 : 4;

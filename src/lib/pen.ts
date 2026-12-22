@@ -6,7 +6,7 @@ export const INK = '#231c35';
 type Matrix = [number, number, number, number, number, number];
 
 /** Runs a character's drawing function and returns its marks. */
-export function record(drawing: Drawing, size = 200): Mark[] {
+export function record(drawing: Drawing, size = 200, keep = false): Mark[] {
   const marks: Mark[] = [];
   let m: Matrix = [1, 0, 0, 1, 0, 0];
   const mul = (a: Matrix, b: Matrix): Matrix => [
@@ -99,8 +99,11 @@ export function record(drawing: Drawing, size = 200): Mark[] {
   };
 
   drawing(pen);
-  return fit(marks, size);
+  return keep ? marks : fit(marks, size);
 }
+
+/** The box a drawing takes up, in its own units. */
+export const measure = (drawing: Drawing) => bounds(record(drawing, 0, true).flatMap((k) => k.pts));
 
 /** Scale and centre so every drawing fills its artboard. */
 function fit(marks: Mark[], target: number): Mark[] {

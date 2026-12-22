@@ -10,6 +10,10 @@ export const componentName = (id: string) => id.split('-').map((w) => w[0].toUpp
 
 const camel = (svg: string) => svg.replace(/ ([a-z]+)-([a-z]+)=/g, (m, a: string, b: string) => (a === 'aria' ? m : ` ${a}${b[0].toUpperCase()}${b.slice(1)}=`));
 const lines = (svg: string) => svg.replace(/></g, '>\n<');
+const ratio = (svg: string) => {
+  const [w, h] = svg.match(/viewBox="\S+ \S+ (\S+) (\S+)"/)!.slice(1).map(Number);
+  return w === h ? '1' : `${w} / ${h}`;
+};
 const indent = (text: string, by: number) => text.replace(/^/gm, ' '.repeat(by));
 
 export const FORMATS: Record<FormatId, Format> = {
@@ -23,7 +27,7 @@ export const FORMATS: Record<FormatId, Format> = {
   css: {
     label: 'CSS',
     make: (svg, id) =>
-      `.${id} {\n  width: 200px;\n  aspect-ratio: 1;\n  background: url("${dataUri(svg)}") center / contain no-repeat;\n}\n`,
+      `.${id} {\n  width: ${ratio(svg) === '1' ? '200px' : '100%'};\n  aspect-ratio: ${ratio(svg)};\n  background: url("${dataUri(svg)}") center / contain no-repeat;\n}\n`,
   },
 };
 

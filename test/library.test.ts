@@ -19,7 +19,7 @@ for (const style of styles) {
       assert.match(svg, /^<svg .*<\/svg>$/s, id);
       assert.doesNotMatch(svg, /NaN|undefined|null|Infinity/, id);
       assert.doesNotMatch(svg, / id=|url\(/, `${id} would clash when pasted twice`);
-      assert.ok(svg.length < 95000, `${id} is ${svg.length} characters`);
+      assert.ok(svg.length < (characters.find((c) => c.id === id)!.tall ? 300000 : 95000), `${id} is ${svg.length} characters`);
     }
   });
 }
