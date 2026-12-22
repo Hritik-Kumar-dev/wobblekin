@@ -1,4 +1,5 @@
 import './fonts.ts';
+import './visits.ts';
 import './style.css';
 import { TYPES } from '../lib/index.ts';
 import { styleList } from './looks.ts';

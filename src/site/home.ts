@@ -1,4 +1,5 @@
 import './fonts.ts';
+import './visits.ts';
 import './style.css';
 import './home.css';
 import { FORMATS } from '../lib/formats.ts';

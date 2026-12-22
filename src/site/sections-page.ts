@@ -1,4 +1,5 @@
 import './fonts.ts';
+import './visits.ts';
 import './style.css';
 import { startFind } from './find.ts';
 import { startLife } from './life.ts';
