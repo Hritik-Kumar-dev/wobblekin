@@ -1,74 +1,56 @@
-import { STYLES, characters, draw } from '../lib/index.js';
-import { build, contrast, kinds, sections, toHtml, toReact } from '../sections/index.js';
-import { faces } from './fonts.js';
-import { $, button, choices, copy, well, whenNear, wireDialog } from './ui.js';
+import { characters, draw } from '../lib/index.ts';
+import { build, contrast, kinds, sections, toHtml, toReact } from '../sections/index.ts';
+import type { BuildOptions, Built, Palette, Section, SectionKind } from '../sections/index.ts';
+import { PALETTES, chip, fill, frame } from './frame.ts';
+import { looks } from './looks.ts';
+import { $, button, choices, press, copy, well, whenNear, wireDialog } from './ui.ts';
 
-const PALETTES = {
-  Sunny: { bg: '#ffd84d', ink: '#17131f', accent: '#17131f', soft: '#ffffff' },
-  Berry: { bg: '#ffe3ee', ink: '#3a0d2e', accent: '#e0246f', soft: '#ffffff' },
-  Mint: { bg: '#d6f5e6', ink: '#0d3527', accent: '#ff7a3d', soft: '#ffffff' },
-  Night: { bg: '#171335', ink: '#ffffff', accent: '#ffd23f', soft: '#2f2766' },
-  Paper: { bg: '#ffffff', ink: '#111111', accent: '#111111', soft: '#ececec' },
-};
-const WIDTHS = { 1440: 'Desktop', 768: 'Tablet', 390: 'Phone' };
-const FORMATS = { html: ['HTML', toHtml], react: ['React', toReact] };
-const NAMES = { bg: 'Background', ink: 'Text', accent: 'Accent', soft: 'Surface' };
+const WIDTHS = [['390', 'Phone'], ['768', 'Tablet'], ['1440', 'Desktop']] as const;
+type Width = (typeof WIDTHS)[number][0];
+const FORMATS = { html: ['HTML', toHtml], react: ['React', toReact] } as const;
+type Format = keyof typeof FORMATS;
+const channels = ['bg', 'ink', 'accent', 'soft'] as const;
+const NAMES: Record<keyof Palette, string> = { bg: 'Background', ink: 'Text', accent: 'Accent', soft: 'Surface' };
 // previews in one row share a height, so rows line up
-const CROP = { Heroes: 800, Headers: 380, Footers: 750, 'Calls to action': 680, Features: 1030, 'Pricing and questions': 950, 'App screens': 870 };
+const CROP: Record<SectionKind, number> = { Heroes: 800, Headers: 380, Footers: 750, 'Calls to action': 680, Features: 1030, 'Pricing and questions': 950, 'App screens': 870 };
 
 const skeleton = '<div style="padding:7rem 5.5rem 4rem;display:grid;gap:1.25rem"><i style="width:52%;height:4.5rem"></i><i style="width:38%;height:4.5rem"></i><i style="width:30%;height:1.25rem;margin-top:1rem"></i><i style="width:26%;height:1.25rem"></i></div>';
-const fill = (doc, def, out) => {
-  doc.getElementById('css').textContent = out.css;
-  doc.body.innerHTML = out.html + (def.kind === 'Headers' ? skeleton : '');
-};
-/** A frame with its own viewport, so media queries behave as they will on the real page. */
-function frame(def, out, width, ready) {
-  const f = document.createElement('iframe');
-  f.title = `${def.name} preview`;
-  f.width = width;
-  f.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${faces}\nhtml{scrollbar-width:none}body{margin:0;background:#fff;overflow:hidden}i{display:block;border-radius:.75rem;background:#efedf1}</style><style id="css"></style></head><body></body></html>`;
-  f.addEventListener('load', () => {
-    const doc = f.contentDocument;
-    fill(doc, def, out);
-    // it is a picture of a page: links and forms stay put
-    for (const type of ['click', 'submit']) doc.addEventListener(type, (e) => (type === 'submit' || e.target.closest('a')) && e.preventDefault());
-    ready?.(f);
-  });
-  return f;
-}
+const htmlOf = (def: Section, out: Built) => out.html + (def.kind === 'Headers' ? skeleton : '');
+const preview = (def: Section, out: Built, width: number, ready: (f: HTMLIFrameElement) => void) => frame({ title: `${def.name} preview`, css: out.css, html: htmlOf(def, out), width }, ready);
 
 /* ── The shelf ── */
 
-const cards = [];
-const state = { kind: 'All', words: [] };
+interface Card { card: HTMLElement; open: HTMLElement; def: Section; text: string }
+const cards: Card[] = [];
+const state: { kind: SectionKind | 'All'; words: string[] } = { kind: 'All', words: [] };
 
 export function startShelf() {
-  const pick = choices($('kinds'), ['All', ...kinds].map((k) => [k, k]), (k) => {
+  const pick = choices($('kinds'), (['All', ...kinds] as const).map((k) => [k, k] as const), (k) => {
     state.kind = k;
     filter();
   });
   pick('All');
   const scaler = new ResizeObserver((entries) => {
-    for (const { target, contentRect } of entries) target.style.setProperty('--z', contentRect.width / 1440);
+    for (const { target, contentRect } of entries) (target as HTMLElement).style.setProperty('--z', String(contentRect.width / 1440));
   });
   for (const kind of kinds) {
     const group = document.createElement('section');
     group.className = 'kind';
-    group.style.setProperty('--cols', sections.filter((s) => s.kind === kind).length === 3 ? 3 : 2);
+    group.style.setProperty('--cols', sections.filter((s) => s.kind === kind).length === 3 ? '3' : '2');
     group.innerHTML = `<h3>${kind}</h3><div class="kind-grid"></div>`;
     for (const def of sections.filter((s) => s.kind === kind)) {
-      const height = CROP[kind] ?? def.height;
+      const height = CROP[kind];
       const card = document.createElement('article');
       card.className = 'card';
       const open = button('<span class="view" inert></span>', () => openStudio(def.id), { class: 'card-open', 'aria-label': `Open ${def.name}` });
-      const view = open.firstChild;
-      view.style.setProperty('--h', height);
+      const view = open.firstChild as HTMLElement;
+      view.style.setProperty('--h', String(height));
       view.style.background = def.palette.bg;
       scaler.observe(view);
-      whenNear(view, () => view.append(frame(def, build(def.id), 1440, (f) => {
-        f.height = height;
+      whenNear(view, () => view.append(preview(def, build(def.id), 1440, (f) => {
+        f.height = String(height);
         // shorter sections sit where they would on a page: footers at the bottom, blocks in the middle
-        if (kind !== 'Headers') f.contentDocument.body.style.cssText = `background:${def.palette.bg};min-height:100vh;display:grid;align-content:${kind === 'Footers' ? 'end' : 'center'}`;
+        if (kind !== 'Headers') f.contentDocument!.body.style.cssText = `background:${def.palette.bg};min-height:100vh;display:grid;align-content:${kind === 'Footers' ? 'end' : 'center'}`;
         f.dataset.ready = '';
       })));
       const row = document.createElement('div');
@@ -78,13 +60,14 @@ export function startShelf() {
         button('Copy HTML', () => copy(toHtml(build(def.id)), `Copied ${def.name} as HTML`), { class: 'text-btn', 'aria-label': `Copy ${def.name} as HTML` }),
       );
       card.append(open, row);
-      group.lastChild.append(card);
+      group.lastElementChild!.append(card);
       cards.push({ card, open, def, text: `${def.name} ${def.kind} ${def.tags}`.toLowerCase() });
     }
     $('section-list').append(group);
   }
-  $('find-section').addEventListener('input', (e) => {
-    state.words = e.target.value.toLowerCase().split(/\s+/).filter(Boolean);
+  const search = $<HTMLInputElement>('find-section');
+  search.addEventListener('input', () => {
+    state.words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
     filter();
   });
 }
@@ -94,170 +77,181 @@ function filter() {
     card.hidden = !((state.kind === 'All' || state.kind === def.kind) && state.words.every((w) => text.includes(w)));
     if (!card.hidden) shown++;
   }
-  for (const g of document.querySelectorAll('.kind')) g.hidden = !g.querySelector('.card:not([hidden])');
+  for (const g of document.querySelectorAll<HTMLElement>('.kind')) g.hidden = !g.querySelector('.card:not([hidden])');
   $('no-sections').hidden = shown > 0;
   $('no-sections').textContent = `Nothing in ${state.kind === 'All' ? 'the sections' : state.kind.toLowerCase()} matches that. Try a kind of page, like “portfolio”, “login” or “newsletter”.`;
 }
 
 /* ── The studio ── */
 
-let now = null; // { id, palette, style, cast }
-let width = matchMedia('(max-width: 48rem)').matches ? 390 : 1440;
-let format = 'html';
-let live = null;
+type Draft = Required<BuildOptions> & { id: string; palette: Palette };
+let now: Draft | null = null;
+let width: Width = matchMedia('(max-width: 48rem)').matches ? '390' : '1440';
+let format: Format = 'html';
+let live: HTMLIFrameElement | null = null;
 let onChange = () => {};
 export const studioId = () => now?.id;
-export const whenStudioChanges = (fn) => (onChange = fn);
-const defOf = (id) => sections.find((s) => s.id === id);
-export const hasSection = (id) => !!defOf(id);
-const output = () => build(now.id, now);
+export const whenStudioChanges = (fn: () => void) => (onChange = fn);
+const defOf = (id: string) => sections.find((s) => s.id === id)!;
+export const hasSection = (id: string) => sections.some((s) => s.id === id);
+const output = (draft: Draft) => build(draft.id, draft);
 
-let setWidth;
-let setFormat;
+let setWidth: (w: Width) => void;
+let setFormat: (f: Format) => void;
 export function startStudio() {
-  setWidth = choices($('widths'), Object.entries(WIDTHS), (w) => {
-    width = +w;
+  setWidth = choices($('widths'), WIDTHS, (w) => {
+    width = w;
     showCode(false);
     mount();
   });
-  setFormat = choices($('section-formats'), Object.entries(FORMATS).map(([k, [label]]) => [k, label]), (k) => {
+  setFormat = choices($('section-formats'), (Object.keys(FORMATS) as Format[]).map((k) => [k, FORMATS[k][0]] as const), (k) => {
     format = k;
     label();
   });
-  wireDialog($('studio'), {
+  wireDialog($<HTMLDialogElement>('studio'), {
     step: (by) => {
+      if (!now) return;
       const ids = cards.filter((c) => !c.card.hidden).map((c) => c.def.id);
-      openStudio(ids[(ids.indexOf(now.id) + by + ids.length) % ids.length]);
+      openStudio(ids[(ids.indexOf(now.id) + by + ids.length) % ids.length] ?? now.id);
     },
     closed: () => {
-      const last = cards.find((c) => c.def.id === now.id);
+      const last = cards.find((c) => c.def.id === now?.id);
       now = live = null;
       $('stage').replaceChildren();
       onChange();
-      last.open.focus({ preventScroll: true });
+      last?.open.focus({ preventScroll: true });
     },
   });
-  wireDialog($('picker'));
+  wireDialog($<HTMLDialogElement>('picker'));
   new ResizeObserver(fit).observe($('stage'));
-  $('section-reset').addEventListener('click', () => openStudio(now.id));
-  $('toggle-code').addEventListener('click', () => showCode($('section-code').hidden));
-  $('section-copy').addEventListener('click', () => copy(FORMATS[format][1](output()), `Copied ${defOf(now.id).name} as ${FORMATS[format][0]}`));
+  $('section-reset').addEventListener('click', () => now && openStudio(now.id));
+  $('toggle-code').addEventListener('click', () => showCode($('section-code').hidden !== false));
+  $('section-copy').addEventListener('click', () => {
+    const [name, make] = FORMATS[format];
+    if (now) copy(make(output(now)), `Copied ${defOf(now.id).name} as ${name}`);
+  });
 }
 
-export function openStudio(id) {
+export function openStudio(id: string) {
   const def = defOf(id);
   now = { id, palette: { ...def.palette }, style: def.style, cast: [...def.cast] };
   $('studio-name').textContent = def.name;
-  if (!$('studio').open) $('studio').showModal();
-  setWidth(String(width));
+  const dialog = $<HTMLDialogElement>('studio');
+  if (!dialog.open) dialog.showModal();
+  setWidth(width);
   setFormat(format);
   showCode(false);
-  controls();
+  controls(now);
   label();
   mount();
   onChange();
 }
 
 function mount() {
-  live = frame(defOf(now.id), output(), width, (f) => {
+  if (!now) return;
+  live = preview(defOf(now.id), output(now), Number(width), (f) => {
     fit();
     // fonts change line breaks, so measure again once they arrive
-    f.contentDocument.fonts.ready.then(fit);
+    f.contentDocument!.fonts.ready.then(fit);
   });
-  $('stage').replaceChildren(Object.assign(document.createElement('div'), { className: 'sheet-of-paper' }));
-  $('stage').firstChild.append(live);
+  const paper = Object.assign(document.createElement('div'), { className: 'sheet-of-paper' });
+  paper.append(live);
+  $('stage').replaceChildren(paper);
 }
 function fit() {
   if (!live?.contentDocument?.body?.childElementCount) return;
   const box = getComputedStyle($('stage'));
   const room = $('stage').clientWidth - parseFloat(box.paddingLeft) * 2;
-  const z = Math.min(1, room / width);
+  const w = Number(width);
+  const z = Math.min(1, room / w);
   const height = live.contentDocument.body.offsetHeight;
-  live.height = height;
-  live.style.scale = z;
+  live.height = String(height);
+  live.style.scale = String(z);
   live.dataset.ready = '';
-  live.parentElement.style.width = `${width * z}px`;
-  live.parentElement.style.height = `${height * z}px`;
+  const paper = live.parentElement!;
+  paper.style.width = `${w * z}px`;
+  paper.style.height = `${height * z}px`;
 }
 function refresh() {
-  if (live?.contentDocument?.getElementById('css')) fill(live.contentDocument, defOf(now.id), output());
+  if (now && live?.contentDocument?.getElementById('css')) {
+    const out = output(now);
+    fill(live, out.css, htmlOf(defOf(now.id), out));
+  }
   fit();
   label();
 }
 function label() {
   const [name, make] = FORMATS[format];
   $('section-copy').textContent = `Copy ${name}`;
-  if (!$('section-code').hidden) $('section-code').textContent = make(output());
+  if (now && !$('section-code').hidden) $('section-code').textContent = make(output(now));
 }
-function showCode(on) {
+function showCode(on: boolean) {
   $('section-code').hidden = !on;
   $('stage').hidden = on;
-  $('toggle-code').setAttribute('aria-pressed', on);
+  press($('toggle-code'), on);
   $('toggle-code').textContent = on ? 'See preview' : 'See code';
-  if (on) label(), ($('section-code').scrollTop = 0);
+  label();
+  $('section-code').scrollTop = 0;
 }
 
-function controls() {
+function controls(now: Draft) {
   const def = defOf(now.id);
-  const palettes = { Original: def.palette, ...PALETTES };
-  const same = (p) => Object.keys(NAMES).every((k) => p[k] === now.palette[k]);
+  const palettes: Record<string, Palette> = { Original: def.palette, ...PALETTES };
+  const same = (p: Palette) => channels.every((k) => p[k] === now.palette[k]);
   $('palettes').replaceChildren(...Object.entries(palettes).map(([name, p]) => button(
-    `<span class="chip-colors">${[p.bg, p.soft, p.accent, p.ink].map((c) => `<i style="background:${c}"></i>`).join('')}</span>${name}`,
+    `${chip(p)}${name}`,
     () => {
       now.palette = { ...p };
-      controls();
+      controls(now);
       refresh();
-      [...$('palettes').children].find((b) => b.textContent === name).focus();
+      [...$('palettes').querySelectorAll('button')].find((b) => b.textContent === name)?.focus();
     },
     { 'aria-pressed': same(p) },
   )));
-  $('section-wells').replaceChildren(...Object.entries(NAMES).map(([k, name]) => well(name, now.palette[k], (v) => {
+  $('section-wells').replaceChildren(...channels.map((k) => well(NAMES[k], now.palette[k], (v) => {
     now.palette[k] = v;
-    for (const b of $('palettes').children) b.setAttribute('aria-pressed', false);
-    warn();
+    for (const b of $('palettes').children) press(b, false);
+    warn(now.palette);
     refresh();
   })));
-  warn();
+  warn(now.palette);
 
   const cast = now.cast.length > 0;
   $('cast-field').hidden = $('style-field').hidden = !cast;
   if (!cast) return;
   $('cast-hint').textContent = now.cast.length > 1 ? 'Tap a character to swap it for another.' : 'Tap to swap this character for another.';
-  $('slots').replaceChildren(...now.cast.map((who, i) => button(draw(who, { style: now.style }), () => openPicker(i), { 'aria-label': `Swap ${characters.find((c) => c.id === who).name}` })));
+  $('slots').replaceChildren(...now.cast.map((who, i) => button(draw(who, { style: now.style }), () => openPicker(now, i), { 'aria-label': `Swap ${characters.find((c) => c.id === who)!.name}` })));
   $('looks').replaceChildren(...looks(now.cast[0], now.style, (s, i) => {
     now.style = s;
-    controls();
+    controls(now);
     refresh();
-    $('looks').children[i].focus();
+    ($('looks').children[i] as HTMLElement).focus();
   }));
 }
-export const looks = (id, current, pick) => Object.entries(STYLES).map(([s, { label: name }], i) =>
-  button(`${draw(id, { style: s, decorative: true })}<span>${name}</span>`, () => pick(s, i), { 'aria-pressed': s === current }));
-
-function warn() {
-  const { bg, ink } = now.palette;
+function warn({ bg, ink }: Palette) {
   const low = contrast(bg, ink) < 4.5;
   $('contrast').hidden = !low;
   $('contrast').textContent = low ? 'This text is hard to read on this background. Try a darker or lighter one.' : '';
 }
 
-function openPicker(slot) {
+function openPicker(now: Draft, slot: number) {
+  const picker = $<HTMLDialogElement>('picker');
   const list = characters.map((c) => ({
     c,
     b: button(`${draw(c.id, { style: now.style, decorative: true })}<span>${c.name}</span>`, () => {
       now.cast[slot] = c.id;
-      $('picker').close();
-      controls();
+      picker.close();
+      controls(now);
       refresh();
-      $('slots').children[slot].focus();
+      ($('slots').children[slot] as HTMLElement).focus();
     }, { 'aria-pressed': c.id === now.cast[slot] }),
   }));
   $('picks').replaceChildren(...list.map((k) => k.b));
-  const input = $('find-pick');
+  const input = $<HTMLInputElement>('find-pick');
   input.value = '';
   input.oninput = () => {
     const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
     for (const { c, b } of list) b.hidden = !words.every((w) => [c.name, c.group, ...c.tags].join(' ').toLowerCase().includes(w));
   };
-  $('picker').showModal();
+  picker.showModal();
 }

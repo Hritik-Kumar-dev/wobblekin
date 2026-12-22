@@ -3,146 +3,76 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Wobblekin: illustrated page sections to copy and paste</title>
-    <meta name="description" content="Copy-ready heroes, headers, footers and more with hand-drawn characters built in. Change the colours, swap the cast, paste HTML or React." />
-    <meta name="theme-color" content="#ff4f97" />
+    <title>Wobblekin: hand-drawn art and page sections to copy</title>
+    <meta name="description" content="A free library of hand-drawn SVG characters in ten art styles, and ready-made page sections. Copy the code into your website." />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <script type="module" src="/src/site/main.js"></script>
+    <script type="module" src="/src/site/home.ts"></script>
   </head>
-  <body>
-    <a class="skip" href="#sections">Skip to the sections</a>
-
+  <body class="home">
+    <a class="skip" href="#types">Skip to the art</a>
     <header class="top">
-      <a class="logo" href="#top"><span id="logo-face"></span>Wobblekin</a>
+      <a class="logo" href="./" aria-current="page"><img src="/favicon.svg" alt="" width="40" height="40" />Wobblekin</a>
       <nav aria-label="Main">
-        <a href="#sections">Sections</a>
-        <a href="#characters">Characters</a>
+        <a href="art.html">Art</a>
+        <a href="sections.html">Sections</a>
         <a href="https://github.com/Hritik-Kumar-dev/wobblekin">GitHub</a>
       </nav>
     </header>
-
     <main>
       <section class="hero" id="top">
-        <h1>Landing pages with a face.</h1>
-        <p id="pitch">Heroes, headers and footers with hand-drawn characters already in them. Change the colours, swap the cast, copy the code.</p>
-        <div class="hero-actions">
-          <a class="btn solid" href="#sections">Browse sections</a>
-          <a class="btn" href="#characters">Meet the characters</a>
+        <canvas class="world" id="world" role="img" aria-label="A hand-drawn town full of animals, food and monsters, partly coloured in with different brushes"></canvas>
+        <div class="hero-text">
+          <h1>Colour in your website.</h1>
+          <p><span data-count="art">305</span> drawings and <span data-count="sections">26</span> page sections, free to copy as code.</p>
+          <div class="hero-actions">
+            <a class="btn solid" href="art.html">Browse the art</a>
+            <a class="btn" href="#build">Build a page</a>
+          </div>
         </div>
-        <div class="crowd" id="crowd"></div>
+      </section>
+      <div class="paintbox">
+        <p>Pick a brush and paint the town</p>
+        <div class="brushes" id="brushes" role="group" aria-label="Brush style"></div>
+        <div class="paintbox-end">
+          <button type="button" class="btn" id="world-fill">Paint it all</button>
+          <button type="button" class="btn" id="world-clear">Clear</button>
+        </div>
+      </div>
+
+      <section class="types" id="types">
+        <div class="lead">
+          <h2><span data-count="types">17</span> kinds of thing, drawn <span data-count="styles">10</span> ways</h2>
+          <p>Every drawing comes in every style. Recolour it, then copy it as SVG, React, Vue or CSS.</p>
+        </div>
+        <div class="wall" id="wall"></div>
       </section>
 
-      <section class="shelf" id="sections">
-        <div class="shelf-head">
-          <h2>Page sections</h2>
-          <p>Open one to recolour it, recast it and check it on a phone. The code updates as you go.</p>
+      <section class="build" id="build">
+        <div class="build-side">
+          <h2>Build a page</h2>
+          <p>Swap the parts until you like it, then copy all of it at once.</p>
+          <div id="build-slots"></div>
+          <div class="palettes" id="build-colours" role="group" aria-label="Page colours"></div>
+          <div class="build-take">
+            <button type="button" class="btn solid" id="build-html">Copy HTML</button>
+            <button type="button" class="btn solid" id="build-react">Copy React</button>
+            <button type="button" class="btn" id="build-shuffle">Surprise me</button>
+          </div>
         </div>
-        <div class="finder">
-          <div class="chips" id="kinds" role="group" aria-label="Kind of section"></div>
-          <label class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" /><path d="M13 13l5 5" /></svg><span class="sr">Search sections</span><input id="find-section" type="search" placeholder="Search: login" autocomplete="off" /></label>
-        </div>
-        <div id="section-list"></div>
-        <p class="nothing" id="no-sections" hidden></p>
-      </section>
-
-      <section class="shelf cast" id="characters">
-        <div class="shelf-head">
-          <h2>The whole cast</h2>
-          <p id="cast-pitch"></p>
-        </div>
-        <div class="styles" id="styles" role="group" aria-label="Art style"></div>
-        <div class="finder">
-          <div class="chips" id="groups" role="group" aria-label="Kind of character"></div>
-          <label class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" /><path d="M13 13l5 5" /></svg><span class="sr">Search characters</span><input id="find-character" type="search" placeholder="Search: sleepy" autocomplete="off" /></label>
-        </div>
-        <div class="people" id="cast-list"></div>
-        <p class="nothing" id="no-cast" hidden></p>
+        <div class="browser"><div class="build-stage" id="build-stage"></div></div>
+        <p class="build-more">Want to change one part at a time? <a href="sections.html">Open the <span data-count="sections">26</span> sections</a></p>
       </section>
     </main>
 
-    <footer class="end">
+    <footer class="end" id="end">
       <div class="end-row" id="end-row" aria-hidden="true"></div>
+      <p class="end-name" aria-hidden="true">Wobblekin</p>
       <div class="end-text">
-        <p>Every drawing is plain SVG and every section is plain HTML and CSS. No package to install and no scripts to run; typefaces come from Google Fonts. MIT licensed.</p>
-        <a href="https://github.com/Hritik-Kumar-dev/wobblekin">Source on GitHub</a>
+        <p>Plain SVG, HTML and CSS under the MIT licence. Nothing to install. Section typefaces load from Google Fonts.</p>
+        <nav aria-label="Footer"><a href="art.html">Art</a><a href="sections.html">Sections</a><a href="https://github.com/Hritik-Kumar-dev/wobblekin">GitHub</a></nav>
       </div>
     </footer>
-
-    <dialog class="studio" id="studio" aria-labelledby="studio-name">
-      <div class="studio-bar">
-        <h2 id="studio-name" tabindex="-1" autofocus></h2>
-        <div class="seg" id="widths" role="group" aria-label="Preview width"></div>
-        <div class="bar-end">
-          <button type="button" class="icon" data-step="-1" aria-label="Previous section"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4l-6 6 6 6" /></svg></button>
-          <button type="button" class="icon" data-step="1" aria-label="Next section"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4l6 6-6 6" /></svg></button>
-          <button type="button" class="icon" data-close aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" /></svg></button>
-        </div>
-      </div>
-      <div class="studio-body">
-        <div class="stage" id="stage"></div>
-        <pre class="code" id="section-code" tabindex="0" aria-label="Section code" hidden></pre>
-        <div class="panel">
-          <fieldset>
-            <legend>Colours</legend>
-            <div class="palettes" id="palettes"></div>
-            <div class="wells" id="section-wells"></div>
-            <p class="warn" id="contrast" role="status" hidden></p>
-          </fieldset>
-          <fieldset id="cast-field">
-            <legend>Cast</legend>
-            <p class="hint" id="cast-hint"></p>
-            <div class="slots" id="slots"></div>
-          </fieldset>
-          <fieldset id="style-field">
-            <legend>Art style</legend>
-            <div class="looks" id="looks"></div>
-          </fieldset>
-          <button type="button" class="text-btn" id="section-reset">Put everything back</button>
-        </div>
-        <div class="take">
-          <div class="seg" id="section-formats" role="group" aria-label="Code format"></div>
-          <button type="button" class="btn" id="toggle-code" aria-pressed="false">See code</button>
-          <button type="button" class="btn solid" id="section-copy"></button>
-        </div>
-      </div>
-    </dialog>
-
-    <dialog class="picker" id="picker" aria-labelledby="picker-name">
-      <div class="picker-head">
-        <h2 id="picker-name">Pick a character</h2>
-        <label class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" /><path d="M13 13l5 5" /></svg><span class="sr">Search characters</span><input id="find-pick" type="search" placeholder="Search: fox, happy" autocomplete="off" autofocus /></label>
-        <button type="button" class="icon" data-close aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" /></svg></button>
-      </div>
-      <div class="picks" id="picks"></div>
-    </dialog>
-
-    <dialog class="sheet" id="sheet" aria-labelledby="sheet-name">
-      <div class="sheet-art" id="sheet-art"></div>
-      <div class="sheet-side">
-        <div class="sheet-top">
-          <h2 id="sheet-name" tabindex="-1" autofocus></h2>
-          <button type="button" class="icon" data-step="-1" aria-label="Previous character"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4l-6 6 6 6" /></svg></button>
-          <button type="button" class="icon" data-step="1" aria-label="Next character"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4l6 6-6 6" /></svg></button>
-          <button type="button" class="icon" data-close aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" /></svg></button>
-        </div>
-        <div class="looks" id="sheet-looks" role="group" aria-label="Art style"></div>
-        <div class="tweaks">
-          <div class="wells" id="sheet-wells" role="group" aria-label="Colours"></div>
-          <label class="slide">Line weight<input id="weight" type="range" min="0.5" max="1.8" step="0.1" /></label>
-          <label class="check"><input id="wiggle" type="checkbox" />Wiggle</label>
-          <button type="button" class="text-btn" id="again">Draw it again</button>
-          <button type="button" class="text-btn" id="sheet-reset">Reset</button>
-        </div>
-        <div class="seg" id="sheet-formats" role="group" aria-label="Code format"></div>
-        <pre class="code" id="sheet-code" tabindex="0" aria-label="Character code"></pre>
-        <div class="take">
-          <button type="button" class="btn solid" id="sheet-copy"></button>
-          <button type="button" class="btn" id="dl-svg">Save SVG</button>
-          <button type="button" class="btn" id="dl-png">Save PNG</button>
-        </div>
-      </div>
-    </dialog>
-
     <div class="said" id="said" role="status" popover="manual"></div>
   </body>
 </html>

@@ -1,12 +1,15 @@
 # Wobblekin
 
-Illustrated page sections to copy and paste: heroes, headers, footers, calls to action, features, pricing, questions and app screens, with hand-drawn characters already in them.
+A library of hand-drawn SVG art and illustrated page sections to copy into your website.
 
-Open a section in the gallery to change its colours, swap its characters, redraw it in another art style and check it on a phone. Then copy it as HTML or React. The characters are also available on their own as SVG, React, Vue or CSS.
+- **Art:** 311 drawings in 17 types (animals, birds, food, monsters, people, places, scenes and more). Every one comes in ten styles, from doodle and crayon to pixel. Copy as SVG, React, Vue or CSS.
+- **Sections:** 26 heroes, headers, footers, calls to action, features, pricing tables and app screens. Change the colours, swap the characters, then copy as HTML or React.
+- **Page builder:** pick a header, hero, middle, call to action and footer, and copy the whole page.
 
     npm install
-    npm run dev      # the gallery
+    npm run dev      # the website
     npm test
+    npm run typecheck
     npm run build    # static site in dist/
     npm run export   # every drawing in svg/, every section in sections/
 
@@ -14,15 +17,17 @@ Sections are plain HTML and nested CSS, scoped to one class, with no scripts. Th
 
 ## How it works
 
-- `src/lib/characters.js`, `people.js`, `objects.js`: each drawing is one short function that places shapes and lines (`pen.js` lists the instructions).
-- `src/lib/styles.js`: each art style turns those shapes into SVG, so every drawing comes in every style.
-- `src/lib/crowd.js`: the crowd of fluffy faces.
-- `src/sections/`: each section is a palette, a cast and two functions, `css` and `html`.
-- `src/site/`: the gallery.
+It is strict TypeScript with no framework. React code is copied as TSX.
 
-```js
-import { draw } from './src/lib/index.js';
-import { build, toHtml, toReact } from './src/sections/index.js';
+- `src/lib/art/`, `src/lib/characters.ts`: each drawing is one short function that places shapes and lines. `pen.ts` lists the instructions.
+- `src/lib/styles.ts`: each art style turns those shapes into SVG, so every drawing comes in every style.
+- `src/lib/crowd.ts`: the crowd of fluffy faces.
+- `src/sections/`: each section is a palette, a cast and two functions, `css` and `html`.
+- `src/site/`: the website. `index.html`, `art.html` and `sections.html` are its three pages.
+
+```ts
+import { draw } from './src/lib/index.ts';
+import { build, toHtml, toReact } from './src/sections/index.ts';
 
 draw('fox', { style: 'crayon', seed: 7, colors: { '#ff9a45': '#22aa66' } });
 toReact(build('hero-ride', { cast: ['cyclist', 'fox'], style: 'pencil', palette: { accent: '#e0246f' } }));
@@ -30,7 +35,7 @@ toReact(build('hero-ride', { cast: ['cyclist', 'fox'], style: 'pencil', palette:
 
 ## Add a section
 
-```js
+```ts
 add({
   id: 'cta-hello', kind: 'Calls to action', name: 'Hello', tags: 'simple',
   palette: { bg: '#ffffff', ink: '#17131f', accent: '#ff4f97', soft: '#ffffff' },

@@ -1,0 +1,15 @@
+import './fonts.ts';
+import './style.css';
+import { hasSection, openStudio, startShelf, startStudio, studioId, whenStudioChanges } from './sections.ts';
+
+startShelf();
+startStudio();
+
+// Links: sections.html#hero-pile
+const recall = () => {
+  const id = location.hash.slice(1);
+  if (hasSection(id)) openStudio(id);
+};
+recall();
+addEventListener('hashchange', recall);
+whenStudioChanges(() => history.replaceState(null, '', location.pathname + (studioId() ? `#${studioId()}` : '')));

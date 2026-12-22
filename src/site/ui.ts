@@ -1,19 +1,22 @@
-export const $ = (id) => document.getElementById(id);
+/** An element that the page is known to have. */
+export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 export const calm = matchMedia('(prefers-reduced-motion: reduce)');
 
-export const button = (html, onclick, attrs = {}) => {
+export const button = (html: string, onclick: (e: MouseEvent) => void, attrs: Record<string, string | boolean> = {}) => {
   const b = document.createElement('button');
   b.type = 'button';
   b.innerHTML = html;
   b.addEventListener('click', onclick);
-  for (const [k, v] of Object.entries(attrs)) b.setAttribute(k, v);
+  for (const [k, v] of Object.entries(attrs)) b.setAttribute(k, String(v));
   return b;
 };
 
+export const press = (b: Element, on: boolean) => b.setAttribute('aria-pressed', String(on));
+
 /** A row of buttons where one is on. Returns a setter. */
-export function choices(host, list, pick) {
-  const set = (value) => {
-    for (const b of host.children) b.setAttribute('aria-pressed', b.dataset.value === value);
+export function choices<T extends string>(host: HTMLElement, list: readonly (readonly [value: T, label: string])[], pick: (value: T) => void) {
+  const set = (value: T) => {
+    for (const b of host.children) press(b, (b as HTMLElement).dataset.value === value);
   };
   host.replaceChildren(...list.map(([value, label]) => button(label, () => {
     set(value);
@@ -23,11 +26,11 @@ export function choices(host, list, pick) {
 }
 
 /** A colour well: the swatch is the control. */
-export function well(label, value, change) {
+export function well(label: string, value: string, change: (value: string) => void) {
   const w = document.createElement('label');
   w.className = 'well';
   w.innerHTML = `<input type="color" value="${value}"><span>${label}</span>`;
-  const input = w.firstChild;
+  const input = w.querySelector('input')!;
   w.style.setProperty('--c', value);
   input.addEventListener('input', () => {
     w.style.setProperty('--c', input.value);
@@ -37,30 +40,29 @@ export function well(label, value, change) {
 }
 
 /** Run once when an element comes near the screen. */
-export function whenNear(el, fn) {
-  if (!whenNear.io) {
-    whenNear.jobs = new WeakMap();
-    whenNear.io = new IntersectionObserver((entries) => {
-      for (const e of entries) {
-        if (!e.isIntersecting) continue;
-        whenNear.io.unobserve(e.target);
-        whenNear.jobs.get(e.target)();
-      }
-    }, { rootMargin: '500px 0px' });
+const jobs = new WeakMap<Element, () => void>();
+const near = new IntersectionObserver((entries) => {
+  for (const { isIntersecting, target } of entries) {
+    if (!isIntersecting) continue;
+    near.unobserve(target);
+    jobs.get(target)?.();
   }
-  whenNear.jobs.set(el, fn);
-  whenNear.io.observe(el);
+}, { rootMargin: '500px 0px' });
+export function whenNear(el: Element, fn: () => void) {
+  jobs.set(el, fn);
+  near.unobserve(el); // a second watch on a visible element must fire again
+  near.observe(el);
 }
 
-export function wireDialog(dialog, { step, closed } = {}) {
+export function wireDialog(dialog: HTMLDialogElement, { step, closed }: { step?: (by: number) => void; closed?: () => void } = {}) {
   dialog.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-close], [data-step]');
+    const b = (e.target as Element).closest<HTMLElement>('[data-close], [data-step]');
     if (e.target === dialog || b?.hasAttribute('data-close')) dialog.close();
-    else if (b) step(+b.dataset.step);
+    else if (b) step?.(Number(b.dataset.step));
   });
   if (step) {
     dialog.addEventListener('keydown', (e) => {
-      if (e.target.matches('input, pre') || e.altKey || e.metaKey || e.ctrlKey) return;
+      if ((e.target as Element).matches('input, pre') || e.altKey || e.metaKey || e.ctrlKey) return;
       if (e.key === 'ArrowLeft') step(-1);
       if (e.key === 'ArrowRight') step(1);
     });
@@ -68,8 +70,8 @@ export function wireDialog(dialog, { step, closed } = {}) {
   if (closed) dialog.addEventListener('close', closed);
 }
 
-let hush;
-export function say(message) {
+let hush: ReturnType<typeof setTimeout>;
+export function say(message: string) {
   const box = $('said');
   if (box.matches(':popover-open')) box.hidePopover(); // re-open above any dialog
   box.textContent = message;
@@ -77,7 +79,7 @@ export function say(message) {
   clearTimeout(hush);
   hush = setTimeout(() => box.hidePopover(), 2400);
 }
-export async function copy(text, message) {
+export async function copy(text: string, message: string) {
   try {
     await navigator.clipboard.writeText(text);
     say(message);

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Page sections: Wobblekin</title>
+    <meta name="description" content="Illustrated heroes, headers, footers and more. Change the colours and characters, then copy HTML or React." />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/site/sections-page.ts"></script>
+  </head>
+  <body class="">
+    <a class="skip" href="#section-list">Skip to the sections</a>
+    <header class="top">
+      <a class="logo" href="./"><img src="/favicon.svg" alt="" width="40" height="40" />Wobblekin</a>
+      <nav aria-label="Main">
+        <a href="art.html">Art</a>
+        <a href="sections.html" aria-current="page">Sections</a>
+        <a href="https://github.com/Hritik-Kumar-dev/wobblekin">GitHub</a>
+      </nav>
+    </header>
+    <main>
+      <section class="shelf" id="sections">
+        <div class="shelf-head">
+          <h1>Page sections</h1>
+          <p>Open one to change its colours, swap its characters and see it on a phone. The code keeps up.</p>
+        </div>
+        <div class="finder">
+          <div class="chips" id="kinds" role="group" aria-label="Kind of section"></div>
+          <label class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" /><path d="M13 13l5 5" /></svg><span class="sr">Search sections</span><input id="find-section" type="search" placeholder="Search: login" autocomplete="off" /></label>
+        </div>
+        <div id="section-list"></div>
+        <p class="nothing" id="no-sections" role="status" hidden></p>
+      </section>
+    </main>
+
+    <dialog class="studio" id="studio" aria-labelledby="studio-name">
+      <div class="studio-bar">
+        <h2 id="studio-name" tabindex="-1" autofocus></h2>
+        <div class="seg" id="widths" role="group" aria-label="Preview width"></div>
+        <div class="bar-end">
+          <button type="button" class="icon" data-step="-1" aria-label="Previous section"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4l-6 6 6 6" /></svg></button>
+          <button type="button" class="icon" data-step="1" aria-label="Next section"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4l6 6-6 6" /></svg></button>
+          <button type="button" class="icon" data-close aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" /></svg></button>
+        </div>
+      </div>
+      <div class="studio-body">
+        <div class="stage" id="stage"></div>
+        <pre class="code" id="section-code" tabindex="0" aria-label="Section code" hidden></pre>
+        <div class="panel">
+          <fieldset>
+            <legend>Colours</legend>
+            <div class="palettes" id="palettes"></div>
+            <div class="wells" id="section-wells"></div>
+            <p class="warn" id="contrast" role="status" hidden></p>
+          </fieldset>
+          <fieldset id="cast-field">
+            <legend>Cast</legend>
+            <p class="hint" id="cast-hint"></p>
+            <div class="slots" id="slots"></div>
+          </fieldset>
+          <fieldset id="style-field">
+            <legend>Art style</legend>
+            <div class="looks" id="looks"></div>
+          </fieldset>
+          <button type="button" class="text-btn" id="section-reset">Put everything back</button>
+        </div>
+        <div class="take">
+          <div class="seg" id="section-formats" role="group" aria-label="Code format"></div>
+          <button type="button" class="btn" id="toggle-code" aria-pressed="false">See code</button>
+          <button type="button" class="btn solid" id="section-copy"></button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog class="picker" id="picker" aria-labelledby="picker-name">
+      <div class="picker-head">
+        <h2 id="picker-name">Pick a character</h2>
+        <label class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" /><path d="M13 13l5 5" /></svg><span class="sr">Search characters</span><input id="find-pick" type="search" placeholder="Search: fox, happy" autocomplete="off" autofocus /></label>
+        <button type="button" class="icon" data-close aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" /></svg></button>
+      </div>
+      <div class="picks" id="picks"></div>
+    </dialog>
+
+    <div class="said" id="said" role="status" popover="manual"></div>
+  </body>
+</html>

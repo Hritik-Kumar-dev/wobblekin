@@ -1,3 +1,4 @@
+import dela from '@fontsource/dela-gothic-one/files/dela-gothic-one-latin-400-normal.woff2?url';
 import onest from '@fontsource-variable/onest/files/onest-latin-wght-normal.woff2?url';
 import familjen from '@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2?url';
 import pixel from '@fontsource-variable/pixelify-sans/files/pixelify-sans-latin-wght-normal.woff2?url';
@@ -11,4 +12,5 @@ export const faces = [
   ['Rozha One', rozha, '400'], ['Bagel Fat One', bagel, '400'], ['Caprasimo', capra, '400'],
 ].map(([name, url, weight]) => `@font-face{font-family:'${name}';src:url('${new URL(url, location.href).href}') format('woff2');font-weight:${weight};font-display:swap}`).join('\n');
 
-document.head.append(Object.assign(document.createElement('style'), { textContent: faces }));
+const display = `@font-face{font-family:'Dela Gothic One';src:url('${new URL(dela, location.href).href}') format('woff2');font-weight:400;font-display:swap}`;
+document.head.append(Object.assign(document.createElement('style'), { textContent: `${display}\n${faces}` }));

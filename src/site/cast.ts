@@ -1,61 +1,81 @@
-import { INK, STYLES, characters, colorsOf, draw } from '../lib/index.js';
-import { FORMATS, dataUri } from '../lib/formats.js';
-import { looks } from './sections.js';
-import { $, button, calm, choices, copy, well, whenNear, wireDialog } from './ui.js';
+import { FORMATS, dataUri } from '../lib/formats.ts';
+import type { FormatId } from '../lib/formats.ts';
+import { INK, STYLES, TYPES, characters, colorsOf, draw } from '../lib/index.ts';
+import type { CharacterInfo, DrawOptions, StyleId } from '../lib/index.ts';
+import { looks, styleList } from './looks.ts';
+import { $, button, calm, choices, copy, well, whenNear, wireDialog } from './ui.ts';
 
-const groups = [...new Set(characters.map((c) => c.group))];
-const tiles = new Map();
-const state = { style: 'doodle', group: 'All', words: [] };
+interface Tile { tile: HTMLElement; art: HTMLElement; c: CharacterInfo; seen: boolean; text: string }
+const tiles = new Map<string, Tile>();
+const shelves = new Map<string, HTMLElement>();
+const state: { style: StyleId; group: string; words: string[] } = { style: 'doodle', group: 'All', words: [] };
 let onChange = () => {};
-export const whenCastChanges = (fn) => (onChange = fn);
-export const castState = () => ({ id: open?.id, style: state.style });
-export const hasCharacter = (id) => tiles.has(id);
+export const whenCastChanges = (fn: () => void) => (onChange = fn);
+export const castState = () => ({ id: open?.id, style: state.style, group: state.group });
+export const hasCharacter = (id: string) => tiles.has(id);
 
-const FACE = { doodle: 'monster', crayon: 'octopus', line: 'sleepy-cat', lino: 'owl', sticker: 'toast', candy: 'bunny', flat: 'fox', pencil: 'hedgehog', pixel: 'robot', bitmap: 'computer' };
-
+let pressGroup: (group: string) => void;
+let pressStyle: (style: StyleId) => void;
 export function startCast() {
-  $('cast-pitch').textContent = `${characters.length} characters, people and objects in ${Object.keys(STYLES).length} art styles. Take one on its own as SVG, React, Vue or CSS.`;
-  choices($('styles'), Object.entries(STYLES).map(([s, { label }]) => [s, `${draw(FACE[s], { style: s, decorative: true })}<span>${label}</span>`]), setStyle);
-  choices($('groups'), ['All', ...groups].map((g) => [g, g]), (g) => {
-    state.group = g;
-    filter();
-  })('All');
+  const countOf = (g: string) => characters.filter((c) => g === 'All' || c.group === g).length;
+  pressGroup = choices($('groups'), ['All', ...TYPES].map((g): [string, string] => [g, `${g}<span>${countOf(g)}</span>`]), setGroup);
+  pressStyle = choices($('styles'), styleList.map(([s, label]) => [s, `${draw('cat', { style: s, decorative: true })}<span>${label}</span>`] as const), setStyle);
+  for (const type of TYPES) {
+    const shelf = document.createElement('section');
+    shelf.className = 'type';
+    shelf.innerHTML = `<h2>${type}</h2><div class="people${type === 'Scenes' ? ' big' : ''}"></div>`;
+    shelves.set(type, shelf);
+    $('cast-list').append(shelf);
+  }
   for (const c of characters) {
     const tile = document.createElement('div');
-    tile.className = 'tile';
+    tile.className = 'piece';
     const art = button('', () => show(c.id), { class: 'art', 'aria-label': `Open ${c.name}` });
     const row = document.createElement('div');
-    row.className = 'tile-row';
+    row.className = 'piece-row';
     row.append(
       Object.assign(document.createElement('span'), { textContent: c.name }),
       button('Copy', () => copy(FORMATS.svg.make(draw(c.id, { style: state.style }), c.id), `Copied ${c.name} as SVG`), { class: 'text-btn', 'aria-label': `Copy ${c.name} as SVG` }),
     );
     tile.append(art, row);
-    $('cast-list').append(tile);
-    const t = { tile, art, c, seen: false, text: [c.name, c.group, ...c.tags].join(' ').toLowerCase() };
+    shelves.get(c.group)!.lastElementChild!.append(tile);
+    const t: Tile = { tile, art, c, seen: false, text: [c.name, c.group, ...c.tags].join(' ').toLowerCase() };
     tiles.set(c.id, t);
-    whenNear(art, () => {
-      t.seen = true;
-      paint(t);
-    });
+    watch(t);
     boil(t);
   }
-  $('find-character').addEventListener('input', (e) => {
-    state.words = e.target.value.toLowerCase().split(/\s+/).filter(Boolean);
+  const search = $<HTMLInputElement>('find-character');
+  search.addEventListener('input', () => {
+    state.words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
     filter();
   });
   startSheet();
 }
-const paint = (t, seed = 1) => (t.art.innerHTML = draw(t.c.id, { style: state.style, seed, decorative: true }));
+/** Draw it when it comes near the screen; the old style stays up until then. */
+const watch = (t: Tile) => whenNear(t.art, () => {
+  t.seen = true;
+  paint(t);
+});
+export function setGroup(g: string) {
+  state.group = g;
+  pressGroup(g);
+  filter();
+  if (scrollY > $('library').offsetTop) $('library').scrollIntoView();
+  onChange();
+}
+const paint = (t: Tile, seed = 1) => (t.art.innerHTML = draw(t.c.id, { style: state.style, seed, decorative: true }));
 
 /** Point at a hand-drawn character and it is redrawn a few times a second, like a flick book. */
-function boil(t) {
-  let timer;
+function boil(t: Tile) {
+  let timer: ReturnType<typeof setInterval>;
   let n = 1;
   t.art.addEventListener('pointerenter', (e) => {
     if (e.pointerType !== 'mouse' || calm.matches || !STYLES[state.style].live) return;
     clearInterval(timer);
-    timer = setInterval(() => paint(t, (n = (n % 4) + 1)), 130);
+    timer = setInterval(() => {
+      n = (n % 4) + 1;
+      paint(t, n);
+    }, 130);
   });
   t.art.addEventListener('pointerleave', () => {
     clearInterval(timer);
@@ -69,92 +89,108 @@ function filter() {
     tile.hidden = !((state.group === 'All' || state.group === c.group) && state.words.every((w) => text.includes(w)));
     if (!tile.hidden) shown++;
   }
+  for (const shelf of shelves.values()) shelf.hidden = !shelf.querySelector('.piece:not([hidden])');
   $('no-cast').hidden = shown > 0;
-  $('no-cast').textContent = `Nobody ${state.group === 'All' ? '' : `in ${state.group.toLowerCase()} `}matches that. Try an animal, a mood or a place, like “fox”, “sleepy” or “ocean”.`;
+  $('no-cast').textContent = `Nothing ${state.group === 'All' ? '' : `in ${state.group.toLowerCase()} `}matches that. Try a simpler word, like “fox”, “sleepy” or “ocean”${state.group === 'All' ? '' : ', or choose All'}.`;
 }
 
-export function setStyle(s) {
+export function setStyle(s: StyleId) {
   state.style = s;
-  for (const b of $('styles').children) b.setAttribute('aria-pressed', b.dataset.value === s);
-  for (const t of tiles.values()) if (t.seen) paint(t);
+  pressStyle(s);
+  for (const t of tiles.values()) if (t.seen) watch(t);
   onChange();
 }
 
 /* ── One character ── */
 
-let open = null;
-let format = 'svg';
-const inkOf = () => open.ink ?? STYLES[state.style].ink ?? INK;
-const options = () => ({ style: state.style, seed: open.seed, colors: open.colors, ink: inkOf(), weight: open.weight, wiggle: open.wiggle });
-const current = () => tiles.get(open.id).c;
+interface Draft { id: string; seed: number; colors: Record<string, string>; ink: string | null; weight: number; wiggle: boolean }
+let open: Draft | null = null;
+let format: FormatId = 'svg';
+const inkOf = (d: Draft) => d.ink ?? STYLES[state.style].ink ?? INK;
+const options = (d: Draft): DrawOptions => ({ style: state.style, seed: d.seed, colors: d.colors, ink: inkOf(d), weight: d.weight, wiggle: d.wiggle });
+const nameOf = (d: Draft) => tiles.get(d.id)!.c.name;
+const weight = $<HTMLInputElement>('weight');
+const wiggle = $<HTMLInputElement>('wiggle');
 
-export function show(id) {
+export function show(id: string) {
   open = { id, seed: 1, colors: {}, ink: null, weight: 1, wiggle: false };
-  $('sheet-name').textContent = current().name;
-  if (!$('sheet').open) $('sheet').showModal();
-  controls();
+  $('sheet-name').textContent = nameOf(open);
+  const dialog = $<HTMLDialogElement>('sheet');
+  if (!dialog.open) dialog.showModal();
+  controls(open);
   render();
   onChange();
 }
-function controls() {
+function controls(open: Draft) {
   const look = STYLES[state.style];
   $('sheet-looks').replaceChildren(...looks(open.id, state.style, (s, i) => {
     setStyle(s);
-    controls();
+    controls(open);
     render();
-    $('sheet-looks').children[i].focus();
+    ($('sheet-looks').children[i] as HTMLElement).focus();
   }));
-  const set = (fn) => (v) => (fn(v), render());
+  const set = (fn: (v: string) => void) => (v: string) => {
+    fn(v);
+    render();
+  };
   $('sheet-wells').replaceChildren(
-    well('Ink', inkOf(), set((v) => (open.ink = v))),
+    well('Ink', inkOf(open), set((v) => (open.ink = v))),
     ...(look.mono ? [] : colorsOf(open.id).slice(0, 7).map((c, i) => well(`Fill ${i + 1}`, open.colors[c] ?? c, set((v) => (open.colors[c] = v))))),
   );
-  $('weight').value = open.weight;
-  $('weight').disabled = !!look.view || state.style === 'flat';
-  $('wiggle').checked = open.wiggle;
-  $('wiggle').disabled = $('again').disabled = !look.live;
+  weight.value = String(open.weight);
+  weight.disabled = !!look.view || state.style === 'flat';
+  wiggle.checked = open.wiggle;
+  wiggle.disabled = !look.live;
+  $<HTMLButtonElement>('again').disabled = !look.live;
 }
 function render() {
-  const svg = draw(open.id, options());
+  if (!open) return;
+  const svg = draw(open.id, options(open));
   $('sheet-art').innerHTML = svg;
   $('sheet-code').textContent = FORMATS[format].make(svg, open.id);
   $('sheet-copy').textContent = `Copy ${FORMATS[format].label}`;
 }
 function startSheet() {
-  choices($('sheet-formats'), Object.entries(FORMATS).map(([k, f]) => [k, f.label]), (k) => {
+  choices($('sheet-formats'), (Object.keys(FORMATS) as FormatId[]).map((k) => [k, FORMATS[k].label] as const), (k) => {
     format = k;
     render();
   })('svg');
-  wireDialog($('sheet'), {
+  wireDialog($<HTMLDialogElement>('sheet'), {
     step: (by) => {
+      if (!open) return;
       const ids = [...tiles.values()].filter((t) => !t.tile.hidden).map((t) => t.c.id);
-      show(ids[(ids.indexOf(open.id) + by + ids.length) % ids.length]);
+      show(ids[(ids.indexOf(open.id) + by + ids.length) % ids.length] ?? open.id);
     },
     closed: () => {
-      const last = tiles.get(open.id);
+      const last = open && tiles.get(open.id);
       open = null;
       onChange();
-      last.art.focus({ preventScroll: true });
+      last?.art.focus({ preventScroll: true });
     },
   });
-  const change = (id, type, fn) => $(id).addEventListener(type, (e) => (fn(e), render()));
-  change('again', 'click', () => (open.seed = 1 + Math.floor(Math.random() * 1e6)));
-  change('weight', 'input', (e) => (open.weight = +e.target.value));
-  change('wiggle', 'change', (e) => (open.wiggle = e.target.checked));
-  $('sheet-reset').addEventListener('click', () => show(open.id));
-  $('sheet-copy').addEventListener('click', () => copy($('sheet-code').textContent, `Copied ${current().name} as ${FORMATS[format].label}`));
-  $('dl-svg').addEventListener('click', () => save(new Blob([draw(open.id, options())], { type: 'image/svg+xml' }), 'svg'));
+  const change = (el: HTMLElement, type: string, fn: (d: Draft) => void) => el.addEventListener(type, () => {
+    if (open) fn(open);
+    render();
+  });
+  change($('again'), 'click', (d) => (d.seed = 1 + Math.floor(Math.random() * 1e6)));
+  change(weight, 'input', (d) => (d.weight = Number(weight.value)));
+  change(wiggle, 'change', (d) => (d.wiggle = wiggle.checked));
+  $('sheet-reset').addEventListener('click', () => open && show(open.id));
+  $('sheet-copy').addEventListener('click', () => open && copy($('sheet-code').textContent ?? '', `Copied ${nameOf(open)} as ${FORMATS[format].label}`));
+  $('dl-svg').addEventListener('click', () => open && save(open.id, new Blob([draw(open.id, options(open))], { type: 'image/svg+xml' }), 'svg'));
   $('dl-png').addEventListener('click', async () => {
+    if (!open) return;
+    const { id } = open;
     const img = new Image();
-    img.src = dataUri(draw(open.id, { ...options(), wiggle: false, size: 1024 }));
+    img.src = dataUri(draw(id, { ...options(open), wiggle: false, size: 1024 }));
     await img.decode();
     const canvas = Object.assign(document.createElement('canvas'), { width: 1024, height: 1024 });
-    canvas.getContext('2d').drawImage(img, 0, 0);
-    canvas.toBlob((blob) => save(blob, 'png'));
+    canvas.getContext('2d')!.drawImage(img, 0, 0);
+    canvas.toBlob((blob) => blob && save(id, blob, 'png'));
   });
 }
-function save(blob, ext) {
-  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `${open.id}-${state.style}.${ext}` });
+function save(id: string, blob: Blob, ext: 'svg' | 'png') {
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `${id}-${state.style}.${ext}` });
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }

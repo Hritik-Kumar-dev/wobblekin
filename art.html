@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Art: Wobblekin</title>
+    <meta name="description" content="Hand-drawn SVG animals, food, monsters, places and more in ten art styles. Copy as SVG, React, Vue or CSS." />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script type="module" src="/src/site/art-page.ts"></script>
+  </head>
+  <body class="">
+    <a class="skip" href="#cast-list">Skip to the drawings</a>
+    <header class="top">
+      <a class="logo" href="./"><img src="/favicon.svg" alt="" width="40" height="40" />Wobblekin</a>
+      <nav aria-label="Main">
+        <a href="art.html" aria-current="page">Art</a>
+        <a href="sections.html">Sections</a>
+        <a href="https://github.com/Hritik-Kumar-dev/wobblekin">GitHub</a>
+      </nav>
+    </header>
+    <main class="library" id="library">
+      <aside class="rail">
+        <h1>Art</h1>
+        <div class="rail-list" id="groups" role="group" aria-label="Type"></div>
+      </aside>
+      <div class="library-main">
+        <div class="tools">
+          <label class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" /><path d="M13 13l5 5" /></svg><span class="sr">Search drawings</span><input id="find-character" type="search" placeholder="Search drawings" autocomplete="off" /></label>
+          <div class="styles" id="styles" role="group" aria-label="Art style"></div>
+        </div>
+        <div id="cast-list"></div>
+        <p class="nothing" id="no-cast" role="status" hidden></p>
+      </div>
+    </main>
+
+    <dialog class="sheet" id="sheet" aria-labelledby="sheet-name">
+      <div class="sheet-art" id="sheet-art"></div>
+      <div class="sheet-side">
+        <div class="sheet-top">
+          <h2 id="sheet-name" tabindex="-1" autofocus></h2>
+          <button type="button" class="icon" data-step="-1" aria-label="Previous character"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4l-6 6 6 6" /></svg></button>
+          <button type="button" class="icon" data-step="1" aria-label="Next character"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4l6 6-6 6" /></svg></button>
+          <button type="button" class="icon" data-close aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" /></svg></button>
+        </div>
+        <div class="looks" id="sheet-looks" role="group" aria-label="Art style"></div>
+        <div class="tweaks">
+          <div class="wells" id="sheet-wells" role="group" aria-label="Colours"></div>
+          <label class="slide">Line weight<input id="weight" type="range" min="0.5" max="1.8" step="0.1" /></label>
+          <label class="check"><input id="wiggle" type="checkbox" />Wiggle</label>
+          <button type="button" class="text-btn" id="again">Draw it again</button>
+          <button type="button" class="text-btn" id="sheet-reset">Reset</button>
+        </div>
+        <div class="seg" id="sheet-formats" role="group" aria-label="Code format"></div>
+        <pre class="code" id="sheet-code" tabindex="0" aria-label="Character code"></pre>
+        <div class="take">
+          <button type="button" class="btn solid" id="sheet-copy"></button>
+          <button type="button" class="btn" id="dl-svg">Save SVG</button>
+          <button type="button" class="btn" id="dl-png">Save PNG</button>
+        </div>
+      </div>
+    </dialog>
+
+    <div class="said" id="said" role="status" popover="manual"></div>
+  </body>
+</html>
