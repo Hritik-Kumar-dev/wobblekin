@@ -57,7 +57,7 @@ const RENAME: Record<string, string> = { class: 'className', for: 'htmlFor', aut
 export function toJsx(html: string): string {
   return html
     .replace(VOID, '<$1$2 />')
-    .replace(/ style="([^"]*)"/g, (_, css: string) => ` style={{ ${css.split(';').filter(Boolean).map((r) => { const i = r.indexOf(':'); return `'${r.slice(0, i).trim()}': '${r.slice(i + 1).trim()}'`; }).join(', ')} }${css.includes('--') ? ' as CSSProperties' : ''}}`)
+    .replace(/ style="([^"]*)"/g, (_, css: string) => ` style={{ ${css.split(';').filter(Boolean).map((r) => { const i = r.indexOf(':'); const k = r.slice(0, i).trim(); return `${k.startsWith('--') ? `'${k}'` : k.replace(/-(.)/g, (_m, c: string) => c.toUpperCase())}: '${r.slice(i + 1).trim()}'`; }).join(', ')} }${css.includes('--') ? ' as CSSProperties' : ''}}`)
     .replace(/<details([^>]*?) open>/g, '<details$1 open>')
     .replace(/ ([a-z]+(?:-[a-z]+)*)=(?=["{])/g, (m, k: string) => {
       if (RENAME[k]) return ` ${RENAME[k]}=`;

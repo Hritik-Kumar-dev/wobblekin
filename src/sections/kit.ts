@@ -1,4 +1,4 @@
-import { STYLES, characters, draw } from '../lib/index.ts';
+import { STYLES, characters, draw, motionCss } from '../lib/index.ts';
 import type { DrawOptions, StyleId } from '../lib/index.ts';
 import { C } from '../lib/characters.ts';
 import { crowd } from '../lib/crowd.ts';
@@ -52,6 +52,8 @@ export interface BuildOptions {
   cast?: string[];
   /** Changes to every drawing: colours, ink, line weight, seed. */
   art?: DrawOptions;
+  /** Pass false for a section that stands still. */
+  motion?: boolean;
 }
 export interface Built { id: string; name: string; css: string; html: string; fonts: Font[] }
 
@@ -81,9 +83,22 @@ export const contrast = (a: string, b: string) => {
 /** Whichever of the two reads better on this colour. */
 export const on = (hex: string, dark = '#17131f', pale = '#ffffff') => (contrast(hex, dark) >= contrast(hex, pale) ? dark : pale);
 
+const ENTER = '@keyframes wk-enter { from { opacity: 0; transform: translateY(1.5rem); } }';
+/** Figures grow a little under the pointer. The words of a hero arrive one after the other, once. */
+const lively = (hero: boolean) => `  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    svg > g { transition: scale 320ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    svg > g:not(.wm-drift, .wm-glow):hover { scale: 1.07; }
+  }
+${hero ? `  @media (prefers-reduced-motion: no-preference) {
+    h1, h1 ~ * { animation: wk-enter 800ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
+    h1 + * { animation-delay: 90ms; }
+    h1 + * + * { animation-delay: 180ms; }
+  }
+` : ''}`;
+
 const tidy = (text: string) => text.replace(/^\n+|\s+$/g, '').replace(/^ {4}/gm, '');
 
-export function build(id: string, { palette = {}, style, cast = [], art: tweaks = {} }: BuildOptions = {}): Built {
+export function build(id: string, { palette = {}, style, cast = [], art: tweaks = {}, motion = true }: BuildOptions = {}): Built {
   const s = sections.find((k) => k.id === id);
   if (!s) throw new Error(`No section called "${id}"`);
   const p = { ...s.palette, ...palette };
@@ -91,7 +106,7 @@ export function build(id: string, { palette = {}, style, cast = [], art: tweaks 
   const names = s.cast.map((who, i) => cast[i] ?? who);
   const art: Art = (who, { map = {}, ...rest } = {}) => {
     const id = typeof who === 'number' ? names[who] : who;
-    const options = { style: look, crop: true, decorative: true, ...rest, ...tweaks, colors: { ...map, ...tweaks.colors } };
+    const options = { style: look, crop: true, decorative: true, bare: true, motion, ...rest, ...tweaks, colors: { ...map, ...tweaks.colors } };
     // White shapes need a dark outline. A light ink on them would leave a blank silhouette.
     if (!options.ink || contrast(options.ink, '#ffffff') > 2) return draw(id, options);
     if (!STYLES[options.style].mono) return draw(id, { ...options, ink: undefined });
@@ -118,10 +133,13 @@ export function build(id: string, { palette = {}, style, cast = [], art: tweaks 
   ul { padding: 0; list-style: none; }
   h1, h2, h3 { text-wrap: balance; }
   :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
-${tidy(s.css(ctx)).replace(/^/gm, '  ')}
+${motion ? lively(s.kind === 'Heroes') : ''}${tidy(s.css(ctx)).replace(/^/gm, '  ')}
 }`.replace(/[ \t]+$/gm, '');
+  const html = tidy(s.html(ctx));
+  // the rules every moving part shares come once, after the section's own
+  const shared = [motion && s.kind === 'Heroes' ? ENTER : '', (motion ? motionCss(html) : '').replace(/\}(?=[.@])/g, '}\n')].filter(Boolean).map((r) => `\n${r}`).join('');
   const used = new Set([s.body ?? 'onest', ...s.fonts]);
-  return { id, name: s.name, css, html: tidy(s.html(ctx)), fonts: [...used].map((k) => FONTS[k]) };
+  return { id, name: s.name, css: css + shared, html, fonts: [...used].map((k) => FONTS[k]) };
 }
 
 // Pieces shared by several sections

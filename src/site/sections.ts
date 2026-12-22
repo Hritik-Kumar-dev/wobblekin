@@ -116,7 +116,7 @@ export function startStudio() {
 
 export function openStudio(id: string) {
   const def = defOf(id);
-  now = { id, palette: { ...def.palette }, style: def.style, cast: [...def.cast] };
+  now = { id, palette: { ...def.palette }, style: def.style, cast: [...def.cast], motion: true };
   $('studio-name').textContent = def.name;
   const dialog = $<HTMLDialogElement>('studio');
   if (!dialog.open) dialog.showModal();
