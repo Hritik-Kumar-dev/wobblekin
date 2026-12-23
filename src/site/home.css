@@ -44,7 +44,6 @@
 .bench-code .btn { min-height: 2.25rem; padding: 0 0.9rem; color: var(--ink); box-shadow: none; }
 .bench-code .code { border-radius: 0; background: none; font-size: 0.78125rem; scrollbar-color: rgb(255 255 255 / 0.25) transparent; }
 .bench-code p { padding: 0.7rem 1.1rem; border-top: 1px solid rgb(255 255 255 / 0.1); color: #a9afba; font-size: 0.8125rem; }
-.c-tag { color: #7cc4ff; } .c-name { color: #c9b8ff; } .c-text { color: #a5dfa0; } .c-word { color: #ff9ebb; } .c-note { color: #8b93a0; }
 
 /* Parts of the page */
 .part { padding: clamp(4rem, 8vw, 7rem) var(--side); }
@@ -94,6 +93,19 @@
   .matrix tr:has(button:hover) th[scope='row'] { background: var(--ink); color: var(--paper); }
 }
 
+/* The creatures, and every drawing in 3D */
+.night { background: #0f0d14; color: #fff; }
+.night .part-head p { color: #b9b6c6; }
+.night .part-head .btn { background: #fff; color: #14161a; box-shadow: none; }
+#solid .chips { flex-wrap: wrap; margin-bottom: 1.25rem; }
+.solids { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
+.solids article { min-width: 0; }
+.solids article > div:first-child { display: grid; place-items: center; aspect-ratio: 1; overflow: hidden; border-radius: 16px; background: var(--ground, var(--mat)); }
+.solids .solid { width: 100%; }
+.solids .piece-row { min-height: 3rem; }
+.solids h3 { flex: 1; font-size: 1rem; }
+.grid .solid { width: auto; height: 5.9rem; max-width: 100%; margin-bottom: -0.45rem; }
+
 /* The grid */
 .grid-tools { display: flex; align-items: start; gap: 1.5rem; padding-bottom: 0.9rem; border-bottom: 1px solid var(--line); }
 .grid-tools .chips { flex-wrap: wrap; }
@@ -118,6 +130,8 @@
 .try-picks svg { height: 100%; }
 .try-picks [aria-pressed='true'] { box-shadow: inset 0 0 0 1.5px var(--ink); }
 @media (hover: hover) { .try-picks button:hover:not([aria-pressed='true']) { background: var(--mat); } }
+.try-art > .solid { max-width: 34rem; }
+.try-art.wide > .solid { max-width: none; }
 .try-art { display: grid; place-items: center; min-height: 34rem; padding: 2rem; transition: background-color 300ms; }
 .try-art > svg { width: min(100%, 26rem); }
 .try-art.wide { padding: 0; align-items: end; }
@@ -190,6 +204,8 @@
   .part-head .btn { grid-column: 1; grid-row: auto; justify-self: start; }
   .wall { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   .wall .tile { grid-column: 1; }
+  .solids { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
+  #solid .chips { flex-wrap: nowrap; }
   .tile { height: 21rem; }
   .tile.w8, .tile.w7 { height: 17rem; }
   .matrix { min-width: 60rem; }

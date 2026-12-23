@@ -2,6 +2,7 @@ import './fonts.ts';
 import './visits.ts';
 import './style.css';
 import './home.css';
+import './lair.css';
 import { FORMATS } from '../lib/formats.ts';
 import { BODY_MOTIONS, INK, STYLES, TYPES, bodyMotion, characters, colorsOf, draw } from '../lib/index.ts';
 import type { DrawOptions, MotionId, StyleId } from '../lib/index.ts';
@@ -9,10 +10,15 @@ import { build, sections, toHtml, toReact } from '../sections/index.ts';
 import { benchStyle, startBench } from './bench.ts';
 import { mountTile } from './card.ts';
 import { startFind } from './find.ts';
+import { lair } from './lair.ts';
 import { alive, art, nameOf, play, startLife } from './life.ts';
 import { styleList } from './looks.ts';
+import { copySolid, isSolid, solid, solidEngine, solidList, styleOptions } from './solids.ts';
+import type { AnyStyle, SolidChoice } from './solids.ts';
 import { PLACES, builtFor, mock } from './places.ts';
 import type { Mock, PlaceId } from './places.ts';
+import type { Solid } from '../lib/solid/index.ts';
+import { SOLIDS } from '../lib/solid/index.ts';
 import { tint } from './tints.ts';
 import { $, button, choices, copy, well, whenNear } from './ui.ts';
 
@@ -55,6 +61,39 @@ for (const [id, size, width] of WALL) {
   mountTile(link.firstElementChild as HTMLElement, def, width);
 }
 
+/* ── The creatures ── */
+
+lair($('lair'), 'dragon');
+
+/* ── One drawing in every 3D style ── */
+
+const IN_3D = ['cat', 'robot', 'guitarist', 'dragon', 'burger', 'octopus', 'house', 'peacock'];
+let shapes: Solid[] = [];
+let shape = IN_3D[0];
+const fillShapes = () => {
+  $('solids').style.setProperty('--ground', tint(infoOf(shape).group));
+  for (const s of shapes) s.stop();
+  shapes = solidList.map(([look], i) => solid($('solids').children[i].firstElementChild!, shape, look));
+};
+$('solids').append(...solidList.map(([look, label]) => {
+  const card = document.createElement('article');
+  card.innerHTML = `<div></div><div class="piece-row"><h3>${label}</h3></div>`;
+  card.lastElementChild!.append(
+    button('HTML', () => copySolid(shape, look), { class: 'text-btn', 'aria-label': `Copy ${label} as HTML` }),
+    button('React', () => copySolid(shape, look, 'react'), { class: 'text-btn', 'aria-label': `Copy ${label} as React` }),
+  );
+  return card;
+}));
+const pickShape = choices($('solid-picks'), IN_3D.map((k) => [k, nameOf(k)] as const), (k) => {
+  shape = k;
+  fillShapes();
+});
+pickShape(shape);
+whenNear($('solids'), () => {
+  fillShapes();
+  void solidEngine();
+});
+
 /* ── The variant sheet ── */
 
 const ROWS = ['cat', 'maker', 'monster', 'flamingo', 'burger', 'bus'];
@@ -70,9 +109,14 @@ $('matrix').addEventListener('click', (e) => {
 
 /* ── The grid of drawings ── */
 
-const grid = { type: 'Animals', style: 'flat' as StyleId };
+const grid = { type: 'Animals', style: 'flat' as AnyStyle };
+let gridShapes: Solid[] = [];
 const fillGrid = () => {
-  $('grid').innerHTML = characters.filter((c) => c.group === grid.type).map((c) => `<button type="button" data-id="${c.id}" aria-label="Copy ${c.name} as SVG"${c.tall ? ' class="long"' : ''}>${art(c.id, { style: grid.style, crop: true })}<span>${c.name}</span></button>`).join('');
+  for (const s of gridShapes) s.stop();
+  gridShapes = [];
+  const look = grid.style;
+  $('grid').innerHTML = characters.filter((c) => c.group === grid.type).map((c) => `<button type="button" data-id="${c.id}" aria-label="Copy ${c.name} as ${isSolid(look) ? 'HTML' : 'SVG'}"${c.tall ? ' class="long"' : ''}>${isSolid(look) ? '<i></i>' : art(c.id, { style: look, crop: true })}<span>${c.name}</span></button>`).join('');
+  if (isSolid(look)) gridShapes = [...$('grid').children].map((b) => solid(b.firstElementChild!, (b as HTMLElement).dataset.id!, look, { drag: false }));
   $<HTMLAnchorElement>('grid-all').href = `art.html?style=${grid.style}&type=${encodeURIComponent(grid.type)}`;
 };
 choices($('grid-types'), [...TYPES].sort((a, b) => Number(a.endsWith(' scenes')) - Number(b.endsWith(' scenes'))).map((t) => [t, `${t} <span>${characters.filter((c) => c.group === t).length}</span>`] as const), (t) => {
@@ -80,23 +124,24 @@ choices($('grid-types'), [...TYPES].sort((a, b) => Number(a.endsWith(' scenes'))
   fillGrid();
 })(grid.type);
 const gridStyle = $<HTMLSelectElement>('grid-style');
-gridStyle.innerHTML = options(styleList);
+gridStyle.innerHTML = styleOptions;
 gridStyle.value = grid.style;
 gridStyle.addEventListener('change', () => {
-  grid.style = gridStyle.value as StyleId;
+  grid.style = gridStyle.value as AnyStyle;
+  if (isSolid(grid.style)) void solidEngine();
   fillGrid();
 });
 whenNear($('grid'), fillGrid);
 alive($('grid'));
 $('grid').addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLElement>('button');
-  if (b) copySvg(b.dataset.id!, grid.style);
+  if (b) isSolid(grid.style) ? void copySolid(b.dataset.id!, grid.style) : copySvg(b.dataset.id!, grid.style);
 });
 
 /* ── One drawing, every option ── */
 
 const PICKS = ['dog', 'guitarist', 'dragon', 'whale', 'sunflower', 'windmill', 'camera', 'hero-town'];
-const fresh = () => ({ style: 'doodle' as StyleId, motion: 'own', colors: {} as Record<string, string>, ink: '', weight: 1, wiggle: false, place: '' as PlaceId | '' });
+const fresh = () => ({ style: 'doodle' as AnyStyle, motion: 'own', colors: {} as Record<string, string>, ink: '', weight: 1, wiggle: false, place: '' as PlaceId | '' });
 let id = PICKS[0];
 let set = fresh();
 let page: Mock | null = null;
@@ -108,31 +153,59 @@ const wiggle = $<HTMLInputElement>('try-wiggle');
 const chosen = (): DrawOptions => ({
   colors: set.colors, weight: set.weight, wiggle: set.wiggle, motion: set.motion === 'own' ? true : set.motion === 'still' ? false : (set.motion as MotionId), ...(set.ink ? { ink: set.ink } : {}),
 });
+/** The figure when a 3D style is chosen, and what it was made from. */
+let trying: { it: Solid; key: string } | null = null;
+const chosenSolid = (): SolidChoice => ({
+  ...(Object.keys(set.colors).length ? { colors: set.colors } : {}), ...(set.ink ? { ink: set.ink } : {}), ...(set.weight === 1 ? {} : { weight: set.weight }),
+  ...(set.motion === 'still' ? { motion: false } : set.motion === 'own' ? {} : { move: set.motion as MotionId }),
+});
 function showOne() {
   const host = $('try-art');
+  const look = set.style;
+  if (isSolid(look)) {
+    host.style.background = tint(infoOf(id).group);
+    delete host.dataset.look;
+    host.classList.toggle('wide', !!infoOf(id).tall);
+    page = null;
+    const { move, ...rest } = chosenSolid();
+    const all = { look, colors: {}, ink: undefined, weight: 1, motion: true, ...rest };
+    const key = `${id} ${move}`;
+    if (trying?.key === key) trying.it.set(all);
+    else {
+      trying?.it.stop();
+      trying = { key, it: solid(host, id, look, { ...all, move }) };
+    }
+    return void ($('try-copy').textContent = 'Copy HTML');
+  }
+  trying?.it.stop();
+  trying = null;
   host.style.background = tint(infoOf(id).group);
-  host.dataset.look = set.style;
+  host.dataset.look = look;
   host.classList.toggle('wide', !!infoOf(id).tall);
   if (set.place) {
     if (!page) host.replaceChildren((page = mock()).el);
-    page.show(set.place, id, set.style, chosen());
+    page.show(set.place, id, look, chosen());
   } else {
     page = null;
-    host.innerHTML = art(id, { style: set.style, ...chosen(), names: true });
+    host.innerHTML = art(id, { style: look, ...chosen(), names: true });
   }
   $('try-copy').textContent = set.place ? 'Copy HTML' : 'Copy SVG';
 }
 function controls() {
-  const look = STYLES[set.style];
+  const flat = isSolid(set.style) ? null : STYLES[set.style];
+  const look = flat ?? SOLIDS[set.style as keyof typeof SOLIDS];
+  // a drawing in 3D is shown on its own
+  place.disabled = !flat;
+  if (!flat) set.place = '';
   const own = bodyMotion(infoOf(id));
   place.value = set.place;
   style.value = set.style;
   motion.innerHTML = options([['own', 'Its own'], ['still', 'Still'], ...(own ? BODY_MOTIONS.filter((m) => m !== own).map((m) => [m, m[0].toUpperCase() + m.slice(1)] as const) : [])]);
   motion.value = set.motion;
   weight.value = String(set.weight);
-  weight.disabled = !!look.view || set.style === 'flat';
+  weight.disabled = !!flat && (!!flat.view || set.style === 'flat');
   wiggle.checked = set.wiggle;
-  wiggle.disabled = !look.live;
+  wiggle.disabled = !flat?.live;
   $('try-wells').replaceChildren(
     well('Ink', set.ink || look.ink || INK, (v) => (set.ink = v, showOne())),
     ...(look.mono ? [] : colorsOf(id).slice(0, 5).map((c, i) => well(`Fill ${i + 1}`, set.colors[c] ?? c, (v) => (set.colors[c] = v, showOne())))),
@@ -144,9 +217,9 @@ const change = (el: HTMLElement, type: string, fn: () => void, redo = false) => 
   showOne();
 });
 place.innerHTML = options([['', 'Nothing, just the drawing'], ...PLACES.map((p) => [p.id, p.label] as const)]);
-style.innerHTML = options(styleList);
+style.innerHTML = styleOptions;
 change(place, 'change', () => (set.place = place.value as PlaceId | ''));
-change(style, 'change', () => (set.style = style.value as StyleId), true);
+change(style, 'change', () => (set.style = style.value as AnyStyle), true);
 change(motion, 'change', () => {
   set.motion = motion.value;
   if (set.motion !== 'still') play();
@@ -167,10 +240,12 @@ for (const b of $('try-picks').children) {
   if (infoOf(k).tall) b.className = 'long';
 }
 const take = (react: boolean) => () => {
+  const look = set.style;
+  if (isSolid(look)) return void copySolid(id, look, react ? 'react' : 'html', chosenSolid());
   const label = react ? 'React' : set.place ? 'HTML' : 'SVG';
   const text = set.place
-    ? (react ? toReact : toHtml)(builtFor(set.place, id, set.style, chosen()))
-    : FORMATS[react ? 'react' : 'svg'].make(draw(id, { style: set.style, ...chosen() }), id);
+    ? (react ? toReact : toHtml)(builtFor(set.place, id, look, chosen()))
+    : FORMATS[react ? 'react' : 'svg'].make(draw(id, { style: look, ...chosen() }), id);
   copy(text, set.place ? `Copied the section with ${nameOf(id)} as ${label}` : `Copied ${nameOf(id)} as ${label}`);
 };
 $('try-copy').addEventListener('click', take(false));
