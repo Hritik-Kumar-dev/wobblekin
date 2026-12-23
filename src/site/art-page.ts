@@ -3,6 +3,7 @@ import './visits.ts';
 import './style.css';
 import { TYPES } from '../lib/index.ts';
 import { styleList } from './looks.ts';
+import { solidList } from './solids.ts';
 import { startFind } from './find.ts';
 import { startLife } from './life.ts';
 import { castState, hasCharacter, setGroup, setStyle, show, startCast, whenCastChanges } from './cast.ts';
@@ -15,7 +16,7 @@ startCast();
 const query = new URLSearchParams(location.search);
 const style = query.get('style');
 const type = query.get('type');
-setStyle(styleList.find(([s]) => s === style)?.[0] ?? 'doodle');
+setStyle([...styleList, ...solidList].find(([s]) => s === style)?.[0] ?? 'doodle');
 setGroup(type && TYPES.includes(type) ? type : 'All');
 const recall = () => {
   const id = location.hash.slice(1);

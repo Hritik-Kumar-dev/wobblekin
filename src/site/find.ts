@@ -1,13 +1,15 @@
 import { characters } from '../lib/index.ts';
 import { sections } from '../sections/index.ts';
+import { CREATURES } from './creatures.ts';
 import { art } from './life.ts';
 import { tint } from './tints.ts';
 import { $ } from './ui.ts';
 
 // Search every drawing and section from any page: Ctrl K, or the button in the header.
 
-interface Hit { name: string; kind: string; href: string; ground: string; who?: string; text: string }
+interface Hit { name: string; kind: string; href: string; ground: string; who?: string; img?: string; text: string }
 const all: Hit[] = [
+  ...CREATURES.map(([id, name, tags]) => ({ name, kind: '3D creatures', href: `creatures.html#${id}`, ground: '#14121a', img: `creatures/${id}-small.webp`, text: `${name} ${tags} 3d creature animal interactive`.toLowerCase() })),
   ...sections.map((s) => ({ name: s.name, kind: s.kind, href: `sections.html#${s.id}`, ground: s.palette.bg, who: s.cast[0], text: `${s.name} ${s.kind} ${s.tags} section`.toLowerCase() })),
   ...characters.map((c) => ({ name: c.name, kind: c.group, href: `art.html#${c.id}`, ground: tint(c.group), who: c.id, text: [c.name, c.group, ...c.tags].join(' ').toLowerCase() })),
 ];
@@ -45,7 +47,7 @@ export function startFind() {
   };
   const show = () => {
     const hits = search(input.value);
-    list.innerHTML = hits.map((h, i) => `<a role="option" id="hit-${i}" tabindex="-1" href="${h.href}"><span style="background:${h.ground}">${thumb(h.who)}</span><b>${h.name}</b><i>${h.kind}</i></a>`).join('');
+    list.innerHTML = hits.map((h, i) => `<a role="option" id="hit-${i}" tabindex="-1" href="${h.href}"><span style="background:${h.ground}">${h.img ? `<img src="${h.img}" alt="">` : thumb(h.who)}</span><b>${h.name}</b><i>${h.kind}</i></a>`).join('');
     list.scrollTop = 0;
     note.textContent = hits.length ? '' : 'Nothing matches that. Try one simple word.';
     mark(0);

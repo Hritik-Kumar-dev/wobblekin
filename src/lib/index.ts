@@ -44,6 +44,9 @@ const marksOf = (id: string) => {
   return marks;
 };
 
+/** The marks a drawing is made of, as they were drawn. */
+export const artOf = (id: string): readonly Mark[] => marksOf(id);
+
 /** Every character: { id, name, group, tags, size } */
 export type CharacterInfo = Omit<Character, 'draw'>;
 export const characters: CharacterInfo[] = CHARACTERS.map(({ id, name, group, tags, size, tall }) => ({ id, name, group, tags, size, tall }));

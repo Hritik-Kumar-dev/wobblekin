@@ -40,6 +40,13 @@ export const aliveFrame = (f: HTMLIFrameElement) => {
 };
 export const asleepCss = '[data-asleep] *{animation-play-state:paused!important}[data-still] *{animation:none!important}';
 
+/** Tell others when the page stops or starts moving: canvases have no rules to pause. */
+const listeners: ((still: boolean) => void)[] = [];
+export const onStill = (fn: (still: boolean) => void) => {
+  listeners.push(fn);
+  fn(still);
+};
+
 let paintButton = () => {};
 /** Someone chose a motion to look at, so show it. */
 export const play = () => {
@@ -59,6 +66,7 @@ function stillButton() {
     b.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${still ? 'M6 4l10 6-10 6z' : 'M6.5 4v12M13.5 4v12'}"/></svg>`;
     for (const f of document.querySelectorAll('iframe')) sync(f);
     if (still) lookAhead();
+    for (const fn of listeners) fn(still);
   };
   b.addEventListener('click', () => {
     still = !still;

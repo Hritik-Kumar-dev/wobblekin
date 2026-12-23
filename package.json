@@ -1,12 +1,14 @@
 {
   "name": "wobblekin",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
-  "description": "Hand-drawn SVG art in ten styles and illustrated page sections. Copy the code into your website.",
+  "description": "Hand-drawn SVG art in ten styles, the same drawings in 3D, live 3D creatures and illustrated page sections. Copy the code into your website.",
   "type": "module",
   "exports": {
     ".": "./src/lib/index.ts",
-    "./sections": "./src/sections/index.ts"
+    "./sections": "./src/sections/index.ts",
+    "./solid": "./src/lib/solid/index.ts",
+    "./creatures": "./src/lib/beasts/index.ts"
   },
   "scripts": {
     "dev": "vite",
