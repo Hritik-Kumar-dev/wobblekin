@@ -1,41 +1,6 @@
-import { add, btnCss, on } from './kit.ts';
+import { add, on } from './kit.ts';
 
 const edge = 'clamp(1.25rem, 6vw, 5.5rem)';
-
-/* ── Calls to action ── */
-
-add({
-  id: 'cta-letter', kind: 'Calls to action', name: 'Newsletter signup', tags: 'newsletter email form subscribe', height: 520, fonts: ['rozha'],
-  palette: { bg: '#ff5a36', ink: '#17131f', accent: '#17131f', soft: '#ffffff' }, style: 'doodle', cast: ['duck', 'envelope'],
-  css: ({ p }) => `${btnCss()}
-    display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 2rem; padding: 4rem ${edge};
-    h2 { font: 400 clamp(3rem, 6.4vw, 6rem)/0.94 'Rozha One', serif; letter-spacing: -0.025em; }
-    p { max-width: 40ch; margin: 1.25rem 0 2rem; font-size: 1.25rem; }
-    label { display: block; margin-bottom: 0.5rem; font-weight: 700; }
-    .wk-field { display: flex; gap: 0.5rem; max-width: 34rem; }
-    input { flex: 1; min-width: 0; min-height: 3.5rem; padding: 0 1.5rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--soft); color: #17131f; font: inherit; }
-    input::placeholder { color: #6b6474; }
-    .wk-btn { background: var(--accent); border-color: var(--accent); color: ${on(p.accent)}; }
-    .wk-art { position: relative; }
-    .wk-duck { width: 74%; margin-left: 24%; }
-    .wk-mail { position: absolute; left: -2%; top: 24%; width: 34%; rotate: -11deg; }
-    @media (max-width: 56rem) { grid-template-columns: minmax(0, 1fr); .wk-art { max-width: 22rem; } }
-    @media (max-width: 30rem) { .wk-field { flex-direction: column; } input { flex: none; } }`,
-  html: ({ art }) => `
-    <section class="wk-cta-letter">
-      <div>
-        <h2>One good letter, every Sunday.</h2>
-        <p>Three small ideas, one drawing and nothing to buy. Written by a person, carried by a duck.</p>
-        <form>
-          <label for="wk-email">Email address</label>
-          <div class="wk-field"><input id="wk-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required><button class="wk-btn" type="submit">Send me one</button></div>
-        </form>
-      </div>
-      <div class="wk-art" aria-hidden="true"><div class="wk-duck">${art(0)}</div><div class="wk-mail">${art(1)}</div></div>
-    </section>`,
-});
-
-/* ── Page blocks ── */
 
 add({
   id: 'features-bento', kind: 'Features', name: 'Feature grid', tags: 'bento grid product benefits', height: 900, fonts: ['familjen'],

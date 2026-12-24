@@ -32,6 +32,7 @@ import './toys/badges.ts';
 import './toys/box.ts';
 import './toys/globe.ts';
 import './toys/tabs.ts';
+import './toys/pond.ts';
 import './heroes.ts';
 import './edges.ts';
 import './blocks.ts';
