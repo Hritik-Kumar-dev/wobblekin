@@ -32,3 +32,9 @@ export const vivid = (hex: string) => {
   const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   return (Math.max(...c) - Math.min(...c)) / 255;
 };
+
+/** A drawing put somewhere inside another one. */
+export const placed = (svg: string, x: number, y: number, w: number, h: number) => {
+  const n = (v: number) => +v.toFixed(1);
+  return svg.replace(/^<svg[^>]*>/, (tag) => `<svg x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}"${tag.slice(4).replace(/ (?:x|y|width|height|style|class)="[^"]*"/g, '')}`);
+};

@@ -66,31 +66,6 @@ add({
 });
 
 add({
-  id: 'feature-spot', kind: 'Features', name: 'Feature with a drawing', tags: 'text image row about simple', height: 620, fonts: ['familjen'],
-  palette: { bg: '#ffffff', ink: '#17131f', accent: '#1d5cff', soft: '#dff1ff' }, style: 'flat', cast: ['reader'],
-  css: ({ p }) => `${base(p)}
-    padding: clamp(3rem, 6vw, 5rem) ${side};
-    .wk-row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 2.5rem clamp(2rem, 6vw, 6rem); }
-    .wk-art { display: grid; place-items: center; height: 29rem; overflow: hidden; padding: 2rem; border-radius: 28px; background: var(--soft); }
-    .wk-art svg { width: 100%; height: 100%; }
-    .wk-copy { display: grid; justify-items: start; gap: 1.4rem; }
-    h2 { font-size: clamp(2.3rem, 4.2vw, 3.9rem); }
-    .wk-copy p { max-width: 42ch; font-size: 1.2rem; }
-    @media (max-width: 56rem) { .wk-row { grid-template-columns: minmax(0, 1fr); } .wk-art { height: 20rem; } }`,
-  html: ({ art }) => `
-    <section class="wk-feature-spot">
-      <div class="wk-row">
-        <div class="wk-art">${art(0)}</div>
-        <div class="wk-copy">
-          <h2>Everything in one calm place</h2>
-          <p>Notes, files and decisions stay together, so nobody has to ask where the latest version is.</p>
-          ${actions('See how it works')}
-        </div>
-      </div>
-    </section>`,
-});
-
-add({
   id: 'band-wide', kind: 'Features', name: 'Section with a wide scene', tags: 'wide full width divider main middle three columns', height: 800, fonts: ['familjen'],
   palette: { bg: '#ffe9c9', ink: '#17131f', accent: '#17131f', soft: '#ffffff' }, style: 'flat', cast: ['section-long-dog'],
   css: (c) => `${base(c.p)}

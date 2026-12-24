@@ -1,7 +1,6 @@
 import { light } from '../../lib/color.ts';
 import { actions, add, hiddenInputs, mix, nameOf, shapeOf } from '../kit.ts';
-import { twice } from '../fine/parts.ts';
-import { pairCss } from './parts.ts';
+import { pairCss, placed } from './parts.ts';
 
 // A flat white seen from above, with a picture in the foam. The coffee is a pile of discs that all turn the
 // same way round, the middle first and the edge last, and that is all a swirl is.
@@ -63,11 +62,10 @@ add({
   after: `@keyframes wk-steam { 0% { transform: translateY(20%) scaleX(0.7); opacity: 0; } 30% { opacity: 0.42; } 100% { transform: translate(24%, -110%) scaleX(1.9) rotate(16deg); opacity: 0; } }
 ${[0, 1, 2].map((i) => `@keyframes wk-stir-${i} { 0%, 100% { transform: rotate(28deg) translate(-38.500cqw, -13cqw) rotate(5deg); } 14% { transform: rotate(60deg) translate(0, 4cqw) rotate(0deg); } 84% { transform: rotate(${i === 0 ? -660 : 780}deg) translate(0, 4cqw) rotate(0deg); } }`).join('\n')}`,
   html: ({ art, cast, style }) => {
-    const size = (id: string) => { const s = shapeOf(id, style); const w = s > 1 ? 58 : 60 * s; return { w: +w.toFixed(1), h: +(w / s).toFixed(1) }; };
     const pics = cast.map((id, i) => {
-      const { w, h } = size(id);
-      const [first] = twice(cocoa(art(i)), `wk-foam-${i}`);
-      return first.replace(/^<svg/, `<svg x="${+(50 - w / 2).toFixed(1)}" y="${+(50 - h / 2).toFixed(1)}"`).replace(/ width="[^"]*"| height="[^"]*"| style="[^"]*"/g, '').replace(/^<svg/, `<svg width="${w}" height="${h}"`);
+      const s = shapeOf(id, style);
+      const w = s > 1 ? 58 : 60 * s;
+      return placed(cocoa(art(i)), 50 - w / 2, 50 - w / s / 2, w, w / s);
     });
     return `
     <section class="wk-cta-maker">
