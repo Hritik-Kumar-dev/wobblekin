@@ -196,39 +196,6 @@ add({
 });
 
 add({
-  id: 'signin-peek', kind: 'App screens', name: 'Sign-in form', tags: 'login sign in form auth password', height: 780, fonts: ['familjen'],
-  palette: { bg: '#bfe8ff', ink: '#17131f', accent: '#17131f', soft: '#ffffff' }, style: 'doodle', cast: ['frog', 'panda', 'cat'],
-  css: ({ p }) => `${btnCss('12px')}
-    display: grid; place-content: center; min-height: 48rem; padding: 3rem 1rem;
-    .wk-box { width: min(27rem, calc(100vw - 2rem)); }
-    .wk-peek { display: flex; justify-content: center; gap: 0.25rem; height: 7rem; overflow: hidden; padding: 0 1.5rem; }
-    .wk-peek div { flex: 1; transition: transform 320ms cubic-bezier(0.23, 1, 0.32, 1); }
-    .wk-peek div:nth-child(2) { transition-delay: 40ms; }
-    .wk-peek div:nth-child(3) { transition-delay: 90ms; }
-    .wk-box:has([type='password']:focus) .wk-peek div { transform: translateY(105%); }
-    form { position: relative; display: grid; gap: 1.1rem; padding: 2.25rem 2rem 2rem; background: var(--soft); border-radius: 1.5rem; }
-    h1 { font: 700 2.4rem/1 'Familjen Grotesk', sans-serif; letter-spacing: -0.03em; }
-    label { display: grid; gap: 0.4rem; font-weight: 600; }
-    input { min-height: 3.25rem; padding: 0 1rem; border: 2px solid color-mix(in srgb, var(--ink) 55%, transparent); border-radius: 12px; background: none; color: inherit; font: inherit; font-weight: 400; }
-    input:focus-visible { outline: 3px solid #2456e6; outline-offset: 1px; border-color: transparent; }
-    .wk-btn { background: var(--accent); border-color: var(--accent); color: ${on(p.accent)}; }
-    form > a { justify-self: center; padding: 0.4rem; text-decoration: underline; text-underline-offset: 4px; }`,
-  html: ({ art }) => `
-    <section class="wk-signin-peek">
-      <div class="wk-box">
-        <div class="wk-peek" aria-hidden="true">${[0, 1, 2].map((i) => `<div>${art(i)}</div>`).join('')}</div>
-        <form>
-          <h1>Oh, it is you</h1>
-          <label>Email<input type="email" name="email" autocomplete="email" required></label>
-          <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
-          <button class="wk-btn" type="submit">Sign in</button>
-          <a href="#">I forgot my password</a>
-        </form>
-      </div>
-    </section>`,
-});
-
-add({
   id: 'empty-inbox', kind: 'App screens', name: 'Empty state', tags: 'empty state inbox zero blank app', height: 560, fonts: ['familjen'],
   palette: { bg: '#ffffff', ink: '#17131f', accent: '#2456e6', soft: '#eef2ff' }, style: 'line', cast: ['sleepy-cat'],
   css: ({ p }) => `${btnCss('12px')}${main(p)}
