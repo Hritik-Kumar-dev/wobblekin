@@ -13,6 +13,7 @@ import './fine/board.ts';
 import './fine/cabinet.ts';
 import './fine/pages.ts';
 import './fine/clock.ts';
+import './fine/awning.ts';
 import './heroes.ts';
 import './edges.ts';
 import './blocks.ts';

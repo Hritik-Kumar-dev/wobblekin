@@ -1,7 +1,6 @@
 import { add } from '../kit.ts';
-import { bar, base, button, grain, icon, mark, mix, on } from './parts.ts';
-import type { IconName } from './parts.ts';
-import { hour, land, landAfter, landCss, landMoves, under } from './land.ts';
+import { base, button, grain, mark, mix } from './parts.ts';
+import { hour, land, landAfter, landCss, landMoves } from './land.ts';
 import { light } from '../../lib/color.ts';
 
 /* ── Night over the same mountains ── */
@@ -68,52 +67,4 @@ ${landMoves('arrive', '.wk-word').replace(/^\n/, '')}
       </div>
       <div class="wk-last"><span>© 2026 Meridian</span><span>Made in Trondheim</span></div>
     </footer>`,
-});
-
-/* ── A menu bar that opens ── */
-
-const SHELF: [title: string, about: string, glyph: IconName][] = [
-  ['Timeline', 'Dates that move together', 'time'], ['Reports', 'Friday, written for you', 'chart'], ['Inbox', 'Only what needs you', 'inbox'], ['Guests', 'Share one plan, not all', 'user'],
-];
-add({
-  id: 'header-glass', kind: 'Headers', fine: true, spill: true, name: 'Glass menu bar that opens', tags: 'navigation nav mega menu dropdown floating blur glass', height: 560, body: 'geist', fonts: ['news'],
-  palette: { bg: '#dfe9ea', ink: '#101a1d', accent: '#175c66', soft: '#ffffff' },
-  css: ({ p }) => `${base(p)}${button('var(--ink)', 'var(--soft)')}${bar}${landCss}
-    z-index: 10; padding: 1.25rem clamp(0.75rem, 4vw, 3rem);
-    .wk-nav { justify-content: space-between; gap: 1rem; max-width: 72rem; height: 3.9rem; margin: 0 auto; padding: 0 0.55rem 0 1.25rem; border-radius: 20px; background: color-mix(in oklab, var(--soft) 74%, transparent); color: ${on(p.soft, '#101a1d')}; backdrop-filter: blur(22px) saturate(1.5); box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink) 7%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.6), 0 16px 40px -18px color-mix(in srgb, color-mix(in oklab, var(--accent) 35%, #000) 45%, transparent); }
-    .wk-nav nav { flex: none; gap: 0.15rem; }
-    .wk-nav nav > a, .wk-menu > button { display: flex; align-items: center; gap: 0.3rem; height: 2.4rem; padding: 0 0.85rem; border: 0; border-radius: 11px; background: none; font-weight: 500; opacity: 1; cursor: pointer; transition: background-color 160ms; }
-    .wk-nav nav > a:hover, .wk-menu:hover > button, .wk-menu:focus-within > button { background: color-mix(in oklab, currentColor 8%, transparent); }
-    .wk-menu > button svg { width: 0.95rem; opacity: 0.6; transition: rotate 300ms var(--out); }
-    .wk-end { display: flex; align-items: center; gap: 1rem; } .wk-end .wk-btn { min-height: 2.75rem; border-radius: 13px; } .wk-end > a:first-child { font-weight: 500; }
-    .wk-drop { position: absolute; left: 0; right: 0; white-space: normal; top: calc(100% + 0.6rem); display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0.5rem; padding: 0.6rem; border-radius: 24px; background: color-mix(in oklab, var(--soft) 94%, transparent); backdrop-filter: blur(22px); box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink) 7%, transparent), 0 40px 80px -30px color-mix(in srgb, color-mix(in oklab, var(--accent) 35%, #000) 45%, transparent); }
-    .wk-drop::before { content: ''; position: absolute; inset: -0.75rem 0 auto; height: 0.75rem; }
-    .wk-drop ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem; }
-    .wk-drop li a { display: grid; grid-template-columns: 2.75rem 1fr; align-content: center; column-gap: 0.9rem; height: 100%; min-height: 6.5rem; padding: 1rem; border-radius: 16px; font-weight: 550; transition: background-color 160ms; }
-    .wk-drop li a:hover { background: color-mix(in oklab, currentColor 5%, transparent); }
-    .wk-drop li i { grid-row: span 2; align-self: center; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 13px; background: color-mix(in oklab, var(--accent) 12%, transparent); color: ${light(p.soft) > 0.5 ? 'color-mix(in oklab, var(--accent) 85%, #000)' : 'var(--accent)'}; } .wk-drop li svg { width: 1.3rem; }
-    .wk-drop small { font-size: 0.875rem; font-weight: 400; opacity: 0.68; }
-    .wk-story { position: relative; overflow: hidden; min-height: 15rem; padding: 1.4rem; border-radius: 17px; color: #fff; font: 400 1.6rem/1.1 Newsreader, Georgia, serif; letter-spacing: -0.025em; }
-    .wk-story .wk-land { transition: scale 900ms var(--out); } .wk-story .wk-land * { animation: none; } .wk-story:hover .wk-land { scale: 1.05; }
-    .wk-story span { position: relative; display: block; max-width: 13ch; }
-    .wk-menu .wk-drop { opacity: 0; visibility: hidden; transform: translateY(-0.6rem) scale(0.985); transform-origin: 40% 0; transition: opacity 180ms, transform 380ms var(--out), visibility 0s 200ms; }
-    .wk-menu:hover .wk-drop, .wk-menu:focus-within .wk-drop, .wk-nav:not(:hover, :focus-within) .wk-open .wk-drop { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
-    .wk-menu:hover > button svg, .wk-menu:focus-within > button svg { rotate: 180deg; }
-    @media (max-width: 56rem) { .wk-nav nav > a, .wk-end > a:first-child { display: none; } .wk-nav nav { display: flex; margin-left: auto; } .wk-drop, .wk-drop ul { grid-template-columns: minmax(0, 1fr); } .wk-drop li a { min-height: 4rem; padding: 0.6rem; } .wk-story { min-height: 9rem; } }`,
-  html: ({ p }) => `
-    <div class="wk-header-glass">
-      <header class="wk-nav">
-        <a class="wk-brand" href="#">${mark('summit')}Meridian</a>
-        <nav aria-label="Main">
-          <div class="wk-menu"><button type="button" aria-haspopup="true">Product ${icon('down')}</button>
-            <div class="wk-drop">
-              <ul>${SHELF.map(([title, about, glyph]) => `<li><a href="#"><i>${icon(glyph)}</i>${title}<small>${about}</small></a></li>`).join('')}</ul>
-              <a class="wk-story" href="#">${land({ id: 'wk-menu', sky: under(mix(p.accent, '#04161a', 0.35)), mid: mix(p.accent, p.bg, 0.6), glow: '#ffdcb2', dark: mix(p.accent, '#02090b', 0.75), horizon: 0.56, disc: [1050, 0.42, 60], seed: 'finch', ridges: 5 })}<span>How a clinic planned its busiest week</span></a>
-            </div>
-          </div>
-          <a href="#">Customers</a><a href="#">Pricing</a><a href="#">Guides</a>
-        </nav>
-        <div class="wk-end"><a href="#">Sign in</a><a class="wk-btn" href="#">Start free</a></div>
-      </header>
-    </div>`,
 });

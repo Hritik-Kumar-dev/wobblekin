@@ -5,8 +5,8 @@ import { onStill, quiet } from './life.ts';
 import { whenNear } from './ui.ts';
 
 const skeleton = '<div style="padding:7rem 5.5rem 4rem;display:grid;gap:1.25rem"><i class="bone" style="width:52%;height:4.5rem"></i><i class="bone" style="width:38%;height:4.5rem"></i><i class="bone" style="width:30%;height:1.25rem;margin-top:1rem"></i><i class="bone" style="width:26%;height:1.25rem"></i></div>';
-/** A header alone looks broken, so it gets the outline of a page under it. */
-export const htmlOf = (def: Section, out: Built) => out.html.replace('class="wk-menu"', 'class="wk-menu wk-open"') + (def.kind === 'Headers' ? skeleton : '');
+/** A header alone looks broken, so it gets the outline of a page under it, and an awning is shown rolled down. */
+export const htmlOf = (def: Section, out: Built) => out.html.replace('id="wk-awning"', 'id="wk-awning" checked') + (def.kind === 'Headers' ? skeleton : '');
 
 const ENGINES: Record<string, () => Promise<{ default: string }>> = {
   dragon: () => import('virtual:engine/dragon'), goldfish: () => import('virtual:engine/goldfish'), lion: () => import('virtual:engine/lion'), phoenix: () => import('virtual:engine/phoenix'),
