@@ -36,6 +36,7 @@ import './toys/pond.ts';
 import './toys/board.ts';
 import './toys/pompoms.ts';
 import './toys/springs.ts';
+import './toys/monster.ts';
 import './heroes.ts';
 import './edges.ts';
 import './spots.ts';

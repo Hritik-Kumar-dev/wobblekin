@@ -1,4 +1,4 @@
-import { C, actions, add, btnCss, crowd, mix, nav, navCss, on } from './kit.ts';
+import { C, actions, add, btnCss, mix, nav, navCss, on } from './kit.ts';
 import type { Palette } from './kit.ts';
 
 const main = (p: Palette) => `
@@ -49,27 +49,5 @@ add({
           <div class="wk-dog">${art(1, { ink: p.ink })}</div>
         </div>
       </div>
-    </section>`,
-});
-
-add({
-  id: 'hero-crowd', kind: 'Heroes', name: 'Centred hero with crowd', tags: 'community event social fluffy faces fun centered', height: 860, fonts: ['bagel'],
-  palette: { bg: '#ff9cc7', ink: '#17131f', accent: '#17131f', soft: '#ffffff' },
-  css: ({ p }) => `${navCss}${btnCss()}${main(p)}
-    min-height: 53.75rem;
-    .wk-copy { display: grid; justify-items: center; gap: 1.6rem; padding: 2.5rem 1.25rem 2.5rem; text-align: center; }
-    h1 { max-width: 13ch; font: 400 clamp(3.4rem, 8.6vw, 8rem)/0.9 'Bagel Fat One', sans-serif; letter-spacing: -0.025em; }
-    .wk-copy p { max-width: 44ch; font-size: 1.25rem; }
-    .wk-actions { justify-content: center; }
-    > svg { flex: 1; width: 100%; height: 20rem; min-height: 20rem; margin-top: auto; }`,
-  html: ({ p }) => `
-    <section class="wk-hero-crowd">
-      ${nav('Fluffle', ['Groups', 'Events', 'Hosts'], 'Log in')}
-      <div class="wk-copy">
-        <h1>Find your kind of odd.</h1>
-        <p>Small clubs for big enthusiasms. Mushroom walks, bad karaoke, competitive napping. Come as you are.</p>
-        ${actions('Find a club', 'Start one')}
-      </div>
-      ${crowd({ height: 380, r: 74, seed: 4, ink: on(p.soft), fill: p.soft, rise: (x) => 0.35 + 0.65 * Math.abs(x - 0.5) * 2 })}
     </section>`,
 });
