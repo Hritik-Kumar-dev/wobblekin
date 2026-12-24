@@ -76,45 +76,6 @@ add({
 });
 
 add({
-  id: 'hero-orbit', kind: 'Heroes', name: 'Portfolio hero', tags: 'portfolio personal minimal line space freelance', height: 780, fonts: ['familjen'], body: 'familjen',
-  palette: { bg: '#f4f2ff', ink: '#1d1736', accent: '#ff6a2b', soft: '#ffffff' }, style: 'line', cast: ['stargazer', 'planet', 'globe', 'rocket'],
-  css: ({ p }) => `${navCss}${btnCss()}${main(p)}
-    h1 { font-size: clamp(3rem, 6.3vw, 5.9rem); font-weight: 600; line-height: 0.98; letter-spacing: -0.04em; }
-    .wk-split { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: center; gap: 2rem; padding: 0 clamp(1.25rem, 6vw, 5.5rem) 3rem; }
-    .wk-copy { display: grid; gap: 1.75rem; }
-    .wk-copy p { max-width: 42ch; font-size: 1.3rem; line-height: 1.5; }
-    .wk-space { position: relative; padding: 2% 17% 6%; }
-    .wk-space > .wk-path { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .wk-space > svg:not(.wk-path) { position: relative; }
-    .wk-body { position: absolute; width: var(--s); left: var(--x); top: var(--y); animation: wk-drift 7s ease-in-out infinite alternate; }
-    .wk-body:nth-child(even) { animation-duration: 9s; animation-delay: -4s; }
-    @media (max-width: 56rem) { .wk-split { grid-template-columns: minmax(0, 1fr); } }
-    @media (prefers-reduced-motion: reduce) { .wk-body { animation: none; } }`,
-  after: '@keyframes wk-drift { to { transform: translateY(-14px) rotate(6deg); } }',
-  html: ({ p, art }) => {
-    const ink = { ink: p.ink };
-    return `
-    <section class="wk-hero-orbit">
-      ${nav('Ada Quill', ['Work', 'Notes', 'About'], 'Email me')}
-      <div class="wk-split">
-        <div class="wk-copy">
-          <h1>I design things that feel like discoveries.</h1>
-          <p>Independent product designer. I help small teams turn odd, brilliant ideas into software people get on the first try.</p>
-          ${actions('Start a conversation', 'See my work')}
-        </div>
-        <div class="wk-space">
-          <svg class="wk-path" viewBox="0 0 600 600" fill="none" stroke="${p.ink}" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path stroke-dasharray="13 12" d="M66 214c-34 60 34 96 24 160S48 470 96 520s120-12 190 34 160 14 202-28 14-92 40-140-40-90-8-150 26-70 34-104"/><path d="M110 60l14 16M520 40l-14 20M34 420v18M25 429h18M566 470v18M557 479h18M480 90v14M473 97h14"/></svg>
-          ${art(0, ink)}
-          <div class="wk-body" style="--x:0%;--y:20%;--s:18%">${art(1, { ink: p.accent })}</div>
-          <div class="wk-body" style="--x:7%;--y:80%;--s:13%">${art(2, ink)}</div>
-          <div class="wk-body" style="--x:87%;--y:12%;--s:10%">${art(3, { ink: p.accent })}</div>
-        </div>
-      </div>
-    </section>`;
-  },
-});
-
-add({
   id: 'hero-crowd', kind: 'Heroes', name: 'Centred hero with crowd', tags: 'community event social fluffy faces fun centered', height: 860, fonts: ['bagel'],
   palette: { bg: '#ff9cc7', ink: '#17131f', accent: '#17131f', soft: '#ffffff' },
   css: ({ p }) => `${navCss}${btnCss()}${main(p)}
