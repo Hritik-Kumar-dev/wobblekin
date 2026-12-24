@@ -20,29 +20,6 @@ const horizon = ({ cast }: SectionContext, tall = '26rem') => (isWide(cast[0])
     .wk-art svg { width: auto; max-width: 100%; height: ${tall}; }`);
 const field = (label: string, type: string, name: string) => `<label>${label}<input type="${type}" name="${name}" autocomplete="${name}"></label>`;
 
-add({
-  id: 'cta-horizon', kind: 'Calls to action', name: 'Launch list with a wide scene', tags: 'coming soon waitlist newsletter email wide launch', height: 900, fonts: ['familjen'],
-  palette: { bg: '#1e2a5a', ink: '#ffffff', accent: '#ffd23f', soft: '#2f3c78' }, style: 'flat', cast: ['hero-launch'],
-  css: (c) => `${base(c.p)}
-    padding-top: clamp(3rem, 5vw, 4.5rem);
-    .wk-copy { position: relative; z-index: 1; display: grid; justify-items: center; gap: 1.25rem; padding: 0 1.25rem; text-align: center; }
-    h2 { font-size: clamp(2.6rem, 5vw, 4.6rem); }
-    .wk-copy p { max-width: 42ch; font-size: 1.2rem; }
-    form { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; width: 100%; }
-    input { flex: 0 1 20rem; min-width: 0; min-height: 3.5rem; padding: 0 1.1rem; border: 0; border-radius: 12px; background: #ffffff; color: #17131f; font: inherit; }
-    input::placeholder { color: #5d596b; }${horizon(c)}
-    .wk-art { margin-top: ${isWide(c.cast[0]) ? '0.5rem' : '2.5rem'}; }`,
-  html: ({ art }) => `
-    <section class="wk-cta-horizon">
-      <div class="wk-copy">
-        <h2>We take off in March</h2>
-        <p>Leave your email and you will hear from us once, on launch day.</p>
-        <form action="#"><input type="email" name="email" aria-label="Email" placeholder="you@example.com" autocomplete="email" required><button class="wk-btn wk-main">Keep me posted</button></form>
-      </div>
-      <div class="wk-art">${art(0)}</div>
-    </section>`,
-});
-
 const lists: [string, string[]][] = [['Product', ['Overview', 'Pricing', 'Updates']], ['Company', ['About', 'Careers', 'Contact']], ['Help', ['Guides', 'Community', 'Status']]];
 const columns = `<nav class="wk-cols" aria-label="Footer">${lists.map(([head, items]) => `<div><b>${head}</b>${items.map((i) => `<a href="#">${i}</a>`).join('')}</div>`).join('')}</nav>`;
 const footCss = `

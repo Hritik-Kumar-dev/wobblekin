@@ -47,6 +47,7 @@ import './toys/lanterns.ts';
 import './toys/book.ts';
 import './toys/tin.ts';
 import './toys/toaster.ts';
+import './toys/cabin.ts';
 import './spots.ts';
 import { build as make, sections } from './kit.ts';
 import type { BuildOptions, Built, Font, SectionKind } from './kit.ts';
