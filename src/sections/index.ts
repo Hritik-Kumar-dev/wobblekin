@@ -20,6 +20,8 @@ import './toys/stickers.ts';
 import './toys/ghost.ts';
 import './toys/fortune.ts';
 import './toys/scales.ts';
+import './toys/neon.ts';
+import './toys/deep.ts';
 import './heroes.ts';
 import './edges.ts';
 import './blocks.ts';

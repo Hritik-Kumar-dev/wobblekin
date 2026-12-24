@@ -1,4 +1,5 @@
 import { add, btnCss, crowd, mix, navCss, on } from './kit.ts';
+import { cols, colsCss } from './toys/parts.ts';
 
 const links = (list: string[]) => list.map((l) => `<a href="#">${l}</a>`).join('');
 const menu = (list: string[]) => `<details class="wk-menu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18M3 17h18"/></svg></summary><nav aria-label="Menu">${links(list)}</nav></details>`;
@@ -124,13 +125,6 @@ add({
 
 /* ── Footers ── */
 
-const cols = (list: string[][]) => list.map(([title, ...items]) => `<div><h3>${title}</h3><ul>${items.map((l) => `<li><a href="#">${l}</a></li>`).join('')}</ul></div>`).join('\n          ');
-const colsCss = `
-    .wk-cols { display: flex; flex-wrap: wrap; gap: 2rem clamp(2.5rem, 6vw, 6rem); }
-    .wk-cols h3 { margin-bottom: 0.5rem; font-size: 1.05rem; font-weight: 700; }
-    .wk-cols a { display: inline-block; padding: 0.35rem 0; text-decoration: underline transparent; text-underline-offset: 5px; transition: text-decoration-color 160ms; }
-    .wk-cols a:hover { text-decoration-color: currentColor; }`;
-
 add({
   id: 'footer-crowd', kind: 'Footers', name: 'Footer with crowd', tags: 'fluffy faces links community big', height: 720, fonts: ['bagel'],
   palette: { bg: '#ffd21f', ink: '#17131f', accent: '#ff3d8b', soft: '#ffffff' },
@@ -150,76 +144,6 @@ add({
       </div>
       <p class="wk-legal">© Fluffle. Be nice to each other.</p>
       ${crowd({ height: 370, r: 78, seed: 9, ink: on(p.soft), fill: p.soft, accent: p.accent, rise: (x) => 0.25 + 0.75 * x })}
-    </footer>`,
-});
-
-add({
-  id: 'footer-sea', kind: 'Footers', name: 'Layered footer', tags: 'ocean waves fish whale blue water', height: 700, fonts: ['capra'],
-  palette: { bg: '#e9f7ff', ink: '#ffffff', accent: '#ffd23f', soft: '#0b4f8a' }, style: 'candy', cast: ['whale', 'fish', 'jellyfish', 'octopus', 'crab'],
-  css: ({ p }) => `${colsCss}
-    .wk-waves { width: max(100%, 62rem); height: 17rem; }
-    .wk-surface { position: absolute; top: 1rem; left: 29%; width: clamp(9rem, 17vw, 15.5rem); animation: wk-bob 5s ease-in-out infinite alternate; }
-    .wk-waves, .wk-deep { position: relative; }
-    .wk-deep { margin-top: -1px; padding: 1rem clamp(1.25rem, 6vw, 5.5rem) 2rem; background: linear-gradient(${p.soft}, ${mix(p.soft, '#000022', 0.55)}); }
-    .wk-row { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2.5rem; }
-    h2 { max-width: 12ch; font: 400 clamp(2.6rem, 5vw, 4.6rem)/1 Caprasimo, serif; letter-spacing: -0.02em; }
-    .wk-floor { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-top: 2rem; }
-    .wk-floor > div { width: clamp(3.75rem, 11vw, 10rem); }
-    .wk-floor > div:nth-child(2) { margin-bottom: 4rem; }
-    .wk-floor > div:nth-child(3) { width: clamp(3rem, 8vw, 7rem); margin-bottom: 2rem; }
-    .wk-legal { margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid rgb(255 255 255 / 0.3); }
-    @media (prefers-reduced-motion: reduce) { .wk-surface { animation: none; } }`,
-  after: '@keyframes wk-bob { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(16px) rotate(3deg); } }',
-  html: ({ p, art }) => `
-    <footer class="wk-footer-sea">
-      <div class="wk-surface">${art(0)}</div>
-      <svg class="wk-waves" viewBox="0 0 1440 176" preserveAspectRatio="none" aria-hidden="true"><path fill="${mix(p.soft, '#ffffff', 0.55)}" d="M0 104c120-44 240-44 360 0s240 44 360 0 240-44 360 0 240 44 360 0v72H0z"/><path fill="${mix(p.soft, '#ffffff', 0.28)}" d="M0 128c120 36 240 36 360 0s240-36 360 0 240 36 360 0 240-36 360 0v48H0z"/><path fill="${p.soft}" d="M0 150c120-26 240-26 360 0s240 26 360 0 240-26 360 0 240 26 360 0v26H0z"/></svg>
-      <div class="wk-deep">
-        <div class="wk-row">
-          <h2>You made it to the bottom.</h2>
-          <nav class="wk-cols" aria-label="Footer">
-            ${cols([['Explore', 'Dive sites', 'Courses', 'Gear'], ['Tideline', 'Our crew', 'Reef fund', 'Contact']])}
-          </nav>
-        </div>
-        <div class="wk-floor" aria-hidden="true"><div>${art(3)}</div><div>${art(1)}</div><div>${art(2)}</div><div>${art(4)}</div></div>
-        <p class="wk-legal">© Tideline Diving. Leave only bubbles.</p>
-      </div>
-    </footer>`,
-});
-
-add({
-  id: 'footer-night', kind: 'Footers', name: 'Dark footer', tags: 'dark sleep moon stars calm bedtime', height: 660, fonts: ['capra'],
-  palette: { bg: '#1a1440', ink: '#ffffff', accent: '#ffd23f', soft: '#35297a' }, style: 'flat', cast: ['moon', 'sleepy-cat', 'owl'],
-  css: () => `${colsCss}
-    padding-top: 4.5rem;
-    .wk-top { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.3fr) auto; gap: 2.5rem; padding: 0 clamp(1.25rem, 6vw, 5.5rem); }
-    h2 { font: 400 clamp(3rem, 7vw, 6.5rem)/0.95 Caprasimo, serif; letter-spacing: -0.025em; }
-    .wk-top p { max-width: 38ch; margin-top: 1.25rem; font-size: 1.2rem; }
-    .wk-stars { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .wk-hills { position: relative; height: 22rem; margin-top: 1rem; }
-    .wk-hills > svg { position: absolute; bottom: 0; height: 100%; }
-    .wk-hills div { position: absolute; }
-    .wk-moon { right: 9%; top: 0; width: clamp(5rem, 10vw, 9rem); }
-    .wk-cat { left: 17%; bottom: 8.4rem; width: clamp(8rem, 17vw, 15rem); }
-    .wk-owl { right: 27%; bottom: 4.9rem; width: clamp(4rem, 8.4vw, 7.6rem); }
-    .wk-legal { position: absolute; bottom: 1.25rem; left: clamp(1.25rem, 6vw, 5.5rem); }
-    @media (max-width: 48rem) { .wk-top { grid-template-columns: minmax(0, 1fr); } .wk-cat { left: 8%; bottom: 8rem; } .wk-stars { top: auto; bottom: 0; height: 24rem; } }`,
-  html: ({ p, art }) => `
-    <footer class="wk-footer-night">
-      <svg class="wk-stars" viewBox="0 0 1440 660" preserveAspectRatio="xMidYMin slice" fill="${p.accent}" aria-hidden="true">${[[60, 40], [330, 352], [640, 42], [690, 300], [850, 300], [905, 380], [1400, 240], [60, 380], [570, 400], [1080, 330]].map(([x, y], i) => `<path d="M${x} ${y - 9 - (i % 3) * 4}q2 ${7 + (i % 3) * 4} ${9 + (i % 3) * 4} ${9 + (i % 3) * 4}q-${7 + (i % 3) * 4} 2-${9 + (i % 3) * 4} ${9 + (i % 3) * 4}q-2-${7 + (i % 3) * 4}-${9 + (i % 3) * 4}-${9 + (i % 3) * 4}q${7 + (i % 3) * 4}-2 ${9 + (i % 3) * 4}-${9 + (i % 3) * 4}z"/>`).join('')}</svg>
-      <div class="wk-top">
-        <div><h2>Goodnight, internet.</h2><p>Lullaby plays the last twenty minutes of your day. Close the laptop. We will still be here tomorrow.</p></div>
-        <nav class="wk-cols" aria-label="Footer">
-          ${cols([['Lullaby', 'Sounds', 'Stories', 'For kids'], ['Help', 'Contact', 'Privacy', 'Terms']])}
-        </nav>
-      </div>
-      <div class="wk-hills" aria-hidden="true">
-        <div class="wk-moon">${art(0)}</div>
-        <svg viewBox="0 0 1440 352" preserveAspectRatio="none"><path fill="${mix(p.soft, p.bg, 0.35)}" d="M0 210c180-110 420-110 640-20s520 90 800-50v212H0z"/><path fill="${p.soft}" d="M0 226c240-50 460-10 700 50s520 30 740-30v106H0z"/></svg>
-        <div class="wk-cat">${art(1, { ink: mix(p.soft, '#ffffff', 0.35) })}</div>
-        <div class="wk-owl">${art(2)}</div>
-      </div>
-      <p class="wk-legal">© Lullaby. Sleep well.</p>
     </footer>`,
 });
 

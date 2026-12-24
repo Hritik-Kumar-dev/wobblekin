@@ -10,3 +10,11 @@ export const spring = (damp = 5, swings = 2.6, stops = 32) => `linear(${Array.fr
   const t = i / stops;
   return i === stops ? 1 : +(1 - Math.exp(-damp * t) * Math.cos(swings * 2 * Math.PI * t)).toFixed(3);
 }).join(', ')})`;
+
+/** Columns of links at the foot of a page. */
+export const cols = (list: string[][]) => list.map(([title, ...items]) => `<div><h3>${title}</h3><ul>${items.map((l) => `<li><a href="#">${l}</a></li>`).join('')}</ul></div>`).join('\n          ');
+export const colsCss = `
+    .wk-cols { display: flex; flex-wrap: wrap; gap: 2rem clamp(2.5rem, 6vw, 6rem); }
+    .wk-cols h3 { margin-bottom: 0.5rem; font-size: 1.05rem; font-weight: 700; }
+    .wk-cols a { display: inline-block; padding: 0.35rem 0; text-decoration: underline transparent; text-underline-offset: 5px; transition: text-decoration-color 160ms; }
+    .wk-cols a:hover { text-decoration-color: currentColor; }`;
