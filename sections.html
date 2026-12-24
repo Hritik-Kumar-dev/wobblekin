@@ -20,7 +20,15 @@
       <a class="side-end" href="https://github.com/Hritik-Kumar-dev/wobblekin">GitHub</a>
     </aside>
     <main class="canvas" id="canvas">
-      <h1 class="sr" id="name">Page sections</h1>
+      <div class="where">
+        <div id="steps" role="group" aria-label="Browse">
+          <button type="button" class="icon" data-by="-1" aria-label="Previous design"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4l-6 6 6 6" /></svg></button>
+          <button type="button" class="icon" data-by="1" aria-label="Next design"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4l6 6-6 6" /></svg></button>
+        </div>
+        <span id="path"></span>
+        <h1 id="name">Page sections</h1>
+        <span id="count"></span>
+      </div>
       <div class="view" id="view">
       <div class="stage" id="stage"></div>
       <div class="dock" id="dock" role="toolbar" aria-label="Tools">

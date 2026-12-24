@@ -25,8 +25,14 @@ export function choices<T extends string>(host: HTMLElement, list: readonly (rea
   return set;
 }
 
-/** Keep the chosen item of a list in sight. */
-export const reveal = (host = $('list')) => host.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+/** Keep the chosen item of a list in sight. Up and down, it only moves when the item is near an edge or past it. */
+export function reveal(host = $('list')) {
+  const at = host.querySelector('[aria-pressed="true"]')?.getBoundingClientRect();
+  if (!at) return;
+  const box = host.getBoundingClientRect();
+  host.scrollLeft += at.left - box.left - (box.width - at.width) / 2;
+  if (at.top < box.top + 40 || at.bottom > box.bottom - 40) host.scrollTop += at.top - box.top - (box.height - at.height) / 2;
+}
 
 /** A colour well: the swatch is the control. */
 export function well(label: string, value: string, change: (value: string) => void) {

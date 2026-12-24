@@ -1,6 +1,6 @@
 import { characters } from '../lib/index.ts';
 import { build, contrast, isWide, kinds, sections, toHtml, toReact } from '../sections/index.ts';
-import type { BuildOptions, Palette } from '../sections/index.ts';
+import type { BuildOptions, Palette, Section } from '../sections/index.ts';
 import { engineNote, engineOf, htmlOf, preview, wake } from './card.ts';
 import { paintCode } from './code.ts';
 import { FINE, PALETTES, chip, fill } from './frame.ts';
@@ -24,32 +24,37 @@ const defOf = (id: string) => sections.find((s) => s.id === id)!;
 const BUILD = 'build';
 const output = (draft: Draft) => build(draft.id, draft);
 
-const item = (id: string, name: string) => button(name, () => {
+const go = (id: string) => {
   history.replaceState(null, '', `#${id}`);
   openSection(id);
-}, { 'data-id': id });
+};
+const item = (id: string, name: string) => button(name, () => go(id), { 'data-id': id });
 /** Two collections, one list. */
 const SHELVES = [['fine', 'Premium'], ['playful', 'Playful']] as const;
 type Shelf = (typeof SHELVES)[number][0];
 const shelfOf = (id: string): Shelf => (defOf(id)?.fine ? 'fine' : 'playful');
 let shelf: Shelf | null = null;
+/** What is on the shelf, in the order of the list. */
+let order: Section[] = [];
 let pressShelf: (s: Shelf) => void;
 function stock(to: Shelf) {
   pressShelf(to);
   if (shelf === to) return;
   shelf = to;
-  const some = sections.filter((s) => shelfOf(s.id) === to);
-  $('list').replaceChildren(item(BUILD, 'Build a whole page'), ...kinds.flatMap((kind) => {
-    const of = some.filter((s) => s.kind === kind);
-    return of.length ? [Object.assign(document.createElement('h2'), { textContent: kind }), ...of.map((s) => item(s.id, s.name))] : [];
-  }));
+  order = kinds.flatMap((kind) => sections.filter((s) => s.kind === kind && shelfOf(s.id) === to));
+  $('list').replaceChildren(item(BUILD, 'Build a whole page'), ...order.flatMap((s, i) => [
+    ...(order[i - 1]?.kind === s.kind ? [] : [Object.assign(document.createElement('h2'), { textContent: s.kind })]),
+    item(s.id, s.name),
+  ]));
 }
 export function startSections() {
   pressShelf = choices($('shelves'), SHELVES, (to) => {
-    const first = sections.find((s) => shelfOf(s.id) === to)!.id;
-    history.replaceState(null, '', `#${first}`);
-    openSection(first);
+    stock(to);
+    go(order[0].id);
   });
+  for (const b of $('steps').children) {
+    b.addEventListener('click', () => go(order.at((order.findIndex((s) => s.id === now?.id) + Number((b as HTMLElement).dataset.by)) % order.length)!.id));
+  }
   choices($('widths'), WIDTHS, (w) => {
     width = w;
     mount();
@@ -82,8 +87,13 @@ export function openSection(id: string) {
   const def = defOf(id) ?? sections[0];
   $('view').hidden = building;
   $('builder').hidden = !building;
-  $('name').textContent = building ? 'Build a whole page' : def.name;
   stock(building ? shelf ?? 'fine' : shelfOf(def.id));
+  const name = building ? 'Build a whole page' : def.name;
+  $('name').textContent = name;
+  document.title = `${name}: Wobblekin`;
+  $('steps').hidden = building;
+  $('path').textContent = building ? '' : `${SHELVES.find(([k]) => k === shelf)![1]} / ${def.kind} /`;
+  $('count').textContent = building ? '' : `${order.indexOf(def) + 1} of ${order.length}`;
   for (const b of $('list').querySelectorAll<HTMLElement>('button')) {
     press(b, b.dataset.id === (building ? BUILD : def.id));
   }
