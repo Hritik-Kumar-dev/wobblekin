@@ -41,7 +41,7 @@ const cut = (from: string, line: string) => `background: linear-gradient(var(--i
 add({
   id: 'hero-engraved', kind: 'Heroes', fine: true, name: 'Banknote with a live lion', tags: 'bank finance wealth insurance law heritage money guilloche engraving print 3d webgl creature lion etching interactive', height: 900, fonts: ['bodoni'], body: 'geist',
   palette: { bg: '#dce8dc', ink: '#0f3a2c', accent: '#b3271e', soft: '#bfd3c1' },
-  creature: { id: 'lion', options: "{ print: 'lines', backdrop: false, turn: 12, ...(canvas.clientWidth > 900 ? { zoom: 1.27, shift: [0.27, -0.09], gap: 4.6 } : { zoom: 1.2, shift: [0.04, -0.02], gap: 3.4 }), follow: 0.8, ready: () => canvas.animate({ opacity: [0, 1] }, 1400) }" },
+  creature: { id: 'lion', options: "{ print: 'lines', backdrop: false, turn: 12, ...(canvas.clientWidth > 1152 ? { zoom: 1.27, shift: [0.27, -0.09], gap: 4.6 } : { zoom: 1.2, shift: [0.04, -0.02], gap: 3.4 }), follow: 0.8, ready: () => canvas.animate({ opacity: [0, 1] }, 1400) }" },
   css: ({ p }) => `${base(p)}${button('var(--ink)', 'var(--bg)')}${bar}
     --band: 2.75rem; --in: 1rem;
     box-sizing: border-box; height: 56.25rem; padding: calc(var(--in) + var(--band));
@@ -68,7 +68,8 @@ add({
     .wk-btn { border-radius: 3px; }
     .wk-rate { position: absolute; z-index: 2; right: calc(var(--in) + var(--band) + clamp(1rem, 3vw, 2.75rem)); top: calc(var(--in) + var(--band) + 5.75rem); display: grid; justify-items: end; font-size: 0.9375rem; pointer-events: none; }
     .wk-rate strong { ${money} margin-bottom: 0.5rem; color: var(--accent); font-size: clamp(2.5rem, 5.6vw, 5rem); font-weight: 600; font-variation-settings: 'opsz' 11; line-height: 0.9; letter-spacing: -0.02em; font-variant-numeric: lining-nums; }
-    @media (max-width: 48rem) { --band: 1.75rem; --in: 0.5rem; height: 57rem; canvas { top: 9rem; bottom: auto; height: 24rem; } .wk-rose { left: 50%; top: 21rem; width: 34rem; height: 34rem; margin: -17rem; } .wk-copy { right: calc(var(--in) + var(--band) + 1rem); bottom: calc(var(--in) + var(--band) + 1.75rem); gap: 1.1rem; } .wk-rate { top: calc(var(--in) + var(--band) + 4.5rem); } .wk-nav { height: 4.5rem; } }`,
+    @media (max-width: 72rem) { height: 70rem; canvas { top: 8rem; bottom: auto; height: 34rem; } .wk-rose { left: 50%; top: 25rem; } .wk-copy { bottom: calc(var(--in) + var(--band) + 2rem); } h1 { max-width: 11ch; } }
+    @media (max-width: 48rem) { --band: 1.75rem; --in: 0.5rem; height: 60rem; h1 { max-width: 7ch; } canvas { top: 9rem; height: 22.5rem; } .wk-rose { top: 21rem; width: 34rem; height: 34rem; margin: -17rem; } .wk-copy { right: calc(var(--in) + var(--band) + 1rem); bottom: calc(var(--in) + var(--band) + 1.75rem); gap: 1.1rem; } .wk-rate { top: calc(var(--in) + var(--band) + 4.5rem); } .wk-nav { height: 4.5rem; } }`,
   after: '@keyframes wk-lathe { to { transform: rotate(360deg); } }',
   html: () => `
     <section class="wk-hero-engraved">
@@ -130,7 +131,7 @@ ${looks.map(([a, b], i) => `    .wk-note:nth-child(${i + 1}) { --paper: ${a}; --
     .wk-tl { left: 1.2cqw; top: 1.2cqw; } .wk-br { right: 1.2cqw; bottom: 1.2cqw; }
     .wk-say { position: absolute; z-index: 2; left: 41cqw; top: 8.5cqw; bottom: 8.5cqw; width: 28cqw; display: flex; flex-direction: column; font-size: 1.62cqw; line-height: 1.35; }
     .wk-say span:first-child { ${money} font-size: 2.2cqw; font-weight: 600; }
-    .wk-say strong { ${money} margin-top: auto; font-size: 7.2cqw; font-weight: 600; line-height: 1; letter-spacing: -0.03em; }
+    .wk-say strong { ${money} margin-top: auto; font-size: 6.3cqw; font-weight: 600; line-height: 1; letter-spacing: -0.03em; }
     .wk-say i { ${money} margin-top: 0.8cqw; font-size: 2cqw; font-style: normal; }
     .wk-say em { margin-top: auto; color: ${red}; font-size: 2.3cqw; font-style: normal; font-weight: 600; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
     .wk-face { position: absolute; z-index: 1; right: 7.6cqw; top: 6.6cqw; width: 23cqw; height: 32.6cqw; border: 0.22cqw solid; border-radius: 50%; overflow: hidden; background: repeating-linear-gradient(color-mix(in oklab, currentColor 42%, transparent) 0 0.12cqw, transparent 0 0.5cqw) var(--paper); outline: 0.14cqw solid; outline-offset: 0.5cqw; }

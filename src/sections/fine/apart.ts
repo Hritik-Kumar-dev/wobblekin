@@ -73,7 +73,7 @@ add({
     .wk-l2 { --k: 2; --shut: 38px; box-shadow: ${thick(5, 'color-mix(in oklab, var(--board) 60%, #000)')}; }
     .wk-l3 { --k: 1; --shut: 24px; box-shadow: ${thick(14, '#15181a')}; }
     .wk-l4 { --k: 0; --shut: 0px; box-shadow: ${thick(26, '#8b9298')}, -5rem 5rem 4rem 0.5rem color-mix(in oklab, ${dark ? '#000' : 'var(--ink)'} ${dark ? 70 : 55}%, transparent); }
-    &:has(.wk-do input:checked) .wk-layer { transform: rotateX(55deg) rotateZ(-45deg) translateZ(var(--shut)); }
+    &:has(.wk-do input:checked) .wk-layer { transform: rotateX(55deg) rotateZ(-45deg) translateZ(var(--shut)); translate: 0 calc(var(--step) * -1.45); }
     &:has(.wk-do input:checked) .wk-parts i { scale: 0 1; }
     .wk-parts { position: absolute; left: 29rem; right: 0; bottom: calc(var(--low) - var(--step) * 0.4096); display: grid; grid-auto-rows: calc(var(--step) * 0.8192); }
     .wk-parts li { position: relative; display: grid; grid-template-columns: 1fr auto; align-content: center; align-items: baseline; column-gap: 1rem; padding-left: 0.9rem; }
@@ -84,7 +84,7 @@ add({
     .wk-parts i { position: absolute; right: 100%; top: 50%; width: 2.6rem; height: 1.5px; background: currentColor; transform-origin: 100% 50%; transition: scale 500ms var(--out); }
     .wk-parts i::before { content: ''; position: absolute; left: -0.25rem; top: -0.22rem; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 2px var(--bg); }
 ${[0, 1, 2, 3, 4].map((i) => `    &:has(.wk-parts li:nth-child(${i + 1}):is(:hover, :focus-within)) .wk-l${i} { translate: 0 -0.75rem; filter: brightness(1.12); }`).join('\n')}
-    .wk-layer { transition: transform 1100ms cubic-bezier(0.3, 1.35, 0.4, 1), translate 420ms cubic-bezier(0.3, 1.5, 0.4, 1), filter 260ms; }
+    .wk-layer { transition: transform 1100ms cubic-bezier(0.3, 1.35, 0.4, 1), translate 700ms cubic-bezier(0.3, 1.3, 0.4, 1), filter 260ms; }
     @media (max-width: 72rem) { grid-template-columns: minmax(0, 1fr); .wk-stage { max-width: 48rem; } }
     @media (max-width: 48rem) { padding: 4rem var(--side); .wk-stage { height: auto; padding-top: calc(var(--step) * 0.8192 * 4 + 16.5rem); --step: 4.4rem; } .wk-layer { left: 50%; bottom: auto; top: calc(var(--step) * 0.8192 * 4 + 6.75rem); width: 14.5rem; height: 14.5rem; margin: -7.25rem 0 0 -7.25rem; } .wk-parts { position: static; grid-auto-rows: auto; gap: 1rem; margin-top: 1rem; } .wk-parts li { padding: 0 0 1rem; border-bottom: 1px solid var(--line); } .wk-parts i { display: none; } }`,
   after: '@keyframes wk-apart { from { transform: rotateX(55deg) rotateZ(-45deg) translateZ(var(--shut)); } }',

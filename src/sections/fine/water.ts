@@ -10,7 +10,7 @@ const NAME = 'Drift';
 add({
   id: 'hero-water', kind: 'Heroes', fine: true, name: 'Goldfish in the title', tags: 'sleep calm meditation wellness spa app water aquarium fish 3d webgl creature depth interactive', height: 900, fonts: ['jost'], body: 'geist',
   palette: { bg: '#cfe6e2', ink: '#0a3b45', accent: '#e34e25', soft: '#a9d2ce' },
-  creature: { id: 'goldfish', options: "{ backdrop: false, ...(canvas.clientWidth > 900 ? { zoom: 1.28, shift: [0.03, 0.02] } : { zoom: 1.12, shift: [0, 0.1] }), ready: () => canvas.animate({ opacity: [0, 1] }, 1200) }" },
+  creature: { id: 'goldfish', options: "{ backdrop: false, ...(canvas.clientWidth > 900 ? { zoom: 1.28, shift: [0.03, 0.02] } : { zoom: canvas.clientWidth > 600 ? 0.9 : 1.12, shift: [0, 0.1] }), ready: () => canvas.animate({ opacity: [0, 1] }, 1200) }" },
   css: ({ p, dark }) => `${base(p)}${button('var(--accent)', on(p.accent))}${bar}
     --side: clamp(1.25rem, 5.5vw, 7rem);
     display: grid; grid-template-rows: auto 1fr auto; height: 56.25rem;
