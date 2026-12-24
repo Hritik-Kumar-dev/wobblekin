@@ -26,3 +26,9 @@ export const pairCss = (p: Palette, radius?: string) => `${btnCss(radius)}
     .wk-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
     .wk-main { background: var(--accent); border-color: var(--accent); color: ${on(p.accent)}; }
     @media (hover: hover) { .wk-main:hover { background: ${mix(p.accent, '#000000', 0.1)}; } .wk-btn:not(.wk-main):hover { background: var(--ink); color: var(--bg); } }`;
+
+/** How far a colour is from grey, 0 to 1. */
+export const vivid = (hex: string) => {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  return (Math.max(...c) - Math.min(...c)) / 255;
+};

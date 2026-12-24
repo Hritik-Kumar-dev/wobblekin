@@ -203,28 +203,6 @@ add({
 });
 
 add({
-  id: 'page-missing', kind: 'Page moments', name: 'Page not found', tags: '404 error lost missing', height: 860, fonts: ['familjen'],
-  palette: { bg: '#e7e0ff', ink: '#17131f', accent: '#17131f', soft: '#ffffff' }, style: 'flat', cast: ['ghost'],
-  css: (c) => `${base(c.p)}
-    display: grid; align-content: ${isWide(c.cast[0]) ? 'space-between' : 'center'}; min-height: max(54rem, 100vh); padding-top: clamp(3rem, 6vw, 5rem);
-    .wk-copy { display: grid; justify-items: center; gap: 1.4rem; padding: 0 1.25rem; text-align: center; }
-    h1 { font-size: clamp(2.8rem, 6vw, 5.4rem); }
-    .wk-copy p { max-width: 40ch; font-size: 1.25rem; }
-    .wk-actions { justify-content: center; }${horizon(c, '24rem')}
-    .wk-art { ${isWide(c.cast[0]) ? 'align-self: end;' : 'order: -1; margin-bottom: 2.5rem;'} }
-    @media (max-width: 48rem) { min-height: 44rem; }`,
-  html: ({ art }) => `
-    <main class="wk-page-missing">
-      <div class="wk-copy">
-        <h1>This page has wandered off</h1>
-        <p>The link may be old, or the page has moved. Everything else is where you left it.</p>
-        ${actions('Go to the home page', 'Search')}
-      </div>
-      <div class="wk-art">${art(0)}</div>
-    </main>`,
-});
-
-add({
   id: 'empty-state', kind: 'Page moments', name: 'Empty screen in an app', tags: 'empty inbox zero nothing dashboard onboarding', height: 620, fonts: ['familjen'],
   palette: { bg: '#ffffff', ink: '#17131f', accent: '#1d5cff', soft: '#eef4ff' }, style: 'flat', cast: ['sleepy-cat'],
   css: ({ p, cast }) => `${base(p)}

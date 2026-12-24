@@ -1,7 +1,7 @@
 import { light } from '../../lib/color.ts';
 import { actions, add, contrast, eyesOf, hiddenInputs, mix, nameOf, nav, navCss, shapeOf } from '../kit.ts';
 import type { Palette } from '../kit.ts';
-import { pairCss } from './parts.ts';
+import { pairCss, vivid } from './parts.ts';
 
 // Somebody is in every bush. The forest is a handful of leaves, grown by a few lines of maths and then
 // used over and over: far ones pale in the haze, near ones almost black.
@@ -73,11 +73,6 @@ const LEAVES = (() => {
   return leaf('a', a.half, 300, a.veins) + leaf('b', b.half, 250, b.veins) + palm('c', 330, 90);
 })();
 
-/** How far a colour is from grey, 0 to 1. */
-const vivid = (hex: string) => {
-  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  return (Math.max(...c) - Math.min(...c)) / 255;
-};
 /** Night in the forest: the darker of page and text is the shade, and the leaves take the strongest colour. */
 const wood = (p: Palette) => {
   const [shade, words] = light(p.bg) < light(p.ink) ? [p.bg, p.ink] : [p.ink, p.bg];
