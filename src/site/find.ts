@@ -10,10 +10,10 @@ import { $ } from './ui.ts';
 interface Hit { name: string; kind: string; href: string; ground: string; who?: string; img?: string; text: string }
 const all: Hit[] = [
   ...CREATURES.map(([id, name, tags]) => ({ name, kind: '3D creatures', href: `creatures.html#${id}`, ground: '#14121a', img: `creatures/${id}-small.webp`, text: `${name} ${tags} 3d creature animal interactive`.toLowerCase() })),
-  ...sections.map((s) => ({ name: s.name, kind: s.kind, href: `sections.html#${s.id}`, ground: s.palette.bg, who: s.cast[0], text: `${s.name} ${s.kind} ${s.tags} section`.toLowerCase() })),
+  ...sections.map((s) => ({ name: s.name, kind: s.kind, href: `sections.html#${s.id}`, ground: s.fine ? `linear-gradient(${s.palette.bg} 30%, ${s.palette.soft} 75%, ${s.palette.accent})` : s.palette.bg, who: s.fine ? undefined : s.cast[0], text: `${s.name} ${s.kind} ${s.tags} section${s.fine ? ' premium' : ''}`.toLowerCase() })),
   ...characters.map((c) => ({ name: c.name, kind: c.group, href: `art.html#${c.id}`, ground: tint(c.group), who: c.id, text: [c.name, c.group, ...c.tags].join(' ').toLowerCase() })),
 ];
-const FIRST = ['hero-stickers', 'pricing-sizes', 'footer-sea', 'lost-404', 'fox', 'reader', 'hero-town', 'rocket'].map((id) => all.find((h) => h.href.endsWith(`#${id}`))!);
+const FIRST = ['hero-summit', 'features-live', 'pricing-switch', 'footer-summit', 'fox', 'reader', 'lost-404', 'rocket'].map((id) => all.find((h) => h.href.endsWith(`#${id}`))!);
 const thumbs = new Map<string, string>();
 const thumb = (id?: string) => {
   if (!id) return '';

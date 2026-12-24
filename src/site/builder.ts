@@ -1,6 +1,7 @@
 import { buildPage, pageToHtml, pageToReact, sections } from '../sections/index.ts';
-import type { BuiltPage, Section, SectionKind } from '../sections/index.ts';
-import { PALETTES, chip, fill, frame } from './frame.ts';
+import type { BuiltPage, Palette, Section, SectionKind } from '../sections/index.ts';
+import { engineOf, wake } from './card.ts';
+import { FINE, PALETTES, chip, fill, frame } from './frame.ts';
 import { $, button, calm, choices, copy, whenNear } from './ui.ts';
 
 const of = (...kinds: SectionKind[]) => sections.filter((s) => kinds.includes(s.kind));
@@ -8,15 +9,17 @@ interface Slot { name: string; list: (Section | null)[]; none?: string }
 const SLOTS: Slot[] = [
   { name: 'Header', list: [null, ...of('Headers')], none: 'Built into the hero' },
   { name: 'Hero', list: of('Heroes') },
-  { name: 'Middle', list: [...of('Features', 'Pricing and questions'), null], none: 'Nothing' },
+  { name: 'Features', list: [...of('Features'), null], none: 'Nothing' },
+  { name: 'Customers and pricing', list: [...of('Pricing and questions', 'Customers'), null], none: 'Nothing' },
   { name: 'Call to action', list: [...of('Calls to action'), null], none: 'Nothing' },
   { name: 'Footer', list: of('Footers') },
 ];
-const START = ['', 'hero-garden', 'features-bento', 'cta-maker', 'footer-sea'];
+const START = ['', 'hero-summit', 'features-live', 'pricing-switch', 'cta-summit', 'footer-summit'];
+const COLOURS: Record<string, Palette> = { ...FINE, Sunny: PALETTES.Sunny, Berry: PALETTES.Berry, Mint: PALETTES.Mint };
 const state: { at: number[]; palette: string | null } = { at: SLOTS.map((s, i) => Math.max(0, s.list.findIndex((d) => (d?.id ?? '') === START[i]))), palette: null };
 let live: HTMLIFrameElement | null = null;
 
-const page = (): BuiltPage => buildPage(state.at.flatMap((n, i) => SLOTS[i].list[n]?.id ?? []), state.palette ? { palette: PALETTES[state.palette] } : {});
+const page = (): BuiltPage => buildPage(state.at.flatMap((n, i) => SLOTS[i].list[n]?.id ?? []), state.palette ? { palette: COLOURS[state.palette] } : {});
 
 export function startBuilder() {
   $('build-slots').replaceChildren(...SLOTS.map((slot, i) => {
@@ -34,7 +37,7 @@ export function startBuilder() {
     row.append(words, button(arrow('M12.5 4l-6 6 6 6'), turn(-1), { class: 'icon', 'aria-label': `Previous ${slot.name.toLowerCase()}` }), button(arrow('M7.5 4l6 6-6 6'), turn(1), { class: 'icon', 'aria-label': `Next ${slot.name.toLowerCase()}` }));
     return row;
   }));
-  const setPalette = choices($('build-colours'), [['', `${chip({ bg: '#fdebc2', soft: '#ffd43b', accent: '#ff4f97', ink: '#17131f' })}Original`], ...Object.entries(PALETTES).map(([name, p]) => [name, chip(p) + name] as const)], (name) => {
+  const setPalette = choices($('build-colours'), [['', `${chip({ bg: '#0f3142', soft: '#6fa7b1', accent: '#f6c08f', ink: '#ffffff' })}Original`], ...Object.entries(COLOURS).map(([name, p]) => [name, chip(p) + name] as const)], (name) => {
     state.palette = name || null;
     update();
   });
@@ -46,20 +49,25 @@ export function startBuilder() {
     });
     update(0);
   });
-  $('build-html').addEventListener('click', () => copy(pageToHtml(page()), 'Copied the whole page as HTML'));
-  $('build-react').addEventListener('click', () => copy(pageToReact(page()), 'Copied the whole page as React'));
+  $('build-html').addEventListener('click', () => take(pageToHtml, 'HTML'));
+  $('build-react').addEventListener('click', () => take(pageToReact, 'React'));
   names();
 
   const stage = $('build-stage');
   new ResizeObserver(fit).observe(stage);
   whenNear(stage, () => {
-    const { css, html } = page();
+    const { css, html, parts } = page();
     live = frame({ title: 'Your page', css, html, width: 1440, scroll: true }, (f) => {
       fit();
       f.dataset.ready = '';
+      void wake(f, parts);
     });
     stage.append(live);
   });
+}
+async function take(make: typeof pageToHtml, name: string) {
+  const now = page();
+  copy(make(now, await engineOf(now.parts)), `Copied the whole page as ${name}`);
 }
 function fit() {
   if (!live) return;
@@ -79,11 +87,12 @@ function update(moved?: number) {
   const win = live?.contentWindow;
   if (!live || !win || !doc?.getElementById('css')) return;
   const y = win.scrollY;
-  const { css, html } = page();
+  const { css, html, parts } = page();
   fill(live, css, html);
+  void wake(live, parts);
   win.scrollTo(0, y);
   if (moved === undefined) return;
   // bring the part that changed into view
   const id = SLOTS[moved].list[state.at[moved]]?.id;
-  if (id) doc.querySelector(`.wk-${id}`)?.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: moved === 4 ? 'end' : 'start' });
+  if (id) doc.querySelector(`.wk-${id}`)?.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: moved === SLOTS.length - 1 ? 'end' : 'start' });
 }

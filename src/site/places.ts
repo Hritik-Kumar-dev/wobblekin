@@ -32,9 +32,9 @@ export const sectionFor = (place: PlaceId, id: string) => {
 };
 export const builtFor = (place: PlaceId, id: string, style: StyleId, art: DrawOptions = {}): Built => build(sectionFor(place, id), { cast: [id], style, art });
 
-const bar = (w: string, h = '1.25rem') => `<i style="width:${w};height:${h}"></i>`;
+const bar = (w: string, h = '1.25rem') => `<i class="bone" style="width:${w};height:${h}"></i>`;
 const text = `<div class="page-text">${bar('46%', '3rem')}${bar('70%')}${bar('62%')}</div>`;
-const cards = `<div class="page-cards">${'<i style="height:15rem"></i>'.repeat(3)}</div>`;
+const cards = `<div class="page-cards">${'<i class="bone" style="height:15rem"></i>'.repeat(3)}</div>`;
 const inPage = (html: string, around: Place['around']) => {
   if (around === 'below') return html + cards;
   if (around === 'above') return cards + text + html;

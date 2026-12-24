@@ -13,10 +13,10 @@ startLife();
 /** A live section laid out for a window `width` pixels wide, a creature, or a few drawings in one style. */
 type Tile = { section: string; width: number } | { creature: string; name: string } | { drawings: string[]; style: StyleId };
 const TILES: Tile[] = [
-  { section: 'hero-stickers', width: 1300 }, { section: 'pricing-sizes', width: 1440 },
-  { drawings: ['fox', 'robot', 'monster'], style: 'doodle' }, { creature: 'dragon', name: 'Dragon' },
-  { section: 'hero-ride', width: 1300 }, { section: 'footer-sit', width: 1240 },
-  { section: 'lost-404', width: 1100 }, { drawings: ['penguin', 'giraffe', 'octopus'], style: 'crayon' },
+  { section: 'footer-summit', width: 1300 }, { section: 'signin-summit', width: 1300 },
+  { section: 'hero-summit', width: 1300 }, { section: 'features-live', width: 1500 },
+  { creature: 'dragon', name: 'Dragon' }, { section: 'hero-cards', width: 1300 },
+  { drawings: ['fox', 'robot', 'monster'], style: 'doodle' }, { section: 'quotes-portrait', width: 1300 },
 ];
 for (const t of TILES) {
   const link = document.createElement('a');

@@ -1,9 +1,9 @@
 import { characters } from '../lib/index.ts';
 import { build, contrast, isWide, kinds, sections, toHtml, toReact } from '../sections/index.ts';
 import type { BuildOptions, Palette } from '../sections/index.ts';
-import { htmlOf, preview } from './card.ts';
+import { engineNote, engineOf, htmlOf, preview, wake } from './card.ts';
 import { paintCode } from './code.ts';
-import { PALETTES, chip, fill } from './frame.ts';
+import { FINE, PALETTES, chip, fill } from './frame.ts';
 import { art, play } from './life.ts';
 import { looks } from './looks.ts';
 import { $, button, choices, press, reveal, copy, well, wireDialog } from './ui.ts';
@@ -28,12 +28,28 @@ const item = (id: string, name: string) => button(name, () => {
   history.replaceState(null, '', `#${id}`);
   openSection(id);
 }, { 'data-id': id });
+/** Two collections, one list. */
+const SHELVES = [['fine', 'Premium'], ['playful', 'Playful']] as const;
+type Shelf = (typeof SHELVES)[number][0];
+const shelfOf = (id: string): Shelf => (defOf(id)?.fine ? 'fine' : 'playful');
+let shelf: Shelf | null = null;
+let pressShelf: (s: Shelf) => void;
+function stock(to: Shelf) {
+  pressShelf(to);
+  if (shelf === to) return;
+  shelf = to;
+  const some = sections.filter((s) => shelfOf(s.id) === to);
+  $('list').replaceChildren(item(BUILD, 'Build a whole page'), ...kinds.flatMap((kind) => {
+    const of = some.filter((s) => s.kind === kind);
+    return of.length ? [Object.assign(document.createElement('h2'), { textContent: kind }), ...of.map((s) => item(s.id, s.name))] : [];
+  }));
+}
 export function startSections() {
-  $('list').append(...kinds.flatMap((kind) => [
-    Object.assign(document.createElement('h2'), { textContent: kind }),
-    ...sections.filter((s) => s.kind === kind).map((s) => item(s.id, s.name)),
-  ]));
-  $('list').prepend(item(BUILD, 'Build a whole page'));
+  pressShelf = choices($('shelves'), SHELVES, (to) => {
+    const first = sections.find((s) => shelfOf(s.id) === to)!.id;
+    history.replaceState(null, '', `#${first}`);
+    openSection(first);
+  });
   choices($('widths'), WIDTHS, (w) => {
     width = w;
     mount();
@@ -52,9 +68,11 @@ export function startSections() {
     refresh();
   });
   $('section-reset').addEventListener('click', () => now && openSection(now.id));
-  $('copy').addEventListener('click', () => {
+  $('copy').addEventListener('click', async () => {
+    if (!now) return;
     const [name, make] = FORMATS[format];
-    if (now) copy(make(output(now)), `Copied ${defOf(now.id).name} as ${name}`);
+    const out = output(now);
+    copy(make(out, await engineOf([out])), `Copied ${out.name} as ${name}`);
   });
 }
 
@@ -65,6 +83,7 @@ export function openSection(id: string) {
   $('view').hidden = building;
   $('builder').hidden = !building;
   $('name').textContent = building ? 'Build a whole page' : def.name;
+  stock(building ? shelf ?? 'fine' : shelfOf(def.id));
   for (const b of $('list').querySelectorAll<HTMLElement>('button')) {
     press(b, b.dataset.id === (building ? BUILD : def.id));
   }
@@ -106,19 +125,23 @@ function refresh() {
   if (now && live?.contentDocument?.getElementById('css')) {
     const out = output(now);
     fill(live, out.css, htmlOf(defOf(now.id), out));
+    void wake(live, [out]);
   }
   fit();
   label();
 }
-function label() {
+async function label() {
   const [name, make] = FORMATS[format];
   $('copy').setAttribute('aria-label', `Copy ${name}`);
-  if (now) $('code').innerHTML = paintCode(make(output(now)));
+  if (!now) return;
+  const out = output(now);
+  const code = make(out, engineNote(await engineOf([out])));
+  if (now.id === out.id) $('code').innerHTML = paintCode(code);
 }
 
 function controls(now: Draft) {
   const def = defOf(now.id);
-  const palettes: Record<string, Palette> = { Original: def.palette, ...PALETTES };
+  const palettes: Record<string, Palette> = { Original: def.palette, ...(def.fine ? FINE : PALETTES) };
   const same = (p: Palette) => channels.every((k) => p[k] === now.palette[k]);
   $('palettes').replaceChildren(...Object.entries(palettes).map(([name, p]) => button(
     `${chip(p)}${name}`,

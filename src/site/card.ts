@@ -1,13 +1,50 @@
-import { build } from '../sections/index.ts';
+import { build, liveCode } from '../sections/index.ts';
 import type { Built, Section } from '../sections/index.ts';
 import { frame } from './frame.ts';
+import { onStill, quiet } from './life.ts';
 import { whenNear } from './ui.ts';
 
-const skeleton = '<div style="padding:7rem 5.5rem 4rem;display:grid;gap:1.25rem"><i style="width:52%;height:4.5rem"></i><i style="width:38%;height:4.5rem"></i><i style="width:30%;height:1.25rem;margin-top:1rem"></i><i style="width:26%;height:1.25rem"></i></div>';
+const skeleton = '<div style="padding:7rem 5.5rem 4rem;display:grid;gap:1.25rem"><i class="bone" style="width:52%;height:4.5rem"></i><i class="bone" style="width:38%;height:4.5rem"></i><i class="bone" style="width:30%;height:1.25rem;margin-top:1rem"></i><i class="bone" style="width:26%;height:1.25rem"></i></div>';
 /** A header alone looks broken, so it gets the outline of a page under it. */
-export const htmlOf = (def: Section, out: Built) => out.html + (def.kind === 'Headers' ? skeleton : '');
+export const htmlOf = (def: Section, out: Built) => out.html.replace('class="wk-menu"', 'class="wk-menu wk-open"') + (def.kind === 'Headers' ? skeleton : '');
+
+const ENGINES: Record<string, () => Promise<{ default: string }>> = { dragon: () => import('virtual:engine/dragon') };
+/** The engine that a section or page carries along, or nothing. */
+export const engineOf = async (parts: Built[]) => {
+  const id = parts.find((p) => p.creature)?.creature!.id;
+  return id ? (await ENGINES[id]()).default : '';
+};
+/** What stands in for it where code is only read. */
+export const engineNote = (engine: string) => (engine ? `/* the creature and its engine, ${Math.round(engine.length / 1024)} KB, are in the copy */` : '');
+/** A preview with a creature in it: its canvas, and what holds it still. */
+type Host = Window & { creature?: { hold(still: boolean): void }; canvas?: HTMLCanvasElement };
+const hosts = new Map<HTMLIFrameElement, boolean>();
+const settle = (f: HTMLIFrameElement, still: boolean) => (f.contentWindow as Host).creature?.hold(still || quiet());
+onStill(() => {
+  for (const [f, still] of hosts) f.isConnected ? settle(f, still) : hosts.delete(f);
+});
+/** Runs in the preview what the copy runs. Call it after every change: a creature that is already up moves over to the new markup. */
+export async function wake(f: HTMLIFrameElement, parts: Built[]) {
+  const part = parts.find((p) => p.creature);
+  if (!part) return;
+  const engine = await engineOf(parts);
+  const win = f.contentWindow as Host | null;
+  const canvas = win?.document.querySelector<HTMLCanvasElement>(`.wk-${part.id} canvas`);
+  if (!win || !canvas) return;
+  if (win.canvas) canvas.replaceWith(win.canvas);
+  else {
+    win.canvas = canvas;
+    const code = liveCode({ ...part, creature: { ...part.creature!, still: false } }, engine);
+    win.document.head.append(Object.assign(win.document.createElement('script'), { textContent: `var creature = ${code}` }));
+  }
+  hosts.set(f, part.creature!.still);
+  settle(f, part.creature!.still);
+}
 export const preview = (def: Section, out: Built, width: number, ready: (f: HTMLIFrameElement) => void) =>
-  frame({ title: `${def.name} preview`, css: out.css, html: htmlOf(def, out), width }, ready);
+  frame({ title: `${def.name} preview`, css: out.css, html: htmlOf(def, out), width }, (f) => {
+    ready(f);
+    void wake(f, [out]);
+  });
 
 /** Fill a tile of any shape with a live section, laid out for a window `width` pixels wide. */
 export function mountTile(view: HTMLElement, def: Section, width: number) {
