@@ -18,6 +18,7 @@ import './toys/carousel.ts';
 import './toys/door.ts';
 import './toys/stickers.ts';
 import './toys/ghost.ts';
+import './toys/fortune.ts';
 import './heroes.ts';
 import './edges.ts';
 import './blocks.ts';

@@ -149,33 +149,6 @@ add({
 });
 
 add({
-  id: 'faq-owl', kind: 'Pricing and questions', name: 'Questions and answers', tags: 'faq help accordion support', height: 680, fonts: ['familjen'],
-  palette: { bg: '#ffffff', ink: '#17131f', accent: '#2456e6', soft: '#dfe8ff' }, style: 'lino', cast: ['owl'],
-  css: () => `
-    display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 3rem clamp(2rem, 6vw, 6rem); align-items: center; padding: 5rem ${edge};
-    .wk-perch { padding: 2.5rem 2.5rem 0; background: var(--soft); border-radius: 50% 50% 1.75rem 1.75rem / 42% 42% 1.75rem 1.75rem; }
-    .wk-perch svg { width: 78%; margin: 0 auto; }
-    h2 { margin-bottom: 1.75rem; font: 700 clamp(2.6rem, 5vw, 4.6rem)/1 'Familjen Grotesk', sans-serif; letter-spacing: -0.035em; }
-    details { border-top: 2px solid var(--ink); }
-    details:last-child { border-bottom: 2px solid var(--ink); }
-    summary { display: flex; justify-content: space-between; gap: 1rem; align-items: center; min-height: 4.25rem; font-size: 1.3rem; font-weight: 600; cursor: pointer; list-style: none; }
-    summary::-webkit-details-marker { display: none; }
-    summary svg { flex: none; width: 1.1rem; transition: rotate 180ms; }
-    details[open] summary svg { rotate: 45deg; }
-    details p { max-width: 58ch; padding: 0 2rem 1.5rem 0; }
-    @media (max-width: 56rem) { grid-template-columns: minmax(0, 1fr); .wk-perch { max-width: 20rem; } }`,
-  html: ({ p, art }) => `
-    <section class="wk-faq-owl">
-      <div class="wk-perch" aria-hidden="true">${art(0, { ink: p.accent })}</div>
-      <div>
-        <h2>Go on, ask</h2>
-        ${[['Can I change plans later?', 'Any time, in either direction. We work out the difference to the day.'], ['Who owns what I make?', 'You do. Export everything in open formats whenever you like.'], ['Do you offer refunds?', 'Yes. Write to us within thirty days and we will send it straight back.'], ['Is there a student price?', 'Half price with a school email address, for as long as you study.']]
-          .map(([q, a], i) => `<details${i ? '' : ' open'}><summary>${q}<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M10 2v16M2 10h16"/></svg></summary><p>${a}</p></details>`).join('\n        ')}
-      </div>
-    </section>`,
-});
-
-add({
   id: 'empty-inbox', kind: 'App screens', name: 'Empty state', tags: 'empty state inbox zero blank app', height: 560, fonts: ['familjen'],
   palette: { bg: '#ffffff', ink: '#17131f', accent: '#2456e6', soft: '#eef2ff' }, style: 'line', cast: ['sleepy-cat'],
   css: ({ p }) => `${btnCss('12px')}${main(p)}
