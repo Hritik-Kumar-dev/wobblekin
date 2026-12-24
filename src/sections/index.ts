@@ -23,6 +23,7 @@ import './toys/scales.ts';
 import './toys/neon.ts';
 import './toys/deep.ts';
 import './toys/claw.ts';
+import './toys/jungle.ts';
 import './heroes.ts';
 import './edges.ts';
 import './blocks.ts';

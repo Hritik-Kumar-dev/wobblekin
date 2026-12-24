@@ -144,30 +144,6 @@ add({
 });
 
 add({
-  id: 'hero-garden', kind: 'Heroes', name: 'Split hero with scene', tags: 'hiring jobs recruitment nature leaves flat illustration', height: 800, fonts: ['rozha'],
-  palette: { bg: '#fff0c9', ink: '#2c1230', accent: '#f0475f', soft: '#ffffff' }, style: 'flat', cast: ['explorer'],
-  css: ({ p }) => `${navCss}${btnCss('8px')}${main(p)}
-    h1 { font: 400 clamp(3.4rem, 7.4vw, 7rem)/0.94 'Rozha One', serif; letter-spacing: -0.025em; }
-    .wk-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr); align-items: end; }
-    .wk-copy { display: grid; gap: 1.75rem; align-self: center; padding: 1rem 0 4rem clamp(1.25rem, 6vw, 5.5rem); }
-    .wk-copy p { max-width: 38ch; font-size: 1.2rem; }
-    .wk-art { align-self: end; margin: -3rem -2% -1.5% -3%; }
-    @media (max-width: 56rem) { .wk-split { grid-template-columns: minmax(0, 1fr); } .wk-copy { padding-right: 1.25rem; padding-bottom: 1rem; } .wk-art { margin-top: 0; } }`,
-  html: ({ art }) => `
-    <section class="wk-hero-garden">
-      ${nav('Lookout', ['Roles', 'Artists', 'Journal'], 'Post a job')}
-      <div class="wk-split">
-        <div class="wk-copy">
-          <h1>Good people hide in odd places.</h1>
-          <p>We find illustrators, animators and makers you will not meet on a job board, and introduce you properly.</p>
-          ${actions('Find an artist', 'Join as one')}
-        </div>
-        <div class="wk-art">${art(0)}</div>
-      </div>
-    </section>`,
-});
-
-add({
   id: 'hero-crowd', kind: 'Heroes', name: 'Centred hero with crowd', tags: 'community event social fluffy faces fun centered', height: 860, fonts: ['bagel'],
   palette: { bg: '#ff9cc7', ink: '#17131f', accent: '#17131f', soft: '#ffffff' },
   css: ({ p }) => `${navCss}${btnCss()}${main(p)}
