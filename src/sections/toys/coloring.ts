@@ -127,7 +127,7 @@ ${BANDS.map(([, y1], i) => `@keyframes wk-draw-${i} { 10% { translate: ${FROM}px
               <linearGradient id="wk-foil" x2="1" y2="1"><stop stop-color="#fff3b0"/><stop offset=".35" stop-color="#ffc62b"/><stop offset=".6" stop-color="#e79a10"/><stop offset="1" stop-color="#ffe07a"/></linearGradient>
               <g id="wk-crayon"><path d="M2-3Q-2 0 2 3L38 12V-12z" fill="var(--wax)"/><path d="M4-2L38-12v8zM4 2L38 12V5z" fill="#fff" fill-opacity=".45"/><path d="M36-14h16v28H36z" fill="var(--wax)"/><path d="M36 4h16v10H36z" fill="#000" fill-opacity=".2"/><path d="M50-19h206q6 0 6 6v26q0 6-6 6H50z" fill="var(--wax)"/><path d="M50-19h206q6 0 6 6v3H50z" fill="#fff" fill-opacity=".4"/><path d="M50 9h212v4q0 6-6 6H50z" fill="#000" fill-opacity=".18"/><path d="M62-19v38M72-19v38M236-19v38M246-19v38" stroke="#20202c" stroke-width="4"/><ellipse cx="154" rx="54" ry="12" fill="#20202c"/><path d="M118 1q9-11 18 0t18 0 18 0 18 0" fill="none" stroke="var(--wax)" stroke-width="4" stroke-linecap="round"/></g>
             </defs>
-            <g id="wk-land" ${inked}>${land}</g><g id="wk-figure" class="wk-friend">${print}</g><g id="wk-blooms" ${inked}>${blooms}</g>
+            <g id="wk-land" ${inked}>${land}</g><g class="wk-friend"><g id="wk-figure">${print}</g></g><g id="wk-blooms" ${inked}>${blooms}</g>
             <g class="wk-tint" mask="url(#wk-waxed)" style="--hill:#a5db7c;--grass:#5cbf62;--sun:#ffce3a;--ray:#c97a10;--cloud:#eaf6ff;--leaf:#2f9a4c;--petal:#ff6f91">
               <path d="${rub([14, 588], 9.5, 8, wide ? 48 : 39, 5)}" transform="matrix(0 1 1 0 0 0)" fill="none" stroke="#a9dcf7" stroke-width="11" stroke-linejoin="round"/>
               <use href="#wk-land"/>
@@ -135,7 +135,7 @@ ${BANDS.map(([, y1], i) => `@keyframes wk-draw-${i} { 10% { translate: ${FROM}px
               <g class="wk-friend">${colour}</g>
               <use href="#wk-blooms"/>
             </g>
-            ${wide || STYLES[look].craft || STYLES[look].view ? '' : '<use class="wk-over" href="#wk-figure"/>'}
+            ${wide || STYLES[look].craft || STYLES[look].view ? '' : '<g class="wk-friend wk-over"><use href="#wk-figure"/></g>'}
             <path d="M0 0h600v660H0z" fill="none" stroke="${ink}" stroke-width="4.500"/>
             <path class="wk-gold" d="M508 26l22 45 50 7-36 35 9 50-45-24-45 24 9-50-36-35 50-7z" fill="url(#wk-foil)" stroke="#fff" stroke-width="9" stroke-linejoin="round" paint-order="stroke"/>
             ${LINES.map(([, , , , wax], i) => `<g class="wk-stick wk-stick-${i}" style="--wax:${wax};--x:${REST[i][0]}px;--y:${REST[i][1]}px;--r:${REST[i][2]}deg;--up:${BANDS[i][0] - BANDS[i][1]}px"><g><use href="#wk-crayon"/></g></g>`).join('\n            ')}
