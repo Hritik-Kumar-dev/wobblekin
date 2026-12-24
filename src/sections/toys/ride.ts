@@ -6,6 +6,8 @@ import { pairCss, spring } from './parts.ts';
 
 /** The town repeats after this many units, which is four houses. */
 const BLOCK = 1200;
+/** Where the ride begins, and where it stands for people who want no motion. Never 0: there Firefox leaves out one side of the street. */
+const START = 360;
 const NEAR = 480;
 const FAR = -2400;
 const LONG = NEAR - FAR + BLOCK;
@@ -55,7 +57,7 @@ add({
     .wk-view { position: absolute; inset: 0; z-index: 0; overflow: hidden; perspective: ${u(480)}; perspective-origin: 50% calc(100% - ${u(300)}); pointer-events: none; --pane: ${dark ? '#ffdc84' : '#a9d3e0'}; }
     .wk-cam, .wk-town { position: absolute; left: 50%; top: calc(100% - ${u(300)}); width: 0; height: 0; transform-style: preserve-3d; }
     .wk-cam { transform: translateX(calc(var(--steer) * var(--u) * -24)) rotateY(calc(var(--steer) * 1.8deg)) rotateZ(calc(var(--steer) * -1deg)); transition: transform 900ms cubic-bezier(0.3, 0.7, 0.2, 1); }
-    .wk-town { left: 0; top: 0; transform: translateZ(calc(mod(var(--wk-a) + var(--wk-b) + var(--wk-c), ${BLOCK}) * var(--u))); animation: wk-a 6.5s linear infinite, wk-b 3.6s linear infinite, wk-c 1.7s linear infinite; animation-play-state: running, paused, paused; }
+    .wk-town { left: 0; top: 0; transform: translateZ(calc(mod(${START} + var(--wk-a) + var(--wk-b) + var(--wk-c), ${BLOCK}) * var(--u))); animation: wk-a 6.5s linear infinite, wk-b 3.6s linear infinite, wk-c 1.7s linear infinite; animation-play-state: running, paused, paused; }
     &:has(#wk-gear-1:checked) .wk-town { animation-play-state: running, running, paused; } &:has(#wk-gear-2:checked) .wk-town { animation-play-state: running, running, running; }
     .wk-town > *, .wk-fog { position: absolute; left: 0; top: 0; }
     .wk-row { width: ${u(LONG)}; height: ${u(470)}; transform-origin: 0 0; }
@@ -85,7 +87,7 @@ add({
     .wk-shake { position: absolute; inset: 0; animation: wk-shake 420ms ease-in-out infinite alternate; }
     &:has(#wk-gear-1:checked) .wk-shake { animation-duration: 230ms; } &:has(#wk-gear-2:checked) .wk-shake { animation-duration: 90ms; }
     .wk-shake > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-    .wk-dog { position: absolute; left: 50%; bottom: ${u(104)}; transform-origin: 50% 100%; animation: wk-jog 840ms ease-in-out infinite alternate; }
+    .wk-dog { position: absolute; left: 50%; bottom: ${u(104)}; transform: translateX(-50%); transform-origin: 50% 100%; animation: wk-jog 840ms ease-in-out infinite alternate; }
     .wk-dog svg { display: block; width: 100%; height: auto; }
     .wk-dial label, .wk-bell { position: absolute; pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .wk-dial label { display: grid; place-items: center; min-width: max(${u(62)}, 2.5rem); height: max(${u(42)}, 2.1rem); padding: 0 ${u(10)}; margin: calc(max(${u(42)}, 2.1rem) / -2) 0 0; border-radius: 99px; background: #fff8ea; color: #16253c; box-shadow: 0 2px 0 #b9a988, 0 5px 9px rgb(30 20 0 / 0.35); font: 700 max(${u(21)}, 0.92rem)/1 Onest, sans-serif; transform: translateX(-50%); transition: background-color 160ms, color 160ms; }
