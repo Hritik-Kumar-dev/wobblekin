@@ -107,7 +107,8 @@ export const landCss = `
 export const landMoves = (way: 'leave' | 'arrive', also = '') => `
     view-timeline: --wk-land;
     @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
-      .wk-ridge, .wk-sun${also && `, ${also}`} { animation: ${way === 'leave' ? 'wk-settle 1500ms cubic-bezier(0.16, 1, 0.3, 1) backwards, wk-leave linear both' : 'wk-arrive cubic-bezier(0.2, 0.7, 0.3, 1) both'}; animation-timeline: ${way === 'leave' ? 'auto, ' : ''}--wk-land; animation-range: ${way === 'leave' ? 'normal, exit 0% exit 100%' : 'entry 15% entry 100%'}; }
-      .wk-ridge { --go: ${way === 'leave' ? 'calc(150px - var(--i) * 30px)' : 'calc(20px + var(--i) * 45px)'}; } .wk-sun { --go: ${way === 'leave' ? '230px' : '-60px'}; }${also && ` ${also} { --go: 300px; }`}
+      .wk-ridge, .wk-sun${also && `, ${also}`} { animation: ${way === 'leave' ? 'wk-settle 1500ms cubic-bezier(0.16, 1, 0.3, 1) backwards, wk-leave linear both' : 'wk-arrive linear both'}; animation-timeline: ${way === 'leave' ? 'auto, ' : ''}--wk-land; animation-range: ${way === 'leave' ? 'normal, exit 0% exit 100%' : 'entry-crossing 25% entry-crossing 96%'}; }
+      .wk-ridge { --go: ${way === 'leave' ? 'calc(150px - var(--i) * 30px)' : 'calc(20px + var(--i) * 45px)'}; } .wk-sun { --go: ${way === 'leave' ? '230px' : '-60px'}; }${also && `
+      ${also} { --go: 330px; animation-timing-function: cubic-bezier(0.35, 0.3, 0.45, 1); animation-range: entry-crossing 58% entry-crossing 100%; }`}
     } }`;
 export const landAfter = '@keyframes wk-settle { from { transform: translateY(var(--from)); } }\n@keyframes wk-leave { to { translate: 0 var(--go); } }\n@keyframes wk-arrive { from { translate: 0 var(--go); } }';
