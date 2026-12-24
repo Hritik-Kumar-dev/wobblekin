@@ -33,35 +33,6 @@ add({
 });
 
 add({
-  id: 'hero-splash', kind: 'Heroes', name: 'Split hero with colour shape', tags: 'food restaurant bold sketch pencil editorial', height: 800, fonts: ['rozha'],
-  palette: { bg: '#ffffff', ink: '#17131f', accent: '#ffcc00', soft: '#fff3bf' }, style: 'pencil', cast: ['bunny'],
-  css: ({ p }) => `${navCss}${btnCss()}${main(p)}
-    h1 { position: relative; z-index: 2; font: 400 clamp(3.6rem, 9.4vw, 8.75rem)/0.9 'Rozha One', serif; letter-spacing: -0.025em; margin-right: -30%; }
-    .wk-split { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); align-items: center; padding: 0 clamp(1.25rem, 6vw, 5.5rem) 3rem; }
-    .wk-copy { position: relative; z-index: 2; display: grid; gap: 1.9rem; }
-    .wk-copy p { max-width: 38ch; font-size: 1.2rem; }
-    .wk-art { position: relative; padding: 0 12% 0 20%; }
-    .wk-art > svg { position: relative; max-height: 41rem; }
-    .wk-art > .wk-splash { position: absolute; inset: 0 -14% 0 -8%; width: 122%; height: 100%; max-height: none; }
-    @media (max-width: 56rem) { .wk-split { grid-template-columns: minmax(0, 1fr); gap: 2rem; } h1 { margin-right: 0; } .wk-art { padding: 0 18%; } }`,
-  html: ({ p, art }) => `
-    <section class="wk-hero-splash">
-      ${nav('Nibble', ['Menu', 'Delivery', 'Our farms'], 'Basket')}
-      <div class="wk-split">
-        <div class="wk-copy">
-          <h1>Eat your greens. Loudly.</h1>
-          <p>Market vegetables, cooked this morning by people who get carried away with carrots. At your door by seven.</p>
-          ${actions('Order dinner', 'Read the menu')}
-        </div>
-        <div class="wk-art">
-          <svg class="wk-splash" viewBox="0 0 700 640" preserveAspectRatio="none" aria-hidden="true"><path fill="${p.accent}" d="M196 44c84-52 208-46 300-10 96 38 176 132 170 250-4 78-22 112-10 178 14 78-34 150-116 158-66 6-92-44-150-52-74-10-128 34-206 4C96 538 22 474 28 380c4-62 60-82 74-140C120 168 120 92 196 44z"/></svg>
-          ${art(0)}
-        </div>
-      </div>
-    </section>`,
-});
-
-add({
   id: 'hero-ride', kind: 'Heroes', name: 'Split hero with phone card', tags: 'app travel blobs overlap mobile colourful', height: 860, fonts: ['capra'],
   palette: { bg: '#fdf6ec', ink: '#17131f', accent: '#2f6bff', soft: '#ffffff' }, style: 'line', cast: ['cyclist', 'runner-dog'],
   css: ({ p, dark }) => `${navCss}${btnCss()}${main(p)}

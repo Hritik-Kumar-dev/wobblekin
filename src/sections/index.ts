@@ -27,6 +27,7 @@ import './toys/jungle.ts';
 import './toys/latte.ts';
 import './toys/poster.ts';
 import './toys/jigsaw.ts';
+import './toys/carrot.ts';
 import './heroes.ts';
 import './edges.ts';
 import './blocks.ts';
