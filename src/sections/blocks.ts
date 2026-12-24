@@ -73,32 +73,6 @@ add({
 });
 
 add({
-  id: 'steps-trail', kind: 'Features', name: 'Three steps', tags: 'how it works process timeline onboarding', height: 660, fonts: ['capra'],
-  palette: { bg: '#eaf6e3', ink: '#17342a', accent: '#ff7a3d', soft: '#ffffff' }, style: 'crayon', cast: ['snail', 'fox', 'rocket'],
-  css: () => `
-    padding: 5rem ${edge};
-    h2 { font: 400 clamp(2.6rem, 5.4vw, 5rem)/1 Caprasimo, serif; letter-spacing: -0.025em; text-align: center; }
-    ol { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem clamp(1.5rem, 5vw, 5rem); margin-top: 2.5rem; padding: 0; list-style: none; }
-    ol > svg { position: absolute; top: 0; left: 8%; width: 84%; height: 15rem; }
-    li { position: relative; text-align: center; }
-    li:nth-of-type(2) { padding-top: 3rem; }
-    li div { width: 12rem; margin: 0 auto 1.25rem; }
-    h3 { font: 400 1.7rem/1.15 Caprasimo, serif; }
-    li p { max-width: 28ch; margin: 0.5rem auto 0; }
-    @media (max-width: 48rem) { ol { grid-template-columns: minmax(0, 1fr); } ol > svg { display: none; } li:nth-of-type(2) { padding-top: 0; } }`,
-  html: ({ p, art }) => `
-    <section class="wk-steps-trail">
-      <h2>From slow idea to lift-off</h2>
-      <ol>
-        <svg viewBox="0 0 1000 240" preserveAspectRatio="none" fill="none" stroke="${p.accent}" stroke-width="5" stroke-linecap="round" stroke-dasharray="4 18" aria-hidden="true"><path vector-effect="non-scaling-stroke" d="M60 90c120-120 220 110 340 90s120 40 220 0 180-170 320-70"/></svg>
-        <li><div>${art(0)}</div><h3>Take your time</h3><p>Write one messy paragraph about what you want to make.</p></li>
-        <li><div>${art(1)}</div><h3>Get clever</h3><p>We turn it into a plan with dates, costs and a first sketch.</p></li>
-        <li><div>${art(2)}</div><h3>Go</h3><p>Approve it and your crew starts the same week.</p></li>
-      </ol>
-    </section>`,
-});
-
-add({
   id: 'empty-inbox', kind: 'App screens', name: 'Empty state', tags: 'empty state inbox zero blank app', height: 560, fonts: ['familjen'],
   palette: { bg: '#ffffff', ink: '#17131f', accent: '#2456e6', soft: '#eef2ff' }, style: 'line', cast: ['sleepy-cat'],
   css: ({ p }) => `${btnCss('12px')}${main(p)}
