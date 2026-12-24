@@ -21,27 +21,6 @@ const horizon = ({ cast }: SectionContext, tall = '26rem') => (isWide(cast[0])
 const field = (label: string, type: string, name: string) => `<label>${label}<input type="${type}" name="${name}" autocomplete="${name}"></label>`;
 
 add({
-  id: 'hero-horizon', kind: 'Heroes', name: 'Hero with a wide scene', tags: 'wide full width landscape people centered big', height: 940, fonts: ['familjen'],
-  palette: { bg: '#cfe9fb', ink: '#17131f', accent: '#17131f', soft: '#ffffff' }, style: 'flat', cast: ['hero-town'],
-  css: (c) => `${navCss}${base(c.p)}
-    .wk-copy { position: relative; z-index: 1; display: grid; justify-items: center; gap: 1.5rem; padding: 2.75rem 1.25rem 0; text-align: center; }
-    h1 { max-width: 14ch; font-size: clamp(2.9rem, 6.4vw, 6rem); }
-    .wk-copy p { max-width: 44ch; font-size: 1.25rem; }
-    .wk-actions { justify-content: center; }${horizon(c, '30rem')}
-    .wk-art { margin-top: ${isWide(c.cast[0]) ? '-1rem' : '2rem'}; }`,
-  html: ({ art }) => `
-    <section class="wk-hero-horizon">
-      ${nav('Commonplace', ['Groups', 'Events', 'About'], 'Sign in')}
-      <div class="wk-copy">
-        <h1>Meet the people next door</h1>
-        <p>Walks, book swaps and loud guitar nights, all within ten minutes of home.</p>
-        ${actions('Find your group', 'See what is on')}
-      </div>
-      <div class="wk-art">${art(0)}</div>
-    </section>`,
-});
-
-add({
   id: 'hero-simple', kind: 'Heroes', name: 'Hero with one drawing', tags: 'split simple saas app startup clean', height: 780, fonts: ['familjen'],
   palette: { bg: '#fff3d6', ink: '#17131f', accent: '#17131f', soft: '#ffffff' }, style: 'flat', cast: ['maker'],
   css: ({ p, cast }) => `${navCss}${base(p)}
