@@ -50,6 +50,7 @@ import './toys/toaster.ts';
 import './toys/cabin.ts';
 import './toys/theatre.ts';
 import './toys/bubbles.ts';
+import './toys/coloring.ts';
 import './spots.ts';
 import { build as make, sections } from './kit.ts';
 import type { BuildOptions, Built, Font, SectionKind } from './kit.ts';
@@ -110,7 +111,7 @@ ${script(parts, engine)}
 `;
 
 const VOID = /<(input|link|br|img|hr)([^>]*?)\/?>/g;
-const RENAME: Record<string, string> = { class: 'className', for: 'htmlFor', autocomplete: 'autoComplete', tabindex: 'tabIndex', 'mix-blend-mode': 'mixBlendMode' };
+const RENAME: Record<string, string> = { class: 'className', for: 'htmlFor', autocomplete: 'autoComplete', tabindex: 'tabIndex', minlength: 'minLength', 'mix-blend-mode': 'mixBlendMode' };
 const quoted = (value: string) => (value.includes("'") ? `"${value}"` : `'${value}'`);
 /** Our own markup only: enough of a converter for the attributes the sections use. */
 export function toJsx(html: string): string {

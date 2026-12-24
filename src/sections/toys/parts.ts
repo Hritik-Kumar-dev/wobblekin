@@ -54,3 +54,6 @@ export const placed = (svg: string, x: number, y: number, w: number, h: number) 
   const n = (v: number) => +v.toFixed(1);
   return svg.replace(/^<svg[^>]*>/, (tag) => `<svg x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}"${tag.slice(4).replace(/ (?:x|y|width|height|style|class)="[^"]*"/g, '')}`);
 };
+
+/** A small drawing as a picture for the CSS. */
+export const asUrl = (svg: string) => `url("data:image/svg+xml,${svg.replace(/</g, '%3C').replace(/>/g, '%3E').replace(/#/g, '%23').replace(/"/g, "'").replace(/ /g, '%20')}")`;

@@ -1,14 +1,13 @@
 import { actions, add, isWide, mix, on } from '../kit.ts';
-import { pairCss, spring } from './parts.ts';
+import { asUrl, pairCss, spring } from './parts.ts';
 
 // Nothing to do, so here is some bubble wrap. Every bubble pops, and the last one sets the drawing free.
 
 const ROWS = [7, 6, 7, 6, 7];
 const COUNT = ROWS.reduce((a, b) => a + b);
-const data = (svg: string) => `url("data:image/svg+xml,${svg.replace(/</g, '%3C').replace(/>/g, '%3E').replace(/#/g, '%23').replace(/"/g, "'").replace(/ /g, '%20')}")`;
 /** What is left of a bubble: film that has slumped into folds, lit from the top left. */
 const FOLDS = 'M13 29C17 17 31 11 42 16c8 4 11 12 8 20M22 47c8 6 20 5 26-3M21 35c5-7 12-6 14 0 2 7 9 6 12 0M35 35c-1 5-5 8-10 8';
-const creases = data(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke-linecap="round"><path d="M13 29C17 17 31 11 42 16c8 4 11 12 8 20-3 9-15 16-26 13-9-3-14-11-11-20z" fill="#fff" fill-opacity=".16"/><path d="${FOLDS}" stroke="#0a1e50" stroke-opacity=".3" stroke-width="2.4" transform="translate(1.300 1.900)"/><path d="${FOLDS}" stroke="#fff" stroke-opacity=".85" stroke-width="2.2"/></svg>`);
+const creases = asUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke-linecap="round"><path d="M13 29C17 17 31 11 42 16c8 4 11 12 8 20-3 9-15 16-26 13-9-3-14-11-11-20z" fill="#fff" fill-opacity=".16"/><path d="${FOLDS}" stroke="#0a1e50" stroke-opacity=".3" stroke-width="2.4" transform="translate(1.300 1.900)"/><path d="${FOLDS}" stroke="#fff" stroke-opacity=".85" stroke-width="2.2"/></svg>`);
 
 add({
   id: 'empty-state', kind: 'Page moments', name: 'Bubble wrap', tags: 'empty inbox zero nothing dashboard onboarding bubble wrap pop fidget', height: 792, fonts: ['familjen'], toy: true,
