@@ -658,3 +658,90 @@ void main() {
     result = vec4(min(col, vec3(a)), a);
   }
 }`;
+
+/** How far away things are, softly and without hair: the shape that engraved lines wrap around. */
+export const FORM = `#version 300 es
+precision highp float;
+in vec2 at; uniform sampler2D depths, past; uniform vec3 range; out vec4 result;
+void main() {
+  vec2 s = 1. / vec2(textureSize(depths, 0)), sum = vec2(0.);
+  for (int i = 0; i < 16; i++) {
+    float z = textureLod(depths, at + (vec2(i & 3, i >> 2) - 1.5) * 2. * s, 0.).r;
+    if (z < 1.) sum += vec2(2. * range.x * range.y / (range.y + range.x - (z * 2. - 1.) * (range.y - range.x)), 1.);
+  }
+  result = mix(textureLod(past, at, 0.), vec4(sum / 16., 0., 1.), range.z);
+}`;
+
+/** The same picture, printed: cut in lines like a banknote, or as dots in two inks. */
+export const PRINT = `#version 300 es
+${TOOLS}
+in vec2 at; uniform sampler2D from, bloom, form, depths; uniform vec4 frame, ground; uniform vec3 inkA, inkB; uniform vec2 kind; out vec4 result;
+vec3 film(vec3 x) { return clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.); }
+vec4 seen(vec2 uv) {
+  vec4 c = textureLod(from, uv, 0.); vec2 s = 1.2 / vec2(textureSize(from, 0));
+  vec3 round_ = min(textureLod(from, uv + vec2(s.x, 0.), 0.).rgb, 4.) + min(textureLod(from, uv - vec2(s.x, 0.), 0.).rgb, 4.) + min(textureLod(from, uv + vec2(0., s.y), 0.).rgb, 4.) + min(textureLod(from, uv - vec2(0., s.y), 0.).rgb, 4.);
+  vec3 col = sqrt(film(max(c.rgb + clamp((min(c.rgb, 4.) - round_ * .25) * 1.5, -c.rgb * .7, c.rgb * .7), 0.) * .92 + textureLod(bloom, uv, 0.).rgb * .12));
+  return vec4(col, clamp(max(c.a, max(col.r, max(col.g, col.b)) * 1.1 - .03), 0., 1.));
+}
+/** One set of lines: how much of this spot is ink. */
+float cut(float p, float wide) { float w = min(fwidth(p) * 1.1, 1.2), d = abs(fract(p) - .5) * 2.; return mix(clamp((wide - d) / (w * 2.) + .5, 0., 1.) * step(.004, wide), wide, smoothstep(.55, 1.1, w)); }
+/** One screen of dots, turned. */
+float dots(vec2 p, float a, float much) {
+  vec2 q = mat2(cos(a), -sin(a), sin(a), cos(a)) * p; float v = (cos(q.x * 6.28318) + cos(q.y * 6.28318)) * .25 + .5, w = fwidth(q.x) * 3.;
+  return smoothstep(-w, w, much * (1. + 2. * w) - w - v) * step(.012, much);
+}
+void main() {
+  // measured in the page's own pixels
+  vec2 px = (gl_FragCoord.xy - ground.xy) / frame.z;
+  float gap = kind.y;
+  if (kind.x < 1.5) {
+    vec4 c = seen(at);
+    vec2 t = 1.4 / vec2(textureSize(form, 0)), sum = vec2(0.);
+    for (int x = -2; x <= 2; x++) for (int y = -2; y <= 2; y++) sum += textureLod(form, at + vec2(x, y) * t, 0.).rg * exp(-float(x * x + y * y) * .3);
+    float deep = sum.y > .001 ? (ground.z - sum.x / sum.y) * ground.w * step(textureLod(depths, at, 0.).r, .99999) : 0.;
+    // every part of it gets its own light and dark, or a dark coat would be one flat patch
+    const vec3 Y = vec3(.3, .59, .11);
+    float near = dot(c.rgb, Y), wide = 0., much = 0., hand = noise(vec3(px * .045, 2.)) - .5;
+    for (int i = 0; i < 12; i++) {
+      float r = sqrt((float(i) + .5) / 12.) * 26. * frame.z, k = float(i) * 2.39996;
+      vec4 o = textureLod(from, at + vec2(cos(k), sin(k)) * r / frame.xy, 0.);
+      float w = smoothstep(.1, .7, o.a); wide += sqrt(dot(film(o.rgb * .92), Y)) * w; much += w;
+    }
+    wide = much > .01 ? wide / much : near;
+    float lit = clamp(mix(near, .5 + (near - wide) * 1.9, .42) + (near - wide) * .5, 0., 1.);
+    // light ink on a dark ground is scratched out of it instead
+    bool scratch = dot(inkA, Y) > .5;
+    float tone = clamp(scratch ? lit * 1.06 : (1. - lit) * 1.02, 0., 1.);
+    tone = mix(tone, smoothstep(0., 1., tone), .55) * smoothstep(.1, .7, c.a);
+    float a = (px.y + px.x * .22 + deep * .6) / gap + hand * .5, b = (px.x * .8 - px.y * .72 + deep * .4) / gap + hand * .4, d = (px.x * .95 + px.y * .62 - deep * .3) / gap;
+    // in the light the lines break up, in the dark others cross them
+    float dash = smoothstep(-.1, .1, fract((px.x - px.y * .2) / gap * .32 + hash(vec3(floor(a), 1., 1.))) - (1. - tone * 6.5));
+    float ink = cut(a, smoothstep(.03, .8, tone) * .82) * mix(dash, 1., smoothstep(.1, .17, tone));
+    ink = max(ink, cut(b, smoothstep(.46, .95, tone) * .66));
+    ink = max(ink, cut(d, smoothstep(.7, 1., tone) * .8));
+    ink = max(ink, smoothstep(.94, .985, tone));
+    ink *= .93 + .07 * noise(vec3(px * .6, 5.));
+    result = vec4(inkA * ink, ink);
+  } else {
+    // two inks, each on its own plate and never quite in line
+    vec2 off = vec2(1.6, -1.1) * frame.z / frame.xy * gap * .45;
+    vec4 one = seen(at), two = seen(at + off);
+    vec3 la = log(max(inkA, .02)), lb = log(max(inkB, .02));
+    float aa = dot(la, la), bb = dot(lb, lb), ab = dot(la, lb), det = max(aa * bb - ab * ab, 1e-3);
+    vec3 x = log(max(pow(one.rgb, vec3(.8)), .015)), y = log(max(pow(two.rgb, vec3(.62)), .015));
+    float a = (dot(x, la) * bb - dot(x, lb) * ab) / det, b = (dot(y, lb) * aa - dot(y, la) * ab) / det;
+    a = clamp(a * .92, 0., 1.) * smoothstep(.1, .8, one.a); b = clamp(b * .78, 0., 1.) * smoothstep(.1, .8, two.a);
+    // sparks are light, and light cannot be printed: they go down as solid ink
+    float spark = 1. - smoothstep(.0, .6, textureLod(from, at + off, 0.).a);
+    b = mix(b, smoothstep(.12, .6, max(two.r, max(two.g, two.b))), spark); a *= 1. - spark;
+    // on dark paper the first ink is a light one: it prints the lights, and the other stays out of the shadows
+    bool scratch = dot(inkA, vec3(.3, .59, .11)) > .5;
+    if (scratch) { a = smoothstep(.5, 1.05, dot(one.rgb, vec3(.3, .59, .11))) * smoothstep(.1, .8, one.a) * .9; b = smoothstep(.05, .75, max(two.r, max(two.g, two.b))) * smoothstep(.1, .8, max(two.a, spark)); }
+    vec2 p = px / gap;
+    float ga = noise(vec3(px * .9, 3.)), gb = noise(vec3(px * .9, 9.)), wide = noise(vec3(px * .02, 1.));
+    a = dots(p, .26, a) * (.9 + .1 * wide) * (1. - smoothstep(.86, .95, ga) * .5);
+    b = dots(p, 1.31, b) * (.9 + .1 * wide) * (1. - smoothstep(.86, .95, gb) * .5);
+    float bare = (1. - a) * (1. - b);
+    result = vec4(scratch ? inkA * a + inkB * b * (1. - a) : mix(vec3(1.), inkA, a) * mix(vec3(1.), inkB, b) - bare, 1. - bare);
+  }
+}`;

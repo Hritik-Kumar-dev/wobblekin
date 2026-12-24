@@ -1,6 +1,6 @@
 import type { Beast, Mood } from './beast.ts';
 import { Dust } from './dust.ts';
-import { DUST_F, DUST_V, FINISH, FLAT, GROW, LIGHT, SETTLE, SHADE_F, SHADE_V, SHRINK, SKIN_F, SKIN_V } from './glsl.ts';
+import { DUST_F, DUST_V, FINISH, FLAT, FORM, GROW, LIGHT, PRINT, SETTLE, SHADE_F, SHADE_V, SHRINK, SKIN_F, SKIN_V } from './glsl.ts';
 import { Pose } from './pose.ts';
 import { Mesh, STRIDE, Skeleton, add, cross, dot, rgb, size, sub, times, unit } from './sculpt.ts';
 import type { Made, Rgb, Steps, Vec } from './sculpt.ts';
@@ -16,6 +16,17 @@ export interface StageOptions {
   follow?: number;
   /** Move it across and up, as a share of half the canvas: room for words beside it. */
   shift?: [x: number, y: number];
+  /** Come closer, 1 is the whole creature. */
+  zoom?: number;
+  /** Degrees to turn it by. */
+  turn?: number;
+  /**
+   * Draw it as a print: `lines` cuts it like a banknote, `dots` prints it in two inks.
+   * The inks are the canvas's own CSS: `color`, and `caret-color` for the second. Lay dots over the page with `mix-blend-mode: multiply`.
+   */
+  print?: 'lines' | 'dots';
+  /** Room between two lines or dots, in pixels. */
+  gap?: number;
   /** Called each time the creature you asked for is built and on the canvas. */
   ready?: () => void;
 }
@@ -81,7 +92,7 @@ export function stage(canvas: HTMLCanvasElement, options: StageOptions = {}): St
 
   let programs = new Map<string, Program>();
   interface Target { frame: WebGLFramebuffer; map: WebGLTexture; w: number; h: number }
-  let targets: { w: number; h: number; body: WebGLFramebuffer; textures: WebGLTexture[]; hdr: Target; past: [Target, Target]; bloom: Target[] } | null = null;
+  let targets: { w: number; h: number; body: WebGLFramebuffer; textures: WebGLTexture[]; hdr: Target; past: [Target, Target]; bloom: Target[]; form: [Target, Target] | null } | null = null;
   let shades: Target | null = null;
   let grain: WebGLTexture | null = null;
   let bones: WebGLBuffer | null = null;
@@ -167,13 +178,13 @@ export function stage(canvas: HTMLCanvasElement, options: StageOptions = {}): St
     const deep = () => plain(float ? g.RGBA16F : g.RGBA8, w, h);
     const bloom: Target[] = [];
     for (let i = 1, [a, b] = [w >> 1, h >> 1]; i <= 6 && Math.min(a, b) > 6; i++, a >>= 1, b >>= 1) bloom.push(plain(float ? g.R11F_G11F_B10F : g.RGBA8, a, b));
-    return (targets = { w, h, textures, bloom, hdr: deep(), past: [deep(), deep()], body: frameOf([...textures.slice(0, 4).map((t, i): [number, WebGLTexture] => [g.COLOR_ATTACHMENT0 + i, t]), [g.DEPTH_ATTACHMENT, textures[4]]]) });
+    return (targets = { w, h, textures, bloom, form: null, hdr: deep(), past: [deep(), deep()], body: frameOf([...textures.slice(0, 4).map((t, i): [number, WebGLTexture] => [g.COLOR_ATTACHMENT0 + i, t]), [g.DEPTH_ATTACHMENT, textures[4]]]) });
   }
   function clear() {
     if (!targets) return;
     for (const t of targets.textures) g.deleteTexture(t);
     g.deleteFramebuffer(targets.body);
-    for (const t of [targets.hdr, ...targets.past, ...targets.bloom]) {
+    for (const t of [targets.hdr, ...targets.past, ...targets.bloom, ...(targets.form ?? [])]) {
       g.deleteTexture(t.map);
       g.deleteFramebuffer(t.frame);
     }
@@ -296,9 +307,9 @@ export function stage(canvas: HTMLCanvasElement, options: StageOptions = {}): St
     // the camera drifts with the pointer and turns with the hand
     const v = beast.view;
     const wide = cw / ch;
-    const turn = ((v.turn + mood.x * -5) * Math.PI) / 180 - hand.spin;
+    const turn = ((v.turn + (o.turn ?? 0) + mood.x * -5) * Math.PI) / 180 - hand.spin;
     const tip = Math.max(-0.35, Math.min(1.1, ((v.tip + mood.y * 3) * Math.PI) / 180 + hand.tip));
-    const far = v.far * Math.max(1, 1.02 / wide);
+    const far = (v.far * Math.max(1, 1.02 / wide)) / (o.zoom ?? 1);
     const eye: Vec = [v.at[0] + Math.sin(turn) * Math.cos(tip) * far, v.at[1] + Math.sin(tip) * far, v.at[2] + Math.cos(turn) * Math.cos(tip) * far];
     const look = lookFrom(eye, v.at);
     // every frame looks through a slightly different corner of its pixels
@@ -439,7 +450,7 @@ export function stage(canvas: HTMLCanvasElement, options: StageOptions = {}): St
 
     // fire, dust, bubbles
     const specks = dust.pack();
-    if (dust.count) {
+    if (dust.count && o.print !== 'lines') {
       const p = program('dust', DUST_V, DUST_F);
       g.useProgram(p.use);
       if (!dustVao) {
@@ -493,20 +504,71 @@ export function stage(canvas: HTMLCanvasElement, options: StageOptions = {}): St
       full();
     }
     g.disable(g.BLEND);
-    g.bindFramebuffer(g.FRAMEBUFFER, null);
-    g.viewport(0, 0, cw, ch);
-    const finish = program('finish', FLAT, FINISH);
-    g.useProgram(finish.use);
-    give(finish, 'from', 0, t.hdr.map);
-    give(finish, 'bloom', 1, t.bloom[0].map);
-    g.uniform4f(finish.at('frame'), cw, ch, 0, Number(o.backdrop));
-    g.uniform1f(finish.at('time'), clock);
-    g.uniform1f(finish.at('haze'), beast.heat ?? 0);
-    full();
+    if (o.print) print(t, { cw, ch, ratio, near, away, far, lens: seenNow, at: pose.where(pose.bones.joints[0].name, now.middle) });
+    else {
+      g.bindFramebuffer(g.FRAMEBUFFER, null);
+      g.viewport(0, 0, cw, ch);
+      const finish = program('finish', FLAT, FINISH);
+      g.useProgram(finish.use);
+      give(finish, 'from', 0, t.hdr.map);
+      give(finish, 'bloom', 1, t.bloom[0].map);
+      g.uniform4f(finish.at('frame'), cw, ch, 0, Number(o.backdrop));
+      g.uniform1f(finish.at('time'), clock);
+      g.uniform1f(finish.at('haze'), beast.heat ?? 0);
+      full();
+    }
     if (!announced && count > 5) {
       announced = true;
       options.ready?.();
     }
+  }
+  /** What the stylesheet says the inks are, whatever way it says it. */
+  let mixed = { said: '', inks: [[0, 0, 0], [0, 0, 0]] };
+  function inks() {
+    const { color, caretColor } = getComputedStyle(canvas);
+    const said = `${color}|${caretColor}`;
+    if (said !== mixed.said) {
+      const pot = Object.assign(document.createElement('canvas'), { width: 2, height: 1 }).getContext('2d', { willReadFrequently: true })!;
+      [color, caretColor].forEach((c, i) => { pot.fillStyle = c; pot.fillRect(i, 0, 1, 1); });
+      const [r, gr, b, , r2, g2, b2] = [...pot.getImageData(0, 0, 2, 1).data].map((n) => n / 255);
+      mixed = { said, inks: [[r, gr, b], [r2, g2, b2]] };
+    }
+    return mixed.inks;
+  }
+  interface Press { cw: number; ch: number; ratio: number; near: number; away: number; far: number; lens: M4; at: Vec }
+  function print(t: NonNullable<typeof targets>, { cw, ch, ratio, near, away, far, lens, at }: Press) {
+    const lines = o.print === 'lines';
+    if (lines) {
+      const one = () => { const [a, b] = [Math.max(4, t.w >> 2), Math.max(4, t.h >> 2)]; const map = texture(float ? g.RGBA16F : g.RGBA8, a, b, true); return { map, frame: frameOf([[g.COLOR_ATTACHMENT0, map]]), w: a, h: b }; };
+      const fresh = !t.form;
+      t.form ??= [one(), one()];
+      t.form.reverse();
+      const [next, past] = t.form;
+      const form = program('form', FLAT, FORM);
+      g.useProgram(form.use);
+      g.bindFramebuffer(g.FRAMEBUFFER, next.frame);
+      g.viewport(0, 0, next.w, next.h);
+      give(form, 'depths', 0, t.textures[4]);
+      give(form, 'past', 1, past.map);
+      g.uniform3f(form.at('range'), near, away, fresh ? 1 : 0.16);
+      full();
+    }
+    g.bindFramebuffer(g.FRAMEBUFFER, null);
+    g.viewport(0, 0, cw, ch);
+    const p = program('print', FLAT, PRINT);
+    g.useProgram(p.use);
+    give(p, 'from', 0, t.hdr.map);
+    give(p, 'bloom', 1, t.bloom[0].map);
+    if (t.form) give(p, 'form', 2, t.form[0].map);
+    give(p, 'depths', 3, t.textures[4]);
+    // the lines hang on the creature, not on the glass
+    const w = lens[3] * at[0] + lens[7] * at[1] + lens[11] * at[2] + lens[15];
+    const [x, y] = [0, 1].map((i) => (lens[i] * at[0] + lens[i + 4] * at[1] + lens[i + 8] * at[2] + lens[i + 12]) / w);
+    g.uniform4f(p.at('frame'), cw, ch, ratio, 0);
+    g.uniform4f(p.at('ground'), (x * 0.5 + 0.5) * cw, (y * 0.5 + 0.5) * ch, far, ch / ratio / (2 * Math.tan(0.28) * far));
+    g.uniform2f(p.at('kind'), lines ? 1 : 2, o.gap ?? (lines ? 4.5 : 5));
+    inks().forEach((c, i) => g.uniform3f(p.at(i ? 'inkB' : 'inkA'), c[0], c[1], c[2]));
+    full();
   }
   function tick(at: number) {
     raf = 0;
