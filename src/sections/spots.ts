@@ -21,30 +21,6 @@ const horizon = ({ cast }: SectionContext, tall = '26rem') => (isWide(cast[0])
 const field = (label: string, type: string, name: string) => `<label>${label}<input type="${type}" name="${name}" autocomplete="${name}"></label>`;
 
 add({
-  id: 'hero-simple', kind: 'Heroes', name: 'Hero with one drawing', tags: 'split simple saas app startup clean', height: 780, fonts: ['familjen'],
-  palette: { bg: '#fff3d6', ink: '#17131f', accent: '#17131f', soft: '#ffffff' }, style: 'flat', cast: ['maker'],
-  css: ({ p, cast }) => `${navCss}${base(p)}
-    .wk-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, ${isWide(cast[0]) ? '1.5fr' : '0.9fr'}); align-items: center; gap: 2.5rem clamp(1.5rem, 5vw, 5rem); padding: 1.5rem ${side} 4.5rem; }
-    .wk-copy { display: grid; justify-items: start; gap: 1.6rem; }
-    h1 { font-size: clamp(2.9rem, 6.2vw, 5.9rem); }
-    .wk-copy p { max-width: 40ch; font-size: 1.25rem; }
-    .wk-art svg { max-height: 36rem; }
-    @media (max-width: 56rem) { .wk-split { grid-template-columns: minmax(0, 1fr); } .wk-art { max-width: 24rem; } }`,
-  html: ({ art }) => `
-    <section class="wk-hero-simple">
-      ${nav('Tinker', ['Product', 'Pricing', 'Help'], 'Sign in')}
-      <div class="wk-split">
-        <div class="wk-copy">
-          <h1>Good tools for small teams</h1>
-          <p>Plan the week, share the work and see what is done, without another meeting.</p>
-          ${actions('Start for free', 'Watch the tour')}
-        </div>
-        <div class="wk-art">${art(0)}</div>
-      </div>
-    </section>`,
-});
-
-add({
   id: 'cta-spot', kind: 'Calls to action', name: 'Banner with a drawing', tags: 'banner strip simple sign up', height: 460, fonts: ['familjen'],
   palette: { bg: '#ffffff', ink: '#17131f', accent: '#17131f', soft: '#ffd84d' }, style: 'flat', cast: ['runner'],
   css: ({ p }) => `${base(p)}
