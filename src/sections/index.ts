@@ -39,6 +39,7 @@ import './toys/springs.ts';
 import './toys/monster.ts';
 import './toys/ride.ts';
 import './toys/sloth.ts';
+import './toys/chick.ts';
 import './edges.ts';
 import './spots.ts';
 import { build as make, sections } from './kit.ts';

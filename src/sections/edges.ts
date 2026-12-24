@@ -1,4 +1,4 @@
-import { add, btnCss, mix, navCss, on } from './kit.ts';
+import { add, mix, navCss, on } from './kit.ts';
 
 const links = (list: string[]) => list.map((l) => `<a href="#">${l}</a>`).join('');
 const menu = (list: string[]) => `<details class="wk-menu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18M3 17h18"/></svg></summary><nav aria-label="Menu">${links(list)}</nav></details>`;
@@ -13,32 +13,6 @@ const menuCss = `
     }`;
 
 /* ── Headers ── */
-
-add({
-  id: 'header-pill', kind: 'Headers', name: 'Floating header', tags: 'nav floating rounded mascot logo', height: 200, spill: true,
-  palette: { bg: '#ffd84d', ink: '#17131f', accent: '#17131f', soft: '#ffffff' }, style: 'doodle', cast: ['chick'],
-  css: ({ p }) => `${menuCss}${btnCss()}
-    padding: 2.75rem clamp(0.75rem, 4vw, 3rem) 1.5rem;
-    .wk-pill { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; max-width: 74rem; min-height: 5rem; margin: 0 auto; padding: 0.75rem 0.75rem 0.75rem 8.5rem; background: var(--soft); border-radius: 999px; }
-    .wk-face { position: absolute; left: 1.5rem; bottom: 0; width: 6.25rem; height: 7.4rem; overflow: hidden; border-radius: 0 0 0 2.5rem; }
-    .wk-face svg { transition: transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1); }
-    @media (hover: hover) { .wk-pill:hover .wk-face svg { transform: translateY(-6px) rotate(-4deg); } }
-    .wk-brand { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; }
-    .wk-pill > nav { display: flex; gap: clamp(1rem, 2.5vw, 2.25rem); }
-    .wk-pill > nav a { padding: 0.65rem 0; font-weight: 500; }
-    .wk-btn { background: var(--accent); border-color: var(--accent); color: ${on(p.accent)}; }
-    @media (max-width: 48rem) { .wk-pill { padding-left: 6.5rem; } .wk-face { left: 0.9rem; width: 5rem; height: 5.9rem; } .wk-pill > nav, .wk-btn { display: none; } }`,
-  html: ({ art }) => `
-    <header class="wk-header-pill">
-      <div class="wk-pill">
-        <div class="wk-face">${art(0)}</div>
-        <a class="wk-brand" href="#">Peep</a>
-        <nav aria-label="Main">${links(['Features', 'Templates', 'Pricing', 'Help'])}</nav>
-        <a class="wk-btn" href="#">Try it free</a>
-        ${menu(['Features', 'Templates', 'Pricing', 'Help', 'Try it free'])}
-      </div>
-    </header>`,
-});
 
 add({
   id: 'header-notice', kind: 'Headers', name: 'Header with announcement', tags: 'nav announcement banner bar news pigeon', height: 190,
