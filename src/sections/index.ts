@@ -113,7 +113,7 @@ ${script(parts, engine)}
 `;
 
 const VOID = /<(input|link|br|img|hr)([^>]*?)\/?>/g;
-const RENAME: Record<string, string> = { class: 'className', for: 'htmlFor', autocomplete: 'autoComplete', tabindex: 'tabIndex', minlength: 'minLength', 'mix-blend-mode': 'mixBlendMode' };
+const RENAME: Record<string, string> = { class: 'className', for: 'htmlFor', autocomplete: 'autoComplete', tabindex: 'tabIndex', autocapitalize: 'autoCapitalize', spellcheck: 'spellCheck', minlength: 'minLength', 'mix-blend-mode': 'mixBlendMode' };
 const quoted = (value: string) => (value.includes("'") ? `"${value}"` : `'${value}'`);
 /** Our own markup only: enough of a converter for the attributes the sections use. */
 export function toJsx(html: string): string {
@@ -121,11 +121,15 @@ export function toJsx(html: string): string {
     .replace(VOID, '<$1$2 />')
     .replace(/ style="([^"]*)"/g, (_, css: string) => ` style={{ ${css.split(';').filter(Boolean).map((r) => { const i = r.indexOf(':'); const k = r.slice(0, i).trim(); return `${k.startsWith('--') ? `'${k}'` : k.replace(/-(.)/g, (_m, c: string) => c.toUpperCase())}: ${quoted(r.slice(i + 1).trim())}`; }).join(', ')} }${css.includes('--') ? ' as CSSProperties' : ''}}`)
     .replace(/(<input[^>]*?) checked/g, '$1 defaultChecked')
+    // a slider with a fixed value could not be moved; on a radio button the value is only its name
+    .replace(/(<input type="range"[^>]*?) value=/g, '$1 defaultValue=')
     .replace(/ ([a-z]+(?:-[a-z]+)*)=(?=["{])/g, (m, k: string) => {
       if (RENAME[k]) return ` ${RENAME[k]}=`;
       if (k.startsWith('aria-') || k.startsWith('data-') || !k.includes('-')) return m;
       return ` ${k.replace(/-(.)/g, (_, c: string) => c.toUpperCase())}=`;
-    });
+    })
+    // TypeScript wants these as numbers
+    .replace(/ (tabIndex|minLength|maxLength|rows|cols|colSpan|rowSpan)="(-?\d+)"/g, ' $1={$2}');
 }
 export const componentOf = (id: string) => id.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join('');
 /** Custom properties in a style attribute need a cast in TSX. */

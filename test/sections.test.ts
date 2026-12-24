@@ -16,6 +16,8 @@ function partOf(html: string, id: string) {
   }
   return '';
 }
+/** Attributes that React writes in camel case, as HTML writes them. */
+const CAMEL = new Set('accesskey autocapitalize autocomplete autocorrect autofocus autoplay colspan contenteditable crossorigin datetime enctype enterkeyhint formaction hreflang inputmode maxlength minlength novalidate playsinline popovertarget readonly referrerpolicy rowspan spellcheck srcset tabindex usemap'.split(' '));
 const LOOK = /(?:^|[;{\s])(?:fill|stroke|color|opacity|display|visibility|transform|translate|rotate|scale)\s*:/;
 
 test('ids are unique', () => assert.equal(new Set(sections.map((s) => s.id)).size, sections.length));
@@ -49,6 +51,7 @@ for (const s of sections) {
   test(`${s.id}: React output compiles`, async () => {
     const code = toReact(build(s.id));
     assert.doesNotMatch(code, / class=| for=| stroke-width=| style="/);
+    for (const [tag] of code.slice(code.indexOf('  return (')).matchAll(/<[a-z][^>]*>/g)) for (const [, name] of tag.replace(/"[^"]*"/g, '').matchAll(/ ([a-z]+)(?=[=\s/>])/g)) assert.ok(!CAMEL.has(name), `React does not know "${name}"`);
     await transformWithOxc(code, `${s.id}.tsx`);
   });
   test(`${s.id}: can be recast and recoloured`, () => {
@@ -76,6 +79,12 @@ test('a section with a creature carries its engine, and lets go of it in React',
   await transformWithOxc(pageToReact(page, engine), 'page.tsx');
   // a section without one never gets a script
   assert.doesNotMatch(toHtml(build('hero-rails'), engine), /<script/);
+});
+
+test('a slider can be moved in React', () => {
+  const code = toReact(build('hero-rails'));
+  assert.match(code, /type="range"[^>]* defaultValue="7"/);
+  assert.doesNotMatch(code, /type="range"[^>]* value=/);
 });
 
 test('switches keep working in React: set at the start, then left alone', () => {
