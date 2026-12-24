@@ -176,26 +176,6 @@ add({
 });
 
 add({
-  id: 'lost-404', kind: 'App screens', name: 'Page not found', tags: '404 error not found ghost', height: 720, fonts: ['bagel'],
-  palette: { bg: '#9b7bff', ink: '#17131f', accent: '#17131f', soft: '#ffffff' }, style: 'doodle', cast: ['ghost'],
-  css: ({ p }) => `${btnCss()}${main(p)}
-    display: grid; place-content: center; justify-items: center; gap: 1.25rem; min-height: 45rem; padding: 3rem 1.25rem; text-align: center;
-    .wk-404 { display: flex; align-items: center; justify-content: center; font: 400 clamp(9rem, 29vw, 25rem)/0.78 'Bagel Fat One', sans-serif; letter-spacing: -0.04em; color: var(--soft); }
-    .wk-404 div { width: 0.8em; margin: 0 -0.03em; animation: wk-float 3.6s ease-in-out infinite alternate; }
-    h1 { margin-top: 1.5rem; font-size: clamp(1.9rem, 3.4vw, 3rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; }
-    p { max-width: 40ch; }
-    @media (prefers-reduced-motion: reduce) { .wk-404 div { animation: none; } }`,
-  after: '@keyframes wk-float { from { transform: translateY(4%); } to { transform: translateY(-6%) rotate(4deg); } }',
-  html: ({ art }) => `
-    <section class="wk-lost-404">
-      <div class="wk-404" aria-hidden="true">4<div>${art(0)}</div>4</div>
-      <h1>This page passed away</h1>
-      <p>The link is old or mistyped. Everything else is still alive and well.</p>
-      ${actions('Back to the homepage')}
-    </section>`,
-});
-
-add({
   id: 'empty-inbox', kind: 'App screens', name: 'Empty state', tags: 'empty state inbox zero blank app', height: 560, fonts: ['familjen'],
   palette: { bg: '#ffffff', ink: '#17131f', accent: '#2456e6', soft: '#eef2ff' }, style: 'line', cast: ['sleepy-cat'],
   css: ({ p }) => `${btnCss('12px')}${main(p)}
