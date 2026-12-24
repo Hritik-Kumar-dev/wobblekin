@@ -6,7 +6,7 @@ import { light } from '../../lib/color.ts';
 /* ── Night over the same mountains ── */
 
 add({
-  id: 'cta-summit', kind: 'Calls to action', fine: true, name: 'Call to action at night', tags: 'email signup newsletter landscape stars moon scenery centered dark', height: 720, body: 'geist', fonts: ['news'],
+  id: 'cta-summit', kind: 'Calls to action', fine: true, name: 'Call to action at night', tags: 'email signup newsletter landscape stars moon scenery centered dark', height: 840, body: 'geist', fonts: ['news'],
   palette: { bg: '#081722', ink: '#ffffff', accent: '#e9d9b6', soft: '#2f6a74' },
   css: ({ p }) => `${base(p, true)}${button('var(--ink)', 'var(--bg)')}${landCss}${landMoves('arrive')}
     display: grid; grid-template-columns: minmax(0, 1fr); place-items: start center; height: 45rem; padding: 7.5rem 1.25rem 0; text-align: center;

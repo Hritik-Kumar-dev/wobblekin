@@ -30,7 +30,7 @@ const RULES: [name: string, isOn: boolean][] = [['Hold until 08:00', true], ['Gr
 const plate = (title: string, about: string) => `<header class="wk-plate"><h3>${title}</h3><p>${about}</p></header>`;
 
 add({
-  id: 'features-control', kind: 'Features', fine: true, name: 'Control room with an alarm button', tags: 'monitoring dashboard radar chart recorder switch toggle on call alert incident developer instruments', height: 1010, body: 'geist', fonts: [],
+  id: 'features-control', kind: 'Features', fine: true, name: 'Control room with an alarm button', tags: 'monitoring dashboard radar chart recorder switch toggle on call alert incident developer instruments', height: 1096, body: 'geist', fonts: [],
   palette: { bg: '#8fc3aa', ink: '#0d2119', accent: '#e63b27', soft: '#1c211f' },
   css: ({ p, dark }) => {
     const glow = '#86ffc0';

@@ -51,6 +51,7 @@ add({
       .wk-awning { height: 20rem; } .wk-also { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 0.5rem; height: 3.25rem; align-items: center; background: linear-gradient(rgb(255 255 255 / 0.1), transparent), var(--bg); font-size: 1rem; font-weight: 500; visibility: hidden; transition: visibility 0s 500ms; } ${open} .wk-also { visibility: visible; transition: none; pointer-events: auto; } .wk-also a { padding: 0.6rem 1rem; } }
     @media (max-width: 44rem) {
       .wk-fascia { gap: 0.5rem; } .wk-brand { font-size: 1.6rem; } nav label { padding: 0 0.6rem; } .wk-basket { padding-left: 0.6rem; font-size: 0; gap: 0; }
+      @media (max-width: 23rem) { .wk-brand { font-size: 1.35rem; } nav label { gap: 0.15rem; padding: 0 0.3rem; font-size: 0.9375rem; } }
       .wk-awning { height: 29rem; } .wk-cloth > a:nth-child(n + 6)::after { top: calc(100% + 3.25rem - 1px); } .wk-cloth { grid-template: repeat(3, minmax(0, 1fr)) 3.25rem / 1fr 1fr; padding-top: 2.5rem; background: linear-gradient(90deg, ${cream} 50%, ${red} 0); transform: none; } .wk-cloth > i { display: none; }
       .wk-cloth > a { padding: 0 0.35rem 0.7rem; background: linear-gradient(90deg, rgb(28 10 18 / 0.14), transparent 5% 95%, rgb(28 10 18 / 0.12)), var(--c); } .wk-cloth > a:nth-child(-n + 5)::after { display: none; } .wk-cloth svg { height: 4.6rem; margin-bottom: 0.3rem; } .wk-cloth b { font-size: 1.0625rem; } .wk-cloth small { display: block; min-height: 0; font-size: 0.8125rem; }
     }`;

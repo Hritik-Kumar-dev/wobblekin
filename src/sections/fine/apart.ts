@@ -51,7 +51,7 @@ const layers = [
 const thick = (px: number, colour: string) => Array.from({ length: px }, (_, i) => `${-(i + 1)}px ${i + 1}px 0 ${colour}`).join(', ');
 
 add({
-  id: 'features-apart', kind: 'Features', fine: true, name: 'Product that comes apart in layers', tags: 'hardware product exploded view parts repair isometric 3d circuit board device specs toggle technical', height: 900, fonts: ['geist'], body: 'geist',
+  id: 'features-apart', kind: 'Features', fine: true, name: 'Product that comes apart in layers', tags: 'hardware product exploded view parts repair isometric 3d circuit board device specs toggle technical', height: 913, fonts: ['geist'], body: 'geist',
   palette: { bg: '#ff6b2c', ink: '#1b0d06', accent: '#0f7a5f', soft: '#ff9361' },
   css: ({ p, dark }) => `${base(p)}${button('var(--ink)', on(p.ink, '#17131f', p.bg === '#ff6b2c' ? '#fff3ec' : '#ffffff'))}
     --board: ${mix(p.accent, '#04100c', 0.62)}; --trace: ${mix(p.accent, '#e8fff6', 0.3)};

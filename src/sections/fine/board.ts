@@ -23,7 +23,7 @@ const falling = (at: string, n = '') => `${at} b { animation-name: wk-fall${n}; 
 
 // The board starts empty and fills up. After that a flap falls from what it showed: focus on the switch tells the two apart.
 add({
-  id: 'pricing-switch', kind: 'Pricing and questions', fine: true, name: 'Prices on a departure board', tags: 'plans price toggle monthly yearly split flap airport board sign saas', height: 950, body: 'geist', fonts: [],
+  id: 'pricing-switch', kind: 'Pricing and questions', fine: true, name: 'Prices on a departure board', tags: 'plans price toggle monthly yearly split flap airport board sign saas', height: 929, body: 'geist', fonts: [],
   palette: { bg: '#ffc60b', ink: '#17140c', accent: '#ffd23e', soft: '#2c2922' }, after: FALLS,
   css: ({ p }) => {
     const dark = light(p.bg) < 0.45;

@@ -99,7 +99,7 @@ const waves = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 const legible = (hex: string, paper: string) => { let c = hex; for (let i = 0; i < 12 && contrast(c, paper) < 5.5; i++) c = mix(c, '#000000', 0.12); return c; };
 
 add({
-  id: 'pricing-notes', kind: 'Pricing and questions', fine: true, name: 'Pricing on three banknotes', tags: 'plans price tiers money bank guilloche engraving print switch tiger dragon bird finance', height: 860, fonts: ['bodoni'], body: 'geist',
+  id: 'pricing-notes', kind: 'Pricing and questions', fine: true, name: 'Pricing on three banknotes', tags: 'plans price tiers money bank guilloche engraving print switch tiger dragon bird finance', height: 871, fonts: ['bodoni'], body: 'geist',
   palette: { bg: '#dce8dc', ink: '#0f3a2c', accent: '#b3271e', soft: '#bfd3c1' },
   css: ({ p, dark }) => {
     const [paper, ink] = dark ? [mix(p.ink, '#ffffff', 0.2), p.bg] : [mix(p.bg, '#ffffff', 0.5), p.ink];

@@ -45,7 +45,7 @@ const THEMES: [name: string, people: number, words: string][] = [
 ];
 
 add({
-  id: 'features-tape', kind: 'Features', fine: true, name: 'Tape machine with three keys', tags: 'tabs product tour research transcript interview audio recorder report reel vu meter pink', height: 960, body: 'geist', fonts: [],
+  id: 'features-tape', kind: 'Features', fine: true, name: 'Tape machine with three keys', tags: 'tabs product tour research transcript interview audio recorder report reel vu meter pink', height: 998, body: 'geist', fonts: [],
   palette: { bg: '#f4b4bf', ink: '#2c1219', accent: '#e4402b', soft: '#eeedeb' },
   after: '@keyframes wk-spin { to { rotate: 1turn; } }\n@keyframes wk-loud { 0%, 100% { rotate: -14deg; } 12% { rotate: 6deg; } 22% { rotate: -20deg; } 35% { rotate: 12deg; } 48% { rotate: -6deg; } 60% { rotate: 17deg; } 74% { rotate: -26deg; } 88% { rotate: 3deg; } }',
   css: ({ p, dark }) => {
