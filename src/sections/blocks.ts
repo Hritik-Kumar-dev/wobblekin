@@ -1,10 +1,5 @@
-import { actions, add, btnCss, mix, on } from './kit.ts';
-import type { Palette } from './kit.ts';
+import { add, btnCss, on } from './kit.ts';
 
-const main = (p: Palette) => `
-    .wk-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-    .wk-main { background: var(--accent); border-color: var(--accent); color: ${on(p.accent)}; }
-    @media (hover: hover) { .wk-main:hover { background: ${mix(p.accent, '#000000', 0.1)}; } }`;
 const edge = 'clamp(1.25rem, 6vw, 5.5rem)';
 
 /* ── Calls to action ── */
@@ -72,21 +67,3 @@ add({
     </section>`,
 });
 
-add({
-  id: 'empty-inbox', kind: 'App screens', name: 'Empty state', tags: 'empty state inbox zero blank app', height: 560, fonts: ['familjen'],
-  palette: { bg: '#ffffff', ink: '#17131f', accent: '#2456e6', soft: '#eef2ff' }, style: 'line', cast: ['sleepy-cat'],
-  css: ({ p }) => `${btnCss('12px')}${main(p)}
-    display: grid; justify-items: center; align-content: center; gap: 0.9rem; min-height: 35rem; padding: 3rem 1.25rem; text-align: center;
-    .wk-spot { position: relative; width: min(21rem, 80vw); margin-bottom: 1rem; }
-    .wk-spot::before { content: ''; position: absolute; inset: 34% -8% -12%; border-radius: 50%; background: var(--soft); }
-    .wk-spot svg { position: relative; }
-    h2 { font: 700 clamp(2rem, 3.4vw, 2.8rem)/1.05 'Familjen Grotesk', sans-serif; letter-spacing: -0.03em; }
-    p { max-width: 38ch; margin-bottom: 0.75rem; }`,
-  html: ({ p, art }) => `
-    <section class="wk-empty-inbox">
-      <div class="wk-spot" aria-hidden="true">${art(0, { ink: p.ink })}</div>
-      <h2>All quiet in here</h2>
-      <p>New messages will land on this page. Invite a teammate to get the first one started.</p>
-      ${actions('Invite someone')}
-    </section>`,
-});

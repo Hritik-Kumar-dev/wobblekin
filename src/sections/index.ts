@@ -29,6 +29,7 @@ import './toys/poster.ts';
 import './toys/jigsaw.ts';
 import './toys/carrot.ts';
 import './toys/badges.ts';
+import './toys/box.ts';
 import './heroes.ts';
 import './edges.ts';
 import './blocks.ts';
