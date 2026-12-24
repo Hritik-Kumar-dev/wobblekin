@@ -17,7 +17,8 @@ const TILES: Tile[] = [
   { section: 'hero-wallet', width: 1440 }, { section: 'sign-up-spot', width: 1440 },
   { section: 'cta-spot', width: 1200 }, { section: 'hero-engraved', width: 1300 },
   { creature: 'dragon', name: 'Dragon' }, { drawing: 'fox', styles: ['patch', 'tile', 'neon', 'biscuit', 'stitch', 'pin', 'glass', 'riso'] },
-  { section: 'footer-horizon', width: 1440 }, { section: 'features-tape', width: 1500 },
+  { section: 'footer-horizon', width: 1440 }, { section: 'hero-rails', width: 1440 },
+  { section: 'cta-typeball', width: 1440 }, { section: 'footer-noon', width: 1440 },
 ];
 for (const t of TILES) {
   const link = document.createElement('a');
