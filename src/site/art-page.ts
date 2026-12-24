@@ -17,7 +17,9 @@ startCast();
 const query = new URLSearchParams(location.search);
 const style = query.get('style');
 const type = query.get('type');
-setStyle([...styleList, ...solidList].find(([s]) => s === style)?.[0] ?? 'doodle');
+// The page opens in 3D, or drawn where the browser has no WebGL
+const first = document.createElement('canvas').getContext('webgl2') ? 'toy' : 'doodle';
+setStyle([...styleList, ...solidList].find(([s]) => s === style)?.[0] ?? first);
 setGroup(type && TYPES.includes(type) ? type : 'All');
 const recall = () => {
   const id = location.hash.slice(1);
@@ -30,6 +32,6 @@ whenCastChanges(() => {
   const now = castState();
   const next = new URLSearchParams();
   if (now.group !== 'All') next.set('type', now.group);
-  if (now.style !== 'doodle') next.set('style', now.style);
+  if (now.style !== first) next.set('style', now.style);
   history.replaceState(null, '', `${location.pathname}${next.size ? `?${next}` : ''}${now.id ? `#${now.id}` : ''}`);
 });

@@ -19,9 +19,9 @@ import { $, button, choices, copy, reveal, well, whenNear, wireDialog } from './
 interface Tile { tile: HTMLElement; art: HTMLElement; c: CharacterInfo; seen: boolean; solid?: Solid }
 const tiles = new Map<string, Tile>();
 const shelves = new Map<string, HTMLElement>();
-const state: { style: AnyStyle; group: string } = { style: 'doodle', group: 'All' };
+const state: { style: AnyStyle; group: string } = { style: 'toy', group: 'All' };
 /** The last choice of each kind, for when you switch back. */
-const last: { drawn: StyleId; solid: SolidId } = { drawn: 'doodle', solid: 'clay' };
+const last: { drawn: StyleId; solid: SolidId } = { drawn: 'doodle', solid: 'toy' };
 const drawn = () => state.style as StyleId;
 let onChange = () => {};
 export const whenCastChanges = (fn: () => void) => (onChange = fn);
