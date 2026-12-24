@@ -21,29 +21,6 @@ const horizon = ({ cast }: SectionContext, tall = '26rem') => (isWide(cast[0])
 const field = (label: string, type: string, name: string) => `<label>${label}<input type="${type}" name="${name}" autocomplete="${name}"></label>`;
 
 add({
-  id: 'cta-spot', kind: 'Calls to action', name: 'Banner with a drawing', tags: 'banner strip simple sign up', height: 460, fonts: ['familjen'],
-  palette: { bg: '#ffffff', ink: '#17131f', accent: '#17131f', soft: '#ffd84d' }, style: 'flat', cast: ['runner'],
-  css: ({ p }) => `${base(p)}
-    padding: 3rem ${side};
-    .wk-panel { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: end; gap: 1.5rem 3rem; overflow: hidden; border-radius: 28px; background: var(--soft); color: ${on(p.soft)}; }
-    .wk-copy { display: grid; justify-items: start; gap: 1.4rem; align-self: center; padding: clamp(2rem, 5vw, 4rem); }
-    h2 { font-size: clamp(2.3rem, 4.4vw, 4.1rem); }
-    .wk-art { display: grid; place-items: end center; height: 22rem; padding: 2rem 2rem 0; }
-    .wk-art svg { height: 100%; }
-    @media (max-width: 56rem) { .wk-panel { grid-template-columns: minmax(0, 1fr); } .wk-copy { padding-bottom: 0; } .wk-art { height: 16rem; } }`,
-  html: ({ art }) => `
-    <section class="wk-cta-spot">
-      <div class="wk-panel">
-        <div class="wk-copy">
-          <h2>Be up and running by lunch</h2>
-          ${actions('Create an account')}
-        </div>
-        <div class="wk-art">${art(0)}</div>
-      </div>
-    </section>`,
-});
-
-add({
   id: 'cta-horizon', kind: 'Calls to action', name: 'Launch list with a wide scene', tags: 'coming soon waitlist newsletter email wide launch', height: 900, fonts: ['familjen'],
   palette: { bg: '#1e2a5a', ink: '#ffffff', accent: '#ffd23f', soft: '#2f3c78' }, style: 'flat', cast: ['hero-launch'],
   css: (c) => `${base(c.p)}
