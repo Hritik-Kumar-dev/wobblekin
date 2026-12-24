@@ -1,5 +1,5 @@
 import { C, actions, add, btnCss, crowd, mix, nav, navCss, on } from './kit.ts';
-import type { Art, Palette } from './kit.ts';
+import type { Palette } from './kit.ts';
 
 const main = (p: Palette) => `
     display: flex; flex-direction: column;
@@ -29,44 +29,6 @@ add({
         </div>
         ${art(0, { map: { [C.orange]: p.accent } })}
       </div>
-    </section>`,
-});
-
-type Placed = [who: number, x: number, y: number, size: number, turn: number];
-const pile = (art: Art, items: Placed[]) => items.map(([who, x, y, size, turn]) => `<div style="--x:${x}%;--y:${y}%;--s:${size}%;--r:${turn}deg">${art(who)}</div>`).join('\n          ');
-add({
-  id: 'hero-pile', kind: 'Heroes', name: 'Centred hero with pixel icons', tags: 'centered agency studio retro black white 8-bit', height: 800, fonts: ['pixel'],
-  palette: { bg: '#ffffff', ink: '#111111', accent: '#111111', soft: '#36e0a0' }, style: 'bitmap', cast: ['rocket', 'computer', 'coin', 'gift', 'cat', 'robot', 'globe', 'window', 'trophy', 'chat', 'envelope', 'plant'],
-  css: ({ p }) => `${navCss}${btnCss('0')}${main(p)}
-    min-height: 50rem;
-    .wk-copy { position: relative; z-index: 2; display: grid; justify-items: center; gap: 1.6rem; max-width: 56rem; margin: 0 auto; padding: 3.5rem 1.25rem 0; text-align: center; }
-    h1 { font-size: clamp(2.6rem, 5.3vw, 4.9rem); font-weight: 700; line-height: 1.04; letter-spacing: -0.04em; }
-    .wk-copy p { max-width: 46ch; font-size: 1.25rem; }
-    .wk-btn { font-family: 'Pixelify Sans', monospace; font-size: 1.25rem; font-weight: 500; }
-    .wk-actions { justify-content: center; }
-    .wk-pile { position: absolute; bottom: 0; width: clamp(15rem, 36vw, 35rem); aspect-ratio: 1; }
-    .wk-pile:first-of-type { left: 0; }
-    .wk-pile:last-of-type { right: 0; }
-    .wk-pile div { position: absolute; left: var(--x); bottom: var(--y); width: var(--s); rotate: var(--r); transition: translate 300ms cubic-bezier(0.23, 1, 0.32, 1); }
-    @media (hover: hover) { .wk-pile div:hover { translate: 0 -8px; } }
-    @media (max-width: 60rem) {
-      min-height: 0; padding-bottom: 52vw;
-      .wk-pile { width: 49vw; }
-    }`,
-  html: ({ art }) => `
-    <section class="wk-hero-pile">
-      ${nav('Bitwise', ['Work', 'Services', 'Pricing', 'Questions'], 'Say hello')}
-      <div class="wk-copy">
-        <h1>One small studio for every pixel you need.</h1>
-        <p>Brand, product and web design on a single monthly plan. Send a request on Monday, see it on Wednesday.</p>
-        ${actions('Start a project', 'See the work')}
-      </div>
-      <div class="wk-pile" aria-hidden="true">
-          ${pile(art, [[0, 6, 71, 21, 0], [1, 1, 0, 37, 0], [2, 40, 0, 29, 0], [3, 71, 0, 28, 0], [4, 3, 36, 32, -5], [5, 37, 29, 27, 6]])}
-        </div>
-      <div class="wk-pile" aria-hidden="true">
-          ${pile(art, [[6, 67, 0, 32, 0], [7, 33, 0, 33, 0], [8, 4, 0, 27, 0], [9, 36, 25, 29, -8], [10, 66, 32, 32, 7], [11, 70, 53, 26, 0]])}
-        </div>
     </section>`,
 });
 

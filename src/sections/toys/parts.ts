@@ -1,4 +1,6 @@
 // What several toys are made of
+import { btnCss, mix, on } from '../kit.ts';
+import type { Palette } from '../kit.ts';
 
 /** Bricks laid half over each other: joints in shadow, with a thin lit edge below. */
 export const bricks = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='116' height='92' fill='none'%3E%3Cpath stroke='%23fff' stroke-opacity='.09'%20stroke-width='2' d='M0 4h116M0 50h116M32 2v44M90 48v44'/%3E%3Cpath stroke='%23000' stroke-opacity='.3'%20stroke-width='4' d='M0 1h116M0 47h116M29 0v46M87 46v46'/%3E%3C/svg%3E") 50% 0`;
@@ -18,3 +20,9 @@ export const colsCss = `
     .wk-cols h3 { margin-bottom: 0.5rem; font-size: 1.05rem; font-weight: 700; }
     .wk-cols a { display: inline-block; padding: 0.35rem 0; text-decoration: underline transparent; text-underline-offset: 5px; transition: text-decoration-color 160ms; }
     .wk-cols a:hover { text-decoration-color: currentColor; }`;
+
+/** The two buttons under a headline. */
+export const pairCss = (p: Palette, radius?: string) => `${btnCss(radius)}
+    .wk-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .wk-main { background: var(--accent); border-color: var(--accent); color: ${on(p.accent)}; }
+    @media (hover: hover) { .wk-main:hover { background: ${mix(p.accent, '#000000', 0.1)}; } .wk-btn:not(.wk-main):hover { background: var(--ink); color: var(--bg); } }`;
