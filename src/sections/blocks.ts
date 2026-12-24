@@ -40,30 +40,6 @@ add({
     </section>`,
 });
 
-add({
-  id: 'cta-maker', kind: 'Calls to action', name: 'Boxed call to action', tags: 'developer laptop trial split card', height: 600, fonts: ['familjen'],
-  palette: { bg: '#ffffff', ink: '#17131f', accent: '#ffd23f', soft: '#d9f3ef' }, style: 'flat', cast: ['maker'],
-  css: ({ p }) => `${btnCss('14px')}${main(p)}
-    padding: 3rem clamp(0.75rem, 4vw, 3.5rem);
-    .wk-panel { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: end; background: var(--soft); border-radius: 2.5rem; }
-    .wk-copy { display: grid; gap: 1.5rem; align-self: center; justify-items: start; padding: clamp(2rem, 5vw, 4.5rem); }
-    h2 { font: 700 clamp(2.6rem, 5vw, 4.6rem)/1 'Familjen Grotesk', sans-serif; letter-spacing: -0.035em; }
-    p { max-width: 36ch; font-size: 1.2rem; }
-    .wk-art { max-width: 33rem; margin: -4.5rem auto 0; padding: 0 1.5rem 1.5rem; }
-    @media (max-width: 56rem) { .wk-panel { grid-template-columns: minmax(0, 1fr); } .wk-art { margin-top: 0; } }`,
-  html: ({ art }) => `
-    <section class="wk-cta-maker">
-      <div class="wk-panel">
-        <div class="wk-copy">
-          <h2>Ship it before the coffee goes cold.</h2>
-          <p>Connect a repository, pick a branch, and get a link you can send to anyone. No card needed.</p>
-          ${actions('Deploy something')}
-        </div>
-        <div class="wk-art">${art(0)}</div>
-      </div>
-    </section>`,
-});
-
 /* ── Page blocks ── */
 
 add({
