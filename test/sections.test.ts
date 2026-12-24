@@ -3,6 +3,21 @@ import { test } from 'node:test';
 import { transformWithOxc } from 'vite';
 import { build, buildPage, contrast, isWide, pageToHtml, pageToReact, sections, toHtml, toReact } from '../src/sections/index.ts';
 
+/** The markup of one element with everything in it. */
+function partOf(html: string, id: string) {
+  const open = html.match(new RegExp(`<([a-zA-Z]+)[^>]*\\sid="${id}"[^>]*>`));
+  assert.ok(open, `#${id} is drawn again, but it is not there`);
+  if (open[0].endsWith('/>')) return open[0];
+  let depth = 0;
+  for (const tag of html.slice(open.index).matchAll(new RegExp(`<(/?)${open[1]}\\b[^>]*?(/?)>`, 'g'))) {
+    if (tag[1]) depth--;
+    else if (!tag[2]) depth++;
+    if (!depth) return html.slice(open.index, open.index! + tag.index + tag[0].length);
+  }
+  return '';
+}
+const LOOK = /(?:^|[;{\s])(?:fill|stroke|color|opacity|display|visibility|transform|translate|rotate|scale)\s*:/;
+
 test('ids are unique', () => assert.equal(new Set(sections.map((s) => s.id)).size, sections.length));
 
 for (const s of sections) {
@@ -16,6 +31,14 @@ for (const s of sections) {
     assert.ok(page.length < (s.cast.some(isWide) ? 320000 : 100000), `${page.length} characters`);
     // every animation switches off on request
     if (/animation:/.test(out.css)) assert.match(out.css, /prefers-reduced-motion/);
+  });
+  test(`${s.id}: what is drawn twice brings its own colours`, () => {
+    // a rule that names something around the drawing does not reach the copy that <use> makes
+    const { html, css } = build(s.id);
+    for (const id of new Set([...html.matchAll(/<use[^>]*href="#([^"]+)"/g)].map((m) => m[1])))
+      for (const name of new Set([...partOf(html, id).matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/))))
+        for (const [, where, rule] of css.matchAll(new RegExp(`([^{};]*\\.${name}(?![\\w-])[^{};]*)\\{([^{}]*)`, 'g')))
+          assert.doesNotMatch(rule, LOOK, `#${id} is drawn again, and "${where.trim()}" is lost in the copy`);
   });
   test(`${s.id}: React output compiles`, async () => {
     const code = toReact(build(s.id));

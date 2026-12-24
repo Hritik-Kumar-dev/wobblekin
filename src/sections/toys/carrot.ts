@@ -19,7 +19,8 @@ const RINGS = Array.from({ length: 19 }, (_, i) => {
   const long = h * [0.62, 0.55, 0.4, 0.3][(i * 3) % 4];
   return `M${x} ${r(h * from)}q${r(long * 0.22)} ${r(long * 0.5)} ${r(long * 0.06)} ${r(long)}`;
 }).join('');
-/** One leafy bit, used all along every stalk. */
+const GREENS = ['#1d6b34', '#2f8f42', '#4fb04f'];
+/** One leafy bit, used all along every stalk. The colours are attributes, because the carrot is drawn twice and rules from outside do not reach a second copy. */
 const SPRIG = 'M0 0C8-16 4-30 16-38 8-50 22-62 34-54 40-70 60-62 56-46 74-46 74-26 58-22 62-8 44 0 34-8 24 2 10 4 0 0z';
 const STALKS = [[-50, 380, 0], [42, 400, 0], [-26, 500, 1], [20, 520, 1], [-4, 560, 2]].map(([turn, long, tone]) => {
   const bend = turn * 1.1;
@@ -30,7 +31,7 @@ const STALKS = [[-50, 380, 0], [42, 400, 0], [-26, 500, 1], [20, 520, 1], [-4, 5
     const lean = (Math.atan2(2 * bend * t, long) * 180) / Math.PI + (i === 10 ? 40 : i % 2 ? 78 : 6);
     return `<use href="#wk-sprig" transform="translate(${r(x)} ${r(y)})rotate(${r(lean)})scale(${(1.35 - t * 0.5).toFixed(2)})"/>`;
   }).join('');
-  return `<g transform="translate(884 0)rotate(${turn})" class="wk-g${tone}"><path fill="none" stroke="currentColor" stroke-width="15" stroke-linecap="round" d="M0 0Q${r(long * 0.5)} 0 ${spine(1).map(r).join(' ')}"/>${sprigs}</g>`;
+  return `<g transform="translate(884 0)rotate(${turn})" fill="${GREENS[tone]}"><path fill="none" stroke="${GREENS[tone]}" stroke-width="15" stroke-linecap="round" d="M0 0Q${r(long * 0.5)} 0 ${spine(1).map(r).join(' ')}"/>${sprigs}</g>`;
 }).join('');
 const RAYS = Array.from({ length: 18 }, (_, i) => {
   const a = (i / 18) * 2 * Math.PI + 0.08;
@@ -54,8 +55,6 @@ add({
     .wk-feast { position: absolute; z-index: 1; right: 0; bottom: 0; width: 62.500%; aspect-ratio: 900 / 832; }
     .wk-feast > svg { display: block; width: 100%; height: 100%; overflow: visible; }
     .wk-rays { fill: ${ray}; }
-    .wk-g0 { color: #1d6b34; } .wk-g1 { color: #2f8f42; } .wk-g2 { color: #4fb04f; }
-    .wk-g0 use, .wk-g1 use, .wk-g2 use { fill: currentColor; }
     .wk-feed { transform: translateX(calc(var(--eaten) * -1px)); transition: transform 150ms cubic-bezier(0.3, 1.5, 0.5, 1); }
     .wk-still { transform: translateX(calc(var(--eaten) * 1px)); transition: transform 150ms cubic-bezier(0.3, 1.5, 0.5, 1); }
     .wk-teeth-b, .wk-word { visibility: hidden; }
