@@ -40,7 +40,7 @@ add({
     .wk-whistle { display: inline-flex; align-items: center; min-height: 3rem; padding: 0 1.3rem; border-radius: 99px; background: var(--accent); color: ${on(p.accent)}; font-weight: 700; cursor: pointer; visibility: hidden; opacity: 0; transition: opacity 240ms, visibility 0s; }
     &:has(.wk-in:checked) .wk-whistle { visibility: visible; opacity: 1; transition-delay: 1900ms; }
     @media (max-width: 52rem) { .wk-flight { left: 0; } .wk-bird { width: 4.6rem; } .wk-bird > svg { height: 4.4rem; } .wk-note { left: 4.4rem; max-width: calc(100vw - 5.4rem); padding: 0.4rem 0.2rem 0.45rem 0.8rem; font-size: 0.95rem; } .wk-note p { flex: 1; } .wk-note a { display: none; } .wk-post { height: 8.9rem; } }
-    @media (prefers-reduced-motion: reduce) { .wk-flight, .wk-note, .wk-wings, .wk-wing, .wk-feather { animation: none !important; } &:has(.wk-in:checked) .wk-flight { visibility: hidden; } .wk-post { transition: none; } }`,
+    @media (prefers-reduced-motion: reduce) { .wk-flight, .wk-note, .wk-wings, .wk-wing, .wk-feather { animation: none !important; } &:has(.wk-in:checked) :is(.wk-flight, .wk-wings) { visibility: hidden; } .wk-post, .wk-whistle { transition: none; } }`,
   after: `@keyframes wk-arrive { 0% { transform: translate(-22rem, -7rem) rotate(8deg); } 60% { transform: translate(-3rem, -1.4rem) rotate(-7deg); } 84% { transform: translate(0, 0.25rem); } 100% { transform: none; } }
 @keyframes wk-tuck { 0% { visibility: visible; } 100% { visibility: hidden; } }
 @keyframes wk-unfold { from { transform: scaleX(0.02) rotate(6deg); } to { transform: none; } }
