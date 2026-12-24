@@ -126,28 +126,6 @@ add({
 /* ── Footers ── */
 
 add({
-  id: 'footer-crowd', kind: 'Footers', name: 'Footer with crowd', tags: 'fluffy faces links community big', height: 720, fonts: ['bagel'],
-  palette: { bg: '#ffd21f', ink: '#17131f', accent: '#ff3d8b', soft: '#ffffff' },
-  css: () => `${colsCss}
-    padding-top: 5rem;
-    .wk-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 3rem; padding: 0 clamp(1.25rem, 6vw, 5.5rem) 1rem; }
-    h2 { max-width: 9ch; font: 400 clamp(3.2rem, 7.4vw, 6.9rem)/0.9 'Bagel Fat One', sans-serif; letter-spacing: -0.025em; }
-    .wk-legal { padding: 1.5rem clamp(1.25rem, 6vw, 5.5rem) 0; }
-    > svg { height: 23rem; margin-top: 1rem; }`,
-  html: ({ p }) => `
-    <footer class="wk-footer-crowd">
-      <div class="wk-top">
-        <h2>That was everybody.</h2>
-        <nav class="wk-cols" aria-label="Footer">
-          ${cols([['Clubs', 'Near you', 'Online', 'Start one'], ['Fluffle', 'About', 'Hosts', 'Press'], ['Say hi', 'Email', 'Instagram', 'Discord']])}
-        </nav>
-      </div>
-      <p class="wk-legal">© Fluffle. Be nice to each other.</p>
-      ${crowd({ height: 370, r: 78, seed: 9, ink: on(p.soft), fill: p.soft, accent: p.accent, rise: (x) => 0.25 + 0.75 * x })}
-    </footer>`,
-});
-
-add({
   id: 'footer-sit', kind: 'Footers', name: 'Footer with large name', tags: 'big logo type characters sitting bold', height: 620, fonts: ['bagel'],
   palette: { bg: '#ffffff', ink: '#17131f', accent: '#ff5a36', soft: '#ffffff' }, style: 'doodle', cast: ['cat', 'robot', 'penguin', 'ghost'],
   css: ({ p }) => `${colsCss}

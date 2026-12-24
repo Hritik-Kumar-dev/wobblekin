@@ -34,6 +34,7 @@ import './toys/globe.ts';
 import './toys/tabs.ts';
 import './toys/pond.ts';
 import './toys/board.ts';
+import './toys/pompoms.ts';
 import './heroes.ts';
 import './edges.ts';
 import './spots.ts';
