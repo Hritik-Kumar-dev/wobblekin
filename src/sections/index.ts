@@ -16,6 +16,7 @@ import './fine/clock.ts';
 import './fine/awning.ts';
 import './toys/carousel.ts';
 import './toys/door.ts';
+import './toys/stickers.ts';
 import './heroes.ts';
 import './edges.ts';
 import './blocks.ts';

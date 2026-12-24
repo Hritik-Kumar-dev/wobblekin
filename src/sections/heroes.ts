@@ -226,34 +226,3 @@ add({
       ${crowd({ height: 380, r: 74, seed: 4, ink: on(p.soft), fill: p.soft, rise: (x) => 0.35 + 0.65 * Math.abs(x - 0.5) * 2 })}
     </section>`,
 });
-
-add({
-  id: 'hero-stickers', kind: 'Heroes', name: 'Event hero with stickers', tags: 'kids festival school playful centered characters', height: 800, fonts: ['bagel'],
-  palette: { bg: '#3557ff', ink: '#ffffff', accent: '#ffe04a', soft: '#ffffff' }, style: 'sticker', cast: ['monster', 'bulb', 'frog', 'astronaut', 'donut', 'octopus', 'pencil', 'fox'],
-  css: ({ p }) => `${navCss}${btnCss()}${main(p)}
-    min-height: 47rem;
-    .wk-copy { position: relative; z-index: 1; display: grid; justify-items: center; gap: 1.75rem; padding: 6.5rem 1.25rem 0; text-align: center; }
-    h1 { max-width: 11ch; font: 400 clamp(3.4rem, 9vw, 8.4rem)/0.9 'Bagel Fat One', sans-serif; letter-spacing: -0.025em; }
-    .wk-copy p { max-width: 40ch; font-size: 1.25rem; }
-    .wk-actions { justify-content: center; }
-    .wk-sticker { position: absolute; left: var(--x); top: var(--y); width: clamp(5.5rem, var(--s), 14rem); rotate: var(--r); transition: rotate 300ms cubic-bezier(0.34, 1.56, 0.64, 1), scale 300ms cubic-bezier(0.34, 1.56, 0.64, 1); }
-    @media (hover: hover) { .wk-sticker:hover { rotate: 0deg; scale: 1.08; } }
-    @media (max-width: 60rem) {
-      min-height: 0; padding-bottom: 2rem;
-      .wk-copy { padding-top: 1.5rem; }
-      .wk-stickers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; padding: 2.5rem 1.25rem 0; }
-      .wk-sticker { position: static; width: 100%; align-self: center; }
-    }`,
-  html: ({ art }) => `
-    <section class="wk-hero-stickers">
-      ${nav('Pocketfest', ['Programme', 'Workshops', 'Visit'], 'Tickets')}
-      <div class="wk-copy">
-        <h1>Three days of making a mess.</h1>
-        <p>Build a robot, print a poster, name a star. A weekend festival for curious kids and the adults they drag along.</p>
-        ${actions('Book tickets', 'See the programme')}
-      </div>
-      <div class="wk-stickers" aria-hidden="true">
-        ${[[4, 15, 14, -8], [19, 63, 9, 10], [3, 58, 13, 6], [82, 14, 14, 7], [73, 66, 11, -10], [84, 55, 13, -5], [22, 11, 5.5, 0], [70, 10, 8, -6]].map(([x, y, s, r], i) => `<div class="wk-sticker" style="--x:${x}%;--y:${y}%;--s:${s}vw;--r:${r}deg">${art(i)}</div>`).join('\n        ')}
-      </div>
-    </section>`,
-});
