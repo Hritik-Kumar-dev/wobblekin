@@ -66,26 +66,6 @@ add({
 });
 
 add({
-  id: 'band-wide', kind: 'Features', name: 'Section with a wide scene', tags: 'wide full width divider main middle three columns', height: 800, fonts: ['familjen'],
-  palette: { bg: '#ffe9c9', ink: '#17131f', accent: '#17131f', soft: '#ffffff' }, style: 'flat', cast: ['section-long-dog'],
-  css: (c) => `${base(c.p)}
-    padding-top: clamp(3.5rem, 7vw, 6rem);
-    .wk-copy { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); align-items: end; gap: 1.5rem 4rem; padding: 0 ${side}; }
-    h2 { font-size: clamp(2.6rem, 5.4vw, 5rem); }
-    .wk-copy p { max-width: 42ch; font-size: 1.2rem; }${horizon(c)}
-    .wk-art { margin-top: 2.5rem; }
-    @media (max-width: 56rem) { .wk-copy { grid-template-columns: minmax(0, 1fr); } }`,
-  html: ({ art }) => `
-    <section class="wk-band-wide">
-      <div class="wk-copy">
-        <h2>There is room for everyone on this one</h2>
-        <p>One plan covers the whole team. Add as many people as you like and the price stays where it is.</p>
-      </div>
-      <div class="wk-art">${art(0)}</div>
-    </section>`,
-});
-
-add({
   id: 'cta-spot', kind: 'Calls to action', name: 'Banner with a drawing', tags: 'banner strip simple sign up', height: 460, fonts: ['familjen'],
   palette: { bg: '#ffffff', ink: '#17131f', accent: '#17131f', soft: '#ffd84d' }, style: 'flat', cast: ['runner'],
   css: ({ p }) => `${base(p)}
