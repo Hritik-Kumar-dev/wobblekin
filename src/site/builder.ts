@@ -14,7 +14,7 @@ const SLOTS: Slot[] = [
   { name: 'Call to action', list: [...of('Calls to action'), null], none: 'Nothing' },
   { name: 'Footer', list: of('Footers') },
 ];
-const START = ['', 'hero-engraved', 'features-apart', 'pricing-notes', 'cta-summit', 'footer-summit'];
+const START = ['', 'hero-engraved', 'features-apart', 'pricing-notes', 'cta-typeball', 'footer-noon'];
 const COLOURS: Record<string, Palette> = { ...FINE, Sunny: PALETTES.Sunny, Berry: PALETTES.Berry, Mint: PALETTES.Mint };
 const state: { at: number[]; palette: string | null } = { at: SLOTS.map((s, i) => Math.max(0, s.list.findIndex((d) => (d?.id ?? '') === START[i]))), palette: 'Harbour' };
 let live: HTMLIFrameElement | null = null;

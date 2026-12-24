@@ -68,7 +68,7 @@ export interface BuildOptions {
 }
 export interface Built { id: string; name: string; css: string; html: string; fonts: Font[]; creature?: BuiltCreature }
 
-export type FontId = 'geist' | 'news' | 'bodoni' | 'jost' | 'dela' | 'onest' | 'familjen' | 'rozha' | 'bagel' | 'capra' | 'pixel';
+export type FontId = 'geist' | 'news' | 'bodoni' | 'jost' | 'dela' | 'onest' | 'familjen' | 'rozha' | 'bagel' | 'capra' | 'pixel' | 'courier';
 export const FONTS: Record<FontId, Font> = {
   geist: { family: 'Geist', google: 'Geist:wght@400..700' },
   news: { family: 'Newsreader', google: 'Newsreader:opsz,wght@6..72,300..600' },
@@ -81,6 +81,7 @@ export const FONTS: Record<FontId, Font> = {
   bagel: { family: 'Bagel Fat One', google: 'Bagel+Fat+One' },
   capra: { family: 'Caprasimo', google: 'Caprasimo' },
   pixel: { family: 'Pixelify Sans', google: 'Pixelify+Sans:wght@400..700' },
+  courier: { family: 'Courier Prime', google: 'Courier+Prime' },
 };
 
 export const sections: Section[] = [];

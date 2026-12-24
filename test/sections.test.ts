@@ -71,7 +71,7 @@ test('a section with a creature carries its engine, and lets go of it in React',
   assert.match(code, /<canvas ref=\{ref\}/);
   assert.match(code, /it\?\.stop\(\)/);
   await transformWithOxc(code, 'hero.tsx');
-  const page = buildPage(['hero-dragon', 'cta-summit']);
+  const page = buildPage(['hero-dragon', 'cta-typeball']);
   assert.equal(pageToHtml(page, engine).match(/<script>/g)?.length, 1);
   await transformWithOxc(pageToReact(page, engine), 'page.tsx');
   // a section without one never gets a script
