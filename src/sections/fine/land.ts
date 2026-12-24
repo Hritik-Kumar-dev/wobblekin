@@ -103,4 +103,11 @@ export const landCss = `
     .wk-land { position: absolute; inset: 0; width: 100%; height: 100%; }
     .wk-ridge { animation: wk-settle calc(1500ms - var(--i) * 90ms) cubic-bezier(0.16, 1, 0.3, 1) backwards; --from: calc(40px + var(--i) * 22px); }
     .wk-sun { animation: wk-settle 2200ms cubic-bezier(0.16, 1, 0.3, 1) backwards; --from: 90px; }`;
-export const landAfter = '@keyframes wk-settle { from { transform: translateY(var(--from)); } }';
+/** Depth on scroll. A scene that leaves is slower the further away it is; one that arrives rises from the ground up, `also` last. */
+export const landMoves = (way: 'leave' | 'arrive', also = '') => `
+    view-timeline: --wk-land;
+    @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
+      .wk-ridge, .wk-sun${also && `, ${also}`} { animation: ${way === 'leave' ? 'wk-settle 1500ms cubic-bezier(0.16, 1, 0.3, 1) backwards, wk-leave linear both' : 'wk-arrive cubic-bezier(0.2, 0.7, 0.3, 1) both'}; animation-timeline: ${way === 'leave' ? 'auto, ' : ''}--wk-land; animation-range: ${way === 'leave' ? 'normal, exit 0% exit 100%' : 'entry 15% entry 100%'}; }
+      .wk-ridge { --go: ${way === 'leave' ? 'calc(150px - var(--i) * 30px)' : 'calc(20px + var(--i) * 45px)'}; } .wk-sun { --go: ${way === 'leave' ? '230px' : '-60px'}; }${also && ` ${also} { --go: 300px; }`}
+    } }`;
+export const landAfter = '@keyframes wk-settle { from { transform: translateY(var(--from)); } }\n@keyframes wk-leave { to { translate: 0 var(--go); } }\n@keyframes wk-arrive { from { translate: 0 var(--go); } }';

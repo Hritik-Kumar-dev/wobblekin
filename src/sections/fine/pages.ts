@@ -1,7 +1,7 @@
 import { add } from '../kit.ts';
 import { bar, base, button, grain, icon, mark, mix, on } from './parts.ts';
 import type { IconName } from './parts.ts';
-import { hour, land, landAfter, landCss, under } from './land.ts';
+import { hour, land, landAfter, landCss, landMoves, under } from './land.ts';
 import { light } from '../../lib/color.ts';
 
 /* ── Prices that roll over when you switch to yearly ── */
@@ -150,7 +150,7 @@ add({
 add({
   id: 'cta-summit', kind: 'Calls to action', fine: true, name: 'Call to action at night', tags: 'email signup newsletter landscape stars moon scenery centered dark', height: 720, body: 'geist', fonts: ['news'],
   palette: { bg: '#081722', ink: '#ffffff', accent: '#e9d9b6', soft: '#2f6a74' },
-  css: ({ p }) => `${base(p, true)}${button('var(--ink)', 'var(--bg)')}${landCss}
+  css: ({ p }) => `${base(p, true)}${button('var(--ink)', 'var(--bg)')}${landCss}${landMoves('arrive')}
     display: grid; grid-template-columns: minmax(0, 1fr); place-items: start center; height: 45rem; padding: 7.5rem 1.25rem 0; text-align: center;
     &::after { content: ''; position: absolute; inset: 0; ${grain(0.3)} }
     .wk-stars { animation: wk-dim 5s ease-in-out infinite alternate; }
@@ -186,6 +186,7 @@ add({
     height: 53.75rem;
     &::after { content: ''; position: absolute; inset: 0; ${grain(0.34)} }
     .wk-word { font: 500 clamp(90px, 28.5vw, 355px) Geist, system-ui, sans-serif; letter-spacing: -0.065em; animation: wk-settle 2400ms cubic-bezier(0.16, 1, 0.3, 1) backwards; --from: 190px; }
+${landMoves('arrive', '.wk-word').replace(/^\n/, '')}
     .wk-ends { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, auto); gap: 2.5rem clamp(2.5rem, 6vw, 6rem); padding: 5rem var(--side) 0; font-size: 0.9375rem; }
     .wk-ends > p { display: grid; align-content: start; justify-items: start; gap: 1rem; max-width: 24ch; font-size: 1.25rem; font-weight: 500; line-height: 1.3; letter-spacing: -0.025em; }
     .wk-ends > p svg { width: 2rem; }

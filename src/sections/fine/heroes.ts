@@ -1,6 +1,6 @@
 import { add } from '../kit.ts';
 import { bar, base, button, grain, icon, menu, mix, on } from './parts.ts';
-import { hour, land, landAfter, landCss } from './land.ts';
+import { hour, land, landAfter, landCss, landMoves } from './land.ts';
 
 const RISE = '@keyframes wk-rise { from { opacity: 0; transform: translateY(var(--up, 1.25rem)); } }';
 const words = `
@@ -19,7 +19,7 @@ const PLAN: [group: string, bars: Bar[]][] = [
 add({
   id: 'hero-summit', kind: 'Heroes', fine: true, name: 'Product window over mountains', tags: 'saas software app window timeline landscape scenery planning centered', height: 920, fonts: ['news'], body: 'geist',
   palette: { bg: '#0f3142', ink: '#ffffff', accent: '#f6c08f', soft: '#6fa7b1' },
-  css: ({ p }) => `${base(p, true)}${button('var(--ink)', 'var(--bg)')}${bar}${landCss}
+  css: ({ p }) => `${base(p, true)}${button('var(--ink)', 'var(--bg)')}${bar}${landCss}${landMoves('leave')}
     height: 57.5rem;
     &::after { content: ''; position: absolute; inset: 0; ${grain(0.35)} }
     .wk-copy { position: relative; z-index: 2; display: grid; justify-items: center; gap: 1.35rem; padding: 2.75rem 1.25rem 0; text-align: center; }

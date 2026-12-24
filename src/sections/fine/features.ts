@@ -24,7 +24,7 @@ const toggle = (id: string, name: string, about: string, isOn: boolean) => `<lab
 
 add({
   id: 'features-live', kind: 'Features', fine: true, name: 'Dark grid of live panels', tags: 'bento saas developer dashboard chart globe toggles command dark monitoring', height: 1090, body: 'geist', fonts: [],
-  palette: { bg: '#0b0c0e', ink: '#f4f5f6', accent: '#ff7d45', soft: '#141619' },
+  palette: { bg: '#2b1626', ink: '#fbeef0', accent: '#ff8a5c', soft: '#3a2033' },
   css: ({ p }) => `${base(p)}
     padding: 6.5rem var(--side);
     .wk-head { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: end; gap: 1.5rem 3rem; margin-bottom: 3.25rem; }

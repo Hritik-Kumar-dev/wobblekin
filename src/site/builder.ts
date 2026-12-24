@@ -14,9 +14,9 @@ const SLOTS: Slot[] = [
   { name: 'Call to action', list: [...of('Calls to action'), null], none: 'Nothing' },
   { name: 'Footer', list: of('Footers') },
 ];
-const START = ['', 'hero-summit', 'features-live', 'pricing-switch', 'cta-summit', 'footer-summit'];
+const START = ['', 'hero-engraved', 'features-apart', 'pricing-notes', 'cta-summit', 'footer-summit'];
 const COLOURS: Record<string, Palette> = { ...FINE, Sunny: PALETTES.Sunny, Berry: PALETTES.Berry, Mint: PALETTES.Mint };
-const state: { at: number[]; palette: string | null } = { at: SLOTS.map((s, i) => Math.max(0, s.list.findIndex((d) => (d?.id ?? '') === START[i]))), palette: null };
+const state: { at: number[]; palette: string | null } = { at: SLOTS.map((s, i) => Math.max(0, s.list.findIndex((d) => (d?.id ?? '') === START[i]))), palette: 'Harbour' };
 let live: HTMLIFrameElement | null = null;
 
 const page = (): BuiltPage => buildPage(state.at.flatMap((n, i) => SLOTS[i].list[n]?.id ?? []), state.palette ? { palette: COLOURS[state.palette] } : {});
@@ -41,7 +41,7 @@ export function startBuilder() {
     state.palette = name || null;
     update();
   });
-  setPalette('');
+  setPalette(state.palette ?? '');
   $('build-shuffle').addEventListener('click', () => {
     state.at = SLOTS.map((s, i) => {
       const n = Math.floor(Math.random() * (s.list.length - 1));
