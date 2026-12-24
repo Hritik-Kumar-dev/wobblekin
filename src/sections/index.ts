@@ -49,6 +49,7 @@ import './toys/tin.ts';
 import './toys/toaster.ts';
 import './toys/cabin.ts';
 import './toys/theatre.ts';
+import './toys/bubbles.ts';
 import './spots.ts';
 import { build as make, sections } from './kit.ts';
 import type { BuildOptions, Built, Font, SectionKind } from './kit.ts';

@@ -1,5 +1,5 @@
 import { actions, add, btnCss, isWide, mix, on } from './kit.ts';
-import type { Palette, SectionContext } from './kit.ts';
+import type { Palette } from './kit.ts';
 
 /**
  * The places a drawing goes on a page. Each takes one drawing, a single character or a wide scene,
@@ -10,46 +10,7 @@ const base = (p: Palette) => `${btnCss('12px')}
     .wk-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
     .wk-main { background: var(--accent); border-color: var(--accent); color: ${on(p.accent)}; }
     @media (hover: hover) { .wk-main:hover { background: ${mix(p.accent, '#000000', 0.12)}; } .wk-btn:not(.wk-main):hover { background: var(--ink); color: var(--bg); } }`;
-const side = 'clamp(1.25rem, 6vw, 5.5rem)';
-/** A wide scene spans the section, and keeps its size on a phone. A character stands in the middle. */
-const horizon = ({ cast }: SectionContext, tall = '26rem') => (isWide(cast[0])
-  ? `
-    .wk-art { width: max(100%, 56rem); margin-left: 50%; transform: translateX(-50%); }`
-  : `
-    .wk-art { display: grid; justify-items: center; padding: 0 1.25rem; }
-    .wk-art svg { width: auto; max-width: 100%; height: ${tall}; }`);
 const field = (label: string, type: string, name: string) => `<label>${label}<input type="${type}" name="${name}" autocomplete="${name}"></label>`;
-
-const lists: [string, string[]][] = [['Product', ['Overview', 'Pricing', 'Updates']], ['Company', ['About', 'Careers', 'Contact']], ['Help', ['Guides', 'Community', 'Status']]];
-const columns = `<nav class="wk-cols" aria-label="Footer">${lists.map(([head, items]) => `<div><b>${head}</b>${items.map((i) => `<a href="#">${i}</a>`).join('')}</div>`).join('')}</nav>`;
-const footCss = `
-    .wk-top { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2.5rem 4rem; padding: 0 ${side}; }
-    h2 { max-width: 13ch; font-size: clamp(2.4rem, 4.6vw, 4.2rem); }
-    .wk-cols { display: flex; flex-wrap: wrap; gap: 2rem clamp(2rem, 5vw, 5rem); }
-    .wk-cols div { display: grid; align-content: start; }
-    .wk-cols b { padding-bottom: 0.4rem; }
-    .wk-cols a { padding: 0.35rem 0; text-decoration: underline transparent; text-underline-offset: 5px; transition: text-decoration-color 160ms; }
-    .wk-cols a:hover { text-decoration-color: currentColor; }`;
-add({
-  id: 'empty-state', kind: 'Page moments', name: 'Empty screen in an app', tags: 'empty inbox zero nothing dashboard onboarding', height: 620, fonts: ['familjen'],
-  palette: { bg: '#ffffff', ink: '#17131f', accent: '#1d5cff', soft: '#eef4ff' }, style: 'flat', cast: ['sleepy-cat'],
-  css: ({ p, cast }) => `${base(p)}
-    padding: 2rem;
-    .wk-box { display: grid; justify-items: center; align-content: center; gap: 1rem; min-height: max(34rem, 100vh - 4rem); padding: 2.5rem 1.5rem; border-radius: 24px; background: var(--soft); color: ${on(p.soft)}; text-align: center; }
-    .wk-art { width: min(100%, ${isWide(cast[0]) ? '46rem' : '17rem'}); margin-bottom: 0.75rem; }
-    .wk-art svg { max-height: 17rem; }
-    h2 { font-size: clamp(1.9rem, 2.8vw, 2.5rem); }
-    p { max-width: 38ch; margin-bottom: 0.5rem; }`,
-  html: ({ art }) => `
-    <section class="wk-empty-state">
-      <div class="wk-box">
-        <div class="wk-art">${art(0)}</div>
-        <h2>Nothing to do right now</h2>
-        <p>New tasks land here. Add the first one, or enjoy the quiet.</p>
-        ${actions('Add a task')}
-      </div>
-    </section>`,
-});
 
 add({
   id: 'sign-up-spot', kind: 'Page moments', name: 'Sign-up page', tags: 'login register account form auth', height: 860, fonts: ['familjen'],
