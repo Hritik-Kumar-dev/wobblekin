@@ -1,6 +1,6 @@
 import { characters, draw, motionCss } from '../lib/index.ts';
-import type { DrawOptions, StyleId } from '../lib/index.ts';
-import { calm, copy } from './ui.ts';
+import type { DrawOptions } from '../lib/index.ts';
+import { calm } from './ui.ts';
 
 // What makes the site respond: drawings that move while they are on screen, eyes that follow the
 // pointer, figures to poke, and a switch that stops all of it.
@@ -79,7 +79,7 @@ function stillButton() {
   const offer = () => (b.hidden = calm.matches);
   calm.addEventListener('change', offer);
   offer();
-  document.querySelector('.top')!.append(b);
+  document.querySelector('.top')?.append(b);
 }
 
 /* ── Eyes ── */
@@ -141,59 +141,7 @@ export function poke(target: Element, high = 0.2) {
   );
 }
 
-/* ── Who is that? Any figure marked data-who says its name and hands over its code. ── */
-
-function startIntroductions(styleNow: () => StyleId) {
-  const card = document.createElement('div');
-  card.className = 'who';
-  card.hidden = true;
-  card.innerHTML = '<b></b><button type="button">Copy SVG</button><a>Open</a>';
-  document.body.append(card);
-  const [name, take, open] = card.children as unknown as [HTMLElement, HTMLButtonElement, HTMLAnchorElement];
-  let who = '';
-  let look = styleNow();
-  let timer: ReturnType<typeof setTimeout>;
-  const later = (fn: () => void, ms: number) => {
-    clearTimeout(timer);
-    timer = setTimeout(fn, ms);
-  };
-  const hide = () => (card.hidden = true);
-  const figure = (e: Event) => (e.target as Element).closest?.('[data-who]');
-  const meet = (el: Element) => {
-    who = el.getAttribute('data-who')!;
-    name.textContent = nameOf(who);
-    look = (el.closest<HTMLElement>('[data-look]')?.dataset.look as StyleId | undefined) ?? styleNow();
-    open.href = `art.html?style=${look}#${who}`;
-    card.hidden = false;
-    const b = el.getBoundingClientRect();
-    const c = card.getBoundingClientRect();
-    const x = Math.max(8, Math.min(innerWidth - c.width - 8, b.left + b.width / 2 - c.width / 2));
-    // over its head if that is free, then across its forehead, then under its feet
-    const clear = (y: number) => y > 8 && y + c.height < innerHeight - 8 && ![0, 0.25, 0.5, 0.75, 1].some((k) => [0, 1].some((j) => document.elementsFromPoint(x + c.width * k, y + c.height * j).some((hit) => hit.matches('a, button, h1, h2, h3, p, .dock') && !card.contains(hit))));
-    const spots = [b.top - c.height - 6, b.top + 6, b.bottom + 6];
-    const y = spots.find(clear) ?? Math.max(8, Math.min(innerHeight - c.height - 8, spots[1]));
-    card.style.left = `${x}px`;
-    card.style.top = `${y}px`;
-  };
-  document.addEventListener('pointerover', (e) => {
-    if (e.pointerType !== 'mouse') return;
-    if (card.contains(e.target as Node)) return clearTimeout(timer);
-    const el = figure(e);
-    if (el && el.getAttribute('data-who') === who && !card.hidden) clearTimeout(timer);
-    else if (el) later(() => meet(el), card.hidden ? 140 : 60);
-    else later(hide, 260);
-  });
-  document.addEventListener('click', (e) => {
-    const el = figure(e);
-    if (el) meet(el);
-    else if (!card.contains(e.target as Node)) hide();
-  });
-  addEventListener('scroll', hide, { passive: true });
-  addEventListener('keydown', (e) => e.key === 'Escape' && hide());
-  take.addEventListener('click', () => copy(draw(who, { style: look }), `Copied ${nameOf(who)} as SVG`));
-}
-
-export function startLife(styleNow?: () => StyleId) {
+export function startLife() {
   stillButton();
   let at: [number, number] | null = null;
   addEventListener('pointermove', (e) => {
@@ -210,5 +158,4 @@ export function startLife(styleNow?: () => StyleId) {
     if (el) poke(el);
   });
   addEventListener('scroll', () => (looked = 0), { passive: true });
-  if (styleNow) startIntroductions(styleNow);
 }

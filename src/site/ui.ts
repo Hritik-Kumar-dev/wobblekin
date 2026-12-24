@@ -25,6 +25,9 @@ export function choices<T extends string>(host: HTMLElement, list: readonly (rea
   return set;
 }
 
+/** Keep the chosen item of the side list in sight. */
+export const reveal = () => $('list').querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+
 /** A colour well: the swatch is the control. */
 export function well(label: string, value: string, change: (value: string) => void) {
   const w = document.createElement('label');
@@ -68,6 +71,25 @@ export function wireDialog(dialog: HTMLDialogElement, { step, closed }: { step?:
     });
   }
   if (closed) dialog.addEventListener('close', closed);
+}
+
+/** The dock's buttons each open a panel beside it, one at a time. Escape closes it. */
+export function startDock() {
+  const buttons = [...document.querySelectorAll<HTMLElement>('[data-panel]')];
+  const show = (id?: string) => {
+    for (const b of buttons) {
+      const on = b.dataset.panel === id;
+      b.setAttribute('aria-expanded', String(on));
+      $(b.dataset.panel!).hidden = !on;
+    }
+  };
+  for (const b of buttons) b.addEventListener('click', () => show(b.getAttribute('aria-expanded') === 'true' ? undefined : b.dataset.panel));
+  addEventListener('keydown', (e) => {
+    const open = buttons.find((b) => b.getAttribute('aria-expanded') === 'true');
+    if (e.key !== 'Escape' || !open || document.querySelector('dialog[open]')) return;
+    if ($(open.dataset.panel!).contains(document.activeElement)) open.focus();
+    show();
+  });
 }
 
 let hush: ReturnType<typeof setTimeout>;

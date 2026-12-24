@@ -7,10 +7,11 @@ import { BEASTS, MOVING, beastCode, lair } from './lair.ts';
 import type { MovingFormat } from '../lib/moving.ts';
 import { startLife } from './life.ts';
 import { paintCode } from './code.ts';
-import { $, choices, copy } from './ui.ts';
+import { $, choices, copy, reveal, startDock } from './ui.ts';
 
 startLife();
 startFind();
+startDock();
 
 // Links: creatures.html#dragon, or #dragon-2 for its third coat
 const read = () => {
@@ -20,21 +21,23 @@ const read = () => {
 const [scene, turns, follows] = ['scene', 'turns', 'follows'].map((id) => $<HTMLInputElement>(id));
 let format: MovingFormat = 'html';
 let started = false;
+const pressName = choices($('list'), BEASTS.map((b) => [b.id, b.name] as const), (id) => show.pick(id));
 const show = lair($('lair'), read().id, (b, coat) => {
   if (started) history.replaceState(null, '', b.id === BEASTS[0].id && !coat ? location.pathname : `#${b.id}${coat ? `-${coat}` : ''}`);
   document.title = `${b.name} in 3D: Wobblekin`;
+  pressName(b.id);
+  reveal();
   queueMicrotask(write);
-}, 'h1');
+});
 if (read().coat) show.pick(read().id, read().coat);
 started = true;
 const kept = () => ({ coat: show.coat(), backdrop: scene.checked, drag: turns.checked, follow: Number(follows.value) });
 let turn = 0;
 async function write() {
   const mine = ++turn;
+  $('copy').setAttribute('aria-label', `Copy ${MOVING[format]}`);
   const text = await beastCode(format, show.beast(), kept(), true);
-  if (mine !== turn) return;
-  $('code').innerHTML = paintCode(text);
-  $('copy').textContent = `Copy ${MOVING[format]}`;
+  if (mine === turn) $('code').innerHTML = paintCode(text);
 }
 choices($('formats'), (Object.keys(MOVING) as MovingFormat[]).map((k) => [k, MOVING[k]] as const), (k) => {
   format = k;

@@ -1,57 +1,25 @@
 /* The creatures' stage: see lair.ts */
-.lair { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; overflow: hidden; height: min(46rem, 88svh); border-radius: 18px; background: #14121a; color: #fff; isolation: isolate; }
-.lair.full { height: calc(100svh - 4rem); min-height: 34rem; border-radius: 0; }
+.lair { position: relative; display: grid; height: 100%; background: #14121a; color: #fff; isolation: isolate; }
 .lair > :is(canvas, .lair-still) { position: absolute; inset: 0; width: 100%; height: 100%; }
 .lair > canvas { opacity: 0; }
 .lair[data-live] > canvas { opacity: 1; transition: opacity 420ms ease; }
 .lair-still { object-fit: cover; z-index: -1; }
-.lair[data-bare] { background: var(--mat); color: var(--ink); }
+.lair[data-bare] { background: var(--canvas); color: var(--ink); }
 .lair[data-bare] .lair-still { visibility: hidden; }
-.lair::after { content: ''; position: absolute; inset: auto 0 0; height: 16rem; background: linear-gradient(transparent, rgb(8 7 12 / 0.55)); pointer-events: none; }
+.lair::after { content: ''; position: absolute; inset: auto 0 0; height: 12rem; background: linear-gradient(transparent, rgb(8 7 12 / 0.45)); pointer-events: none; }
 .lair[data-bare]::after { display: none; }
-.lair-text { z-index: 1; align-self: end; display: grid; justify-items: start; gap: 0.6rem; max-width: 27rem; padding: 0 1.75rem 1.5rem; pointer-events: none; }
-.lair.full .lair-text { padding: 0 var(--side) 1.75rem; max-width: calc(var(--side) + 27rem); }
-.lair-text > :is(h1, h3) { font-size: clamp(2.6rem, 5vw, 4.25rem); font-weight: 700; font-stretch: 78%; letter-spacing: -0.03em; line-height: 0.95; }
-.lair-text p { font-size: 1.0625rem; line-height: 1.45; text-wrap: pretty; }
-.lair-do { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; padding-top: 0.5rem; pointer-events: auto; }
-.lair-do .btn { background: #fff; color: #14161a; box-shadow: none; }
+.lair-text { z-index: 1; align-self: end; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; padding: 1.75rem 2rem; pointer-events: none; }
+.lair-text h1 { font-size: 1.5rem; }
+.lair-do { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; pointer-events: auto; }
+.lair-do .btn { background: #fff; color: var(--ink); box-shadow: none; }
 .lair[data-bare] .lair-do .btn { background: var(--ink); color: #fff; }
-.coats { display: flex; gap: 0.15rem; }
-.coats button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; }
-.coats i { width: 1.75rem; height: 1.75rem; border-radius: 50%; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35); transition: box-shadow 160ms; }
+.coats { display: flex; }
+.coats button { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; }
+.coats i { width: 1.4rem; height: 1.4rem; border-radius: 50%; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.35); transition: box-shadow 160ms; }
 .coats [aria-pressed='true'] i { box-shadow: 0 0 0 2px #14121a, 0 0 0 4px #fff; }
-.lair[data-bare] .coats [aria-pressed='true'] i { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
-.lair :focus-visible { outline-color: #fff; }
-.lair-list { z-index: 1; display: flex; gap: 0.5rem; overflow-x: auto; padding: 4px 1.75rem 1.5rem; scrollbar-width: none; }
-.lair.full .lair-list { padding: 4px var(--side) 1.75rem; }
-.lair-list button { position: relative; flex: 1 0 7rem; overflow: hidden; height: 5rem; border-radius: 12px; text-align: left; }
-.lair-list img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale 300ms var(--out); }
-.lair-list button::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(transparent 40%, rgb(0 0 0 / 0.6)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18); transition: box-shadow 160ms; }
-.lair-list [aria-pressed='true']::after { box-shadow: inset 0 0 0 2.5px #fff; }
-.lair-list span { position: absolute; z-index: 1; inset: auto 0.7rem 0.45rem; color: #fff; font-size: 0.875rem; font-weight: 550; white-space: nowrap; }
-@media (hover: hover) { .lair-list button:hover img { scale: 1.06; } .lair-do .btn:hover { background: #e9eaee; } .lair[data-bare] .lair-do .btn:hover { background: #31353d; } }
-
-.take-one { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: 2rem clamp(2rem, 6vw, 6rem); padding: clamp(3rem, 7vw, 6rem) var(--side); }
-.take-text { display: grid; align-content: start; gap: 0.35rem; }
-.take-text h2 { font-size: clamp(2rem, 3.4vw, 2.9rem); font-weight: 700; font-stretch: 78%; letter-spacing: -0.03em; line-height: 0.98; }
-.take-text p { margin: 0.5rem 0 0.75rem; color: var(--quiet); font-size: 1.0625rem; text-wrap: pretty; }
-.take-code { overflow: hidden; border-radius: 16px; background: #16181d; }
-.take-code .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem; border-bottom: 1px solid rgb(255 255 255 / 0.1); }
-.take-code .seg { background: rgb(255 255 255 / 0.08); }
-.take-code .seg button { color: #a9afba; }
-.take-code .seg [aria-pressed='true'] { background: rgb(255 255 255 / 0.16); color: #fff; box-shadow: none; }
-.take-code .btn { background: #fff; color: var(--ink); }
-.take-code .code { max-height: 26rem; border-radius: 0; }
-
+.lair[data-bare] .coats [aria-pressed='true'] i { box-shadow: 0 0 0 2px var(--canvas), 0 0 0 4px var(--ink); }
+.lair:not([data-bare]) :focus-visible { outline-color: #fff; }
+@media (hover: hover) { .lair-do .btn:hover { background: #e9e9e9; } .lair[data-bare] .lair-do .btn:hover { background: #333; } }
 /* it stands still for people who asked for that, so there is nothing to set off */
 @media (prefers-reduced-motion: reduce) { .lair-do .btn { display: none; } }
-
-@media (max-width: 48rem) {
-  .lair, .lair.full { height: calc(100svh - 4rem); min-height: 36rem; }
-  .part .lair { height: 82svh; }
-  .lair-text { padding: 0 1.25rem 1.1rem; }
-  .lair-text p { font-size: 1rem; }
-  .lair-list { padding: 4px 1.25rem 1.1rem; }
-  .lair-list button { flex: none; width: 7rem; height: 4.5rem; }
-  .take-one { grid-template-columns: minmax(0, 1fr); }
-}
+@media (max-width: 56rem) { .lair-text { align-content: end; padding: 1rem 1.1rem 5.25rem; } }

@@ -14,12 +14,12 @@ import type { Mock, PlaceId } from './places.ts';
 import { copySolid, isSolid, solid, solidCode, solidEngine, solidList } from './solids.ts';
 import type { AnyStyle, SolidChoice } from './solids.ts';
 import { tint } from './tints.ts';
-import { $, button, choices, copy, well, whenNear, wireDialog } from './ui.ts';
+import { $, button, choices, copy, reveal, well, whenNear, wireDialog } from './ui.ts';
 
-interface Tile { tile: HTMLElement; art: HTMLElement; c: CharacterInfo; seen: boolean; text: string; solid?: Solid }
+interface Tile { tile: HTMLElement; art: HTMLElement; c: CharacterInfo; seen: boolean; solid?: Solid }
 const tiles = new Map<string, Tile>();
 const shelves = new Map<string, HTMLElement>();
-const state: { style: AnyStyle; group: string; words: string[] } = { style: 'doodle', group: 'All', words: [] };
+const state: { style: AnyStyle; group: string } = { style: 'doodle', group: 'All' };
 /** The last choice of each kind, for when you switch back. */
 const last: { drawn: StyleId; solid: SolidId } = { drawn: 'doodle', solid: 'clay' };
 const drawn = () => state.style as StyleId;
@@ -33,7 +33,7 @@ let pressStyle: (style: AnyStyle) => void;
 let pressKind: (kind: 'drawn' | 'solid') => void;
 export function startCast() {
   const countOf = (g: string) => characters.filter((c) => g === 'All' || c.group === g).length;
-  pressGroup = choices($('groups'), ['All', ...TYPES].map((g): [string, string] => [g, `${g}<span>${countOf(g)}</span>`]), setGroup);
+  pressGroup = choices($('list'), ['All', ...TYPES].map((g): [string, string] => [g, `${g}<span>${countOf(g)}</span>`]), setGroup);
   pressKind = choices($('kinds'), [['drawn', 'Drawn'], ['solid', '3D']] as const, (kind) => setStyle(last[kind]));
   for (const type of TYPES) {
     const shelf = document.createElement('section');
@@ -47,25 +47,14 @@ export function startCast() {
     const tile = document.createElement('div');
     tile.className = 'piece';
     const art = button('', () => show(c.id), { class: 'art', 'aria-label': `Open ${c.name}` });
-    const row = document.createElement('div');
-    row.className = 'piece-row';
-    row.append(
-      Object.assign(document.createElement('span'), { textContent: c.name }),
-      button('Copy', () => (isSolid(state.style) ? copySolid(c.id, state.style) : copy(FORMATS.svg.make(draw(c.id, { style: state.style }), c.id), `Copied ${c.name} as SVG`)), { class: 'text-btn', 'aria-label': `Copy ${c.name}` }),
-    );
-    tile.append(art, row);
+    tile.append(art, Object.assign(document.createElement('span'), { textContent: c.name }));
     shelves.get(c.group)!.lastElementChild!.append(tile);
-    const t: Tile = { tile, art, c, seen: false, text: [c.name, c.group, ...c.tags].join(' ').toLowerCase() };
+    const t: Tile = { tile, art, c, seen: false };
     tiles.set(c.id, t);
     watch(t);
     greet(t);
     alive(art);
   }
-  const search = $<HTMLInputElement>('find-character');
-  search.addEventListener('input', () => {
-    state.words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
-    filter();
-  });
   alive($('sheet-art'));
   startSheet();
 }
@@ -78,7 +67,8 @@ export function setGroup(g: string) {
   state.group = g;
   pressGroup(g);
   filter();
-  if (scrollY > $('library').offsetTop) $('library').scrollIntoView();
+  reveal();
+  scrollTo(0, 0);
   onChange();
 }
 function paint(t: Tile, wiggle = false) {
@@ -112,29 +102,16 @@ function greet(t: Tile) {
 }
 
 function filter() {
-  let shown = 0;
-  for (const { tile, c, text } of tiles.values()) {
-    tile.hidden = !((state.group === 'All' || state.group === c.group) && state.words.every((w) => text.includes(w)));
-    if (!tile.hidden) shown++;
-  }
-  for (const shelf of shelves.values()) shelf.hidden = !shelf.querySelector('.piece:not([hidden])');
-  $('no-cast').hidden = shown > 0;
-  $('no-cast').textContent = `Nothing ${state.group === 'All' ? '' : `in ${state.group.toLowerCase()} `}matches that. Try a simpler word, like “fox”, “sleepy” or “ocean”${state.group === 'All' ? '' : ', or choose All'}.`;
+  for (const { tile, c } of tiles.values()) tile.hidden = state.group !== 'All' && state.group !== c.group;
+  for (const [type, shelf] of shelves) shelf.hidden = state.group !== 'All' && state.group !== type;
 }
 
 /** The row of styles: ten drawn ones, or eight in 3D. */
-let row: Solid[] = [];
 let shownKind = '';
 function styleRow(kind: 'drawn' | 'solid') {
   if (kind === shownKind) return;
   shownKind = kind;
-  for (const r of row) r.stop();
-  row = [];
-  if (kind === 'drawn') pressStyle = choices($('styles'), styleList.map(([s, label]) => [s, `${picture('cat', { style: s })}<span>${label}</span>`] as const), setStyle) as typeof pressStyle;
-  else {
-    pressStyle = choices($('styles'), solidList.map(([s, label]) => [s, `<i></i><span>${label}</span>`] as const), setStyle) as typeof pressStyle;
-    row = solidList.map(([s], i) => solid($('styles').children[i].firstElementChild!, 'cat', s, { drag: false, poke: false }));
-  }
+  pressStyle = choices<AnyStyle>($('styles'), kind === 'drawn' ? styleList : solidList, setStyle);
   pressKind(kind);
 }
 export function setStyle(s: AnyStyle) {
@@ -180,7 +157,7 @@ const follow = $<HTMLInputElement>('follow');
 export function show(id: string) {
   open = { id, seed: 1, colors: {}, ink: null, weight: 1, wiggle: false, motion: 'own', depth: 1, follow: 1 };
   $('sheet-name').textContent = nameOf(open);
-  $('sheet-art').style.background = tint(tiles.get(id)!.c.group);
+  $('sheet-art').style.background = tiles.get(id)!.c.tall ? tint(tiles.get(id)!.c.group) : '';
   $('sheet-art').classList.toggle('wide', !!tiles.get(id)!.c.tall);
   const dialog = $<HTMLDialogElement>('sheet');
   if (!dialog.open) dialog.showModal();
@@ -275,14 +252,11 @@ function formats() {
   else choices($('sheet-formats'), (Object.keys(FORMATS) as FormatId[]).map((k) => [k, FORMATS[k].label] as const), (k) => (format = k, render()))(format);
 }
 function startSheet() {
-  const hint = () => ($('uses-hint').textContent = PLACES.find((p) => p.id === place)?.hint ?? 'Choose a place to see this drawing in a finished section, then copy that section.');
   choices($('sheet-uses'), [['', 'Drawing only'], ...PLACES.map((p) => [p.id, p.label] as const)] as const, (id) => {
     place = id || null;
-    hint();
     formats();
     render();
   })('');
-  hint();
   formats();
   wireDialog($<HTMLDialogElement>('sheet'), {
     step: (by) => {

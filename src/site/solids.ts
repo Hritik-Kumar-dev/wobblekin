@@ -6,7 +6,6 @@ import { SOLIDS, hold, mount, pack, solidArt } from '../lib/solid/index.ts';
 import type { Solid, SolidId, SolidOptions } from '../lib/solid/index.ts';
 import type { MotionId } from '../lib/types.ts';
 import { nameOf, onStill } from './life.ts';
-import { styleList } from './looks.ts';
 import { copy } from './ui.ts';
 
 // The 3D styles on this site: a canvas where a flat style has an SVG.
@@ -15,8 +14,6 @@ export type AnyStyle = StyleId | SolidId;
 export const isSolid = (s: string): s is SolidId => s in SOLIDS;
 export const solidList = (Object.keys(SOLIDS) as SolidId[]).map((s) => [s, SOLIDS[s].label] as const);
 export const labelOf = (s: AnyStyle) => (isSolid(s) ? `${SOLIDS[s].label} 3D` : STYLES[s].label);
-/** Both kinds of style, for a select. */
-export const styleOptions = [['Drawn', styleList], ['3D', solidList]].map(([label, list]) => `<optgroup label="${label}">${(list as typeof solidList).map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</optgroup>`).join('');
 onStill(hold);
 
 /** What can be changed about a drawing in 3D. `move` is how all of it moves. */

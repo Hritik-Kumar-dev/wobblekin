@@ -9,95 +9,61 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script type="module" src="/src/site/sections-page.ts"></script>
   </head>
-  <body>
-    <a class="skip" href="#section-list">Skip to the sections</a>
-    <header class="top">
-      <a class="logo" href="./"><img src="/favicon.svg" alt="" width="30" height="30" /><span class="word">Wobblekin</span></a>
-      <nav aria-label="Main">
-        <a href="art.html"><span class="long">Illustrations</span><span class="brief">Art</span></a>
-        <a href="creatures.html">Creatures</a>
-        <a href="sections.html" aria-current="page">Sections</a>
-        <a href="https://github.com/Hritik-Kumar-dev/wobblekin">GitHub</a>
-      </nav>
-      <button type="button" class="find-open" id="find-open" aria-label="Search components"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" /><path d="M13 13l5 5" /></svg><span>Search components</span><kbd>Ctrl K</kbd></button>
-    </header>
-    <main>
-      <section class="shelf" id="sections">
-        <div class="shelf-head">
-          <h1>Page sections</h1>
-          <p>Open a section to change its colours, swap the illustration and check it at phone and tablet size. Then copy it as HTML or React.</p>
-        </div>
-        <div class="finder">
-          <div class="chips" id="kinds" role="group" aria-label="Kind of section"></div>
-          <label class="search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" /><path d="M13 13l5 5" /></svg><span class="sr">Search sections</span><input id="find-section" type="search" placeholder="Search sections" autocomplete="off" /></label>
-        </div>
-        <div id="section-list"></div>
-        <p class="nothing" id="no-sections" role="status" hidden></p>
+  <body class="app">
+    <a class="skip" href="#canvas">Skip to the preview</a>
+    <aside class="side">
+      <div class="top"><a class="logo" href="./"><img src="/favicon.svg" alt="" width="28" height="28" />Wobblekin</a></div>
+      <button type="button" class="find-open" id="find-open" aria-label="Search everything"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" /><path d="M13 13l5 5" /></svg><span>Search</span><kbd>Ctrl K</kbd></button>
+      <nav class="tabs" aria-label="Main"><a href="sections.html" aria-current="page">Sections</a><a href="art.html">Drawings</a><a href="creatures.html">Creatures</a></nav>
+      <div class="side-list" id="list" role="group" aria-label="Sections"></div>
+      <a class="side-end" href="https://github.com/Hritik-Kumar-dev/wobblekin">GitHub</a>
+    </aside>
+    <main class="canvas" id="canvas">
+      <h1 class="sr" id="name">Page sections</h1>
+      <div class="view" id="view">
+      <div class="stage" id="stage"></div>
+      <div class="dock" id="dock" role="toolbar" aria-label="Tools">
+        <button type="button" id="copy"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" /><path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2" /></svg></button>
+        <button type="button" data-panel="code-panel" aria-label="See code" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 5.5L2 10l4.5 4.5M13.5 5.5L18 10l-4.5 4.5" /></svg></button>
+        <button type="button" data-panel="tune-panel" aria-label="Customise" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h7M14 6h3M3 14h3M10 14h7" /><circle cx="12" cy="6" r="2" /><circle cx="8" cy="14" r="2" /></svg></button>
+      </div>
+      <section class="panel code-panel" id="code-panel" aria-label="Code" hidden>
+        <div class="seg" id="formats" role="group" aria-label="Code format"></div>
+        <pre class="code" id="code" tabindex="0" aria-label="Code"></pre>
       </section>
-      <section class="build" id="build">
+      <section class="panel" id="tune-panel" aria-label="Customise" hidden>
+        <div class="seg" id="widths" role="group" aria-label="Preview width"></div>
+        <fieldset>
+          <legend>Colours</legend>
+          <div class="palettes" id="palettes"></div>
+          <div class="wells" id="section-wells"></div>
+          <p class="warn" id="contrast" role="status" hidden></p>
+        </fieldset>
+        <fieldset id="cast-field">
+          <legend>Drawings</legend>
+          <div class="slots" id="slots"></div>
+        </fieldset>
+        <fieldset id="style-field">
+          <legend>Style</legend>
+          <div class="looks" id="looks"></div>
+        </fieldset>
+        <div class="row"><label class="check"><input id="section-motion" type="checkbox" />Animate</label>
+        <button type="button" class="text-btn" id="section-reset">Reset</button></div>
+      </section>
+      </div>
+      <section class="build" id="builder" aria-label="Page builder" hidden>
         <div class="build-side">
-          <h2>Build a whole page</h2>
-          <p>Choose each part, then copy the page as one file.</p>
           <div id="build-slots"></div>
           <div class="palettes" id="build-colours" role="group" aria-label="Page colours"></div>
           <div class="build-take">
-            <button type="button" class="btn solid" id="build-html">Copy HTML</button>
-            <button type="button" class="btn solid" id="build-react">Copy React</button>
-            <button type="button" class="btn" id="build-shuffle">Shuffle</button>
+            <button type="button" class="btn dark" id="build-html">Copy HTML</button>
+            <button type="button" class="btn" id="build-react">Copy React</button>
+            <button type="button" class="text-btn" id="build-shuffle">Shuffle</button>
           </div>
         </div>
-        <div class="browser"><div class="build-stage" id="build-stage"></div></div>
+        <div class="build-stage" id="build-stage"></div>
       </section>
     </main>
-    <footer class="foot">
-      <div class="foot-name">
-        <a class="logo" href="./"><img src="/favicon.svg" alt="" width="30" height="30" />Wobblekin</a>
-        <p>Free, open source illustrations and page sections under the MIT licence.</p>
-      </div>
-      <nav aria-label="Illustrations"><b>Illustrations</b><a href="art.html?type=Hero+scenes">Hero scenes</a><a href="art.html?type=Footer+scenes">Footer scenes</a><a href="art.html?type=People">People</a><a href="art.html?type=Animals">Animals</a><a href="art.html?style=clay">In 3D</a><a href="art.html">All types</a></nav>
-      <nav aria-label="Sections"><b>Sections</b><a href="sections.html#hero-thinker">Heroes</a><a href="sections.html#pricing-sizes">Pricing</a><a href="sections.html#footer-sea">Footers</a><a href="sections.html">All sections</a></nav>
-      <nav aria-label="Project"><b>Project</b><a href="creatures.html">3D creatures</a><a href="sections.html#build">Page builder</a><a href="https://github.com/Hritik-Kumar-dev/wobblekin">GitHub</a><a href="https://github.com/Hritik-Kumar-dev/wobblekin/blob/main/LICENSE">Licence</a></nav>
-    </footer>
-
-    <dialog class="studio" id="studio" aria-labelledby="studio-name">
-      <div class="studio-bar">
-        <h2 id="studio-name" tabindex="-1" autofocus></h2>
-        <div class="seg" id="widths" role="group" aria-label="Preview width"></div>
-        <div class="bar-end">
-          <button type="button" class="icon" data-step="-1" aria-label="Previous section"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4l-6 6 6 6" /></svg></button>
-          <button type="button" class="icon" data-step="1" aria-label="Next section"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4l6 6-6 6" /></svg></button>
-          <button type="button" class="icon" data-close aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" /></svg></button>
-        </div>
-      </div>
-      <div class="studio-body">
-        <div class="stage" id="stage"></div>
-        <pre class="code" id="section-code" tabindex="0" aria-label="Section code" hidden></pre>
-        <div class="panel">
-          <fieldset>
-            <legend>Colours</legend>
-            <div class="palettes" id="palettes"></div>
-            <div class="wells" id="section-wells"></div>
-            <p class="warn" id="contrast" role="status" hidden></p>
-          </fieldset>
-          <fieldset id="cast-field">
-            <legend>Illustrations</legend>
-            <p class="hint" id="cast-hint"></p>
-            <div class="slots" id="slots"></div>
-          </fieldset>
-          <fieldset id="style-field">
-            <legend>Art style</legend>
-            <div class="looks" id="looks"></div>
-          </fieldset>
-          <label class="check"><input id="section-motion" type="checkbox" />Animate this section</label>
-          <button type="button" class="text-btn" id="section-reset">Reset changes</button>
-        </div>
-        <div class="take">
-          <div class="seg" id="section-formats" role="group" aria-label="Code format"></div>
-          <button type="button" class="btn" id="toggle-code" aria-pressed="false">See code</button>
-          <button type="button" class="btn solid" id="section-copy"></button>
-        </div>
-      </div>
-    </dialog>
 
     <dialog class="picker" id="picker" aria-labelledby="picker-name">
       <div class="picker-head">

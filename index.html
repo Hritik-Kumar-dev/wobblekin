@@ -10,154 +10,19 @@
     <script type="module" src="/src/site/home.ts"></script>
   </head>
   <body class="home">
-    <a class="skip" href="#wall">Skip to the sections</a>
-    <header class="top">
-      <a class="logo" href="./" aria-current="page"><img src="/favicon.svg" alt="" width="30" height="30" /><span class="word">Wobblekin</span></a>
-      <nav aria-label="Main">
-        <a href="art.html"><span class="long">Illustrations</span><span class="brief">Art</span></a>
-        <a href="creatures.html">Creatures</a>
-        <a href="sections.html">Sections</a>
-        <a href="https://github.com/Hritik-Kumar-dev/wobblekin">GitHub</a>
-      </nav>
-      <button type="button" class="find-open" id="find-open" aria-label="Search components"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" /><path d="M13 13l5 5" /></svg><span>Search components</span><kbd>Ctrl K</kbd></button>
-    </header>
     <main>
-      <section class="hero" id="hero">
-        <div class="hero-top">
-          <div class="hero-text">
-            <h1>Illustrated components for your website</h1>
-            <p><span data-count="sections">38</span> page sections, <span data-count="art">354</span> animated drawings in 2D and 3D, and seven live creatures. Free, no install: choose one and copy the code.</p>
-            <div class="hero-actions">
-              <a class="btn solid" href="sections.html">Browse sections</a>
-              <a class="btn" href="art.html">Browse illustrations</a>
-            </div>
-          </div>
-          <div class="cast" id="cast" aria-hidden="true"></div>
-        </div>
-        <div class="bench" id="bench" role="region" aria-label="Try a component">
-          <div class="bench-list" id="bench-list"></div>
-          <div class="bench-main">
-            <div class="bench-bar">
-              <h2 id="bench-name"></h2><span id="bench-kind"></span>
-              <div class="seg" id="bench-widths" role="group" aria-label="Preview width"></div>
-              <a class="link" id="bench-edit" href="sections.html">Edit</a>
-            </div>
-            <div class="bench-view" id="bench-view"></div>
-            <div class="bench-styles" id="bench-styles" role="group" aria-label="Art style"></div>
-          </div>
-          <div class="bench-code">
-            <div class="bench-bar">
-              <div class="seg" id="bench-formats" role="group" aria-label="Code format"></div>
-              <button type="button" class="btn" id="bench-copy"></button>
-            </div>
-            <pre class="code" id="bench-code" tabindex="0" aria-label="Code"></pre>
-            <p id="bench-size"></p>
+      <div class="intro">
+        <div class="top"><a class="logo" href="./" aria-current="page"><img src="/favicon.svg" alt="" width="36" height="36" />Wobblekin</a></div>
+        <div class="intro-text">
+          <h1>Illustrated components for your website</h1>
+          <p>Page sections, animated drawings and 3D creatures. Free to copy.</p>
+          <div class="intro-do">
+            <a class="btn dark" href="sections.html">Browse components</a>
+            <a class="btn" href="https://github.com/Hritik-Kumar-dev/wobblekin">GitHub</a>
           </div>
         </div>
-      </section>
-
-      <section class="part" id="wall">
-        <div class="part-head">
-          <h2>Whole sections, already illustrated</h2>
-          <p>Plain HTML or React with the layout, type and drawings done. Change the words and ship it.</p>
-          <a class="btn" href="sections.html"><span>All <span data-count="sections">38</span> sections</span></a>
-        </div>
-        <div class="wall" id="wall-tiles"></div>
-      </section>
-
-      <section class="part night" id="creatures">
-        <div class="part-head">
-          <h2>Creatures that look back</h2>
-          <p>Seven 3D animals with their own bones, fur, scales and fire. Move your pointer, drag to walk around them, click to set them off.</p>
-          <a class="btn" href="creatures.html">Meet all seven</a>
-        </div>
-        <div class="lair" id="lair"></div>
-      </section>
-
-      <section class="part" id="solid">
-        <div class="part-head">
-          <h2>Every drawing, now in 3D</h2>
-          <p>Eight more styles that have real depth. They turn towards your pointer; drag one to spin it.</p>
-          <a class="btn" href="art.html?style=clay">Browse in 3D</a>
-        </div>
-        <div class="chips" id="solid-picks" role="group" aria-label="Drawing"></div>
-        <div class="solids" id="solids"></div>
-      </section>
-
-      <section class="part sunny" id="styles">
-        <div class="part-head">
-          <h2>Ten drawn styles too</h2>
-          <p>Pick the one that suits your brand and use it everywhere. Click any drawing to copy its SVG.</p>
-        </div>
-        <div class="matrix-hold" tabindex="0" role="region" aria-label="Drawings in every style"><table class="matrix" id="matrix"></table></div>
-      </section>
-
-      <section class="part" id="drawings">
-        <div class="part-head">
-          <h2><span data-count="art">354</span> drawings to pick from</h2>
-          <p>Click one to copy its code: SVG for the drawn styles, HTML for 3D. The library has React and Vue too.</p>
-          <a class="btn" href="art.html" id="grid-all">Open the library</a>
-        </div>
-        <div class="grid-tools">
-          <div class="chips" id="grid-types" role="group" aria-label="Type"></div>
-          <label class="pick-style">Style<select id="grid-style"></select></label>
-        </div>
-        <div class="grid" id="grid"></div>
-      </section>
-
-      <section class="part tryout" id="try">
-        <div class="part-head">
-          <h2>Make it yours before you copy</h2>
-          <p>Every drawing takes the same options. See it on its own, or in place on a page.</p>
-        </div>
-        <div class="try">
-          <div class="try-show">
-            <div class="try-picks" id="try-picks" role="group" aria-label="Drawing"></div>
-            <div class="try-art" id="try-art"></div>
-          </div>
-          <div class="try-side">
-            <table class="options">
-              <thead><tr><th scope="col">Option</th><th scope="col">Value</th></tr></thead>
-              <tbody>
-                <tr><th scope="row"><label for="try-place">Shown on</label></th><td><select id="try-place"></select></td></tr>
-                <tr><th scope="row"><label for="try-style">Style</label></th><td><select id="try-style"></select></td></tr>
-                <tr><th scope="row"><label for="try-motion">Motion</label></th><td><select id="try-motion"></select></td></tr>
-                <tr><th scope="row">Colours</th><td><div class="wells" id="try-wells" role="group" aria-label="Colours"></div></td></tr>
-                <tr><th scope="row"><label for="try-weight">Line weight</label></th><td><input id="try-weight" type="range" min="0.5" max="1.8" step="0.1" value="1" /></td></tr>
-                <tr><th scope="row"><label for="try-wiggle">Wiggle</label></th><td><input id="try-wiggle" type="checkbox" /></td></tr>
-              </tbody>
-            </table>
-            <div class="try-take">
-              <button type="button" class="btn solid" id="try-copy"></button>
-              <button type="button" class="btn" id="try-react">Copy React</button>
-              <button type="button" class="text-btn" id="try-reset">Reset</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="close">
-        <div class="close-text">
-          <h2>Free, and yours to keep</h2>
-          <p>Use everything in personal and commercial work under the MIT licence.</p>
-          <div class="hero-actions">
-            <a class="btn solid" href="sections.html#build">Build a whole page</a>
-            <a class="btn" href="https://github.com/Hritik-Kumar-dev/wobblekin">See it on GitHub</a>
-          </div>
-        </div>
-        <div class="close-art" id="close-art" data-look="flat" aria-hidden="true"></div>
-      </section>
-    </main>
-
-    <footer class="foot">
-      <div class="foot-name">
-        <a class="logo" href="./"><img src="/favicon.svg" alt="" width="30" height="30" />Wobblekin</a>
-        <p>Free, open source illustrations and page sections under the MIT licence.</p>
       </div>
-      <nav aria-label="Illustrations"><b>Illustrations</b><a href="art.html?type=Hero+scenes">Hero scenes</a><a href="art.html?type=Footer+scenes">Footer scenes</a><a href="art.html?type=People">People</a><a href="art.html?type=Animals">Animals</a><a href="art.html?style=clay">In 3D</a><a href="art.html">All types</a></nav>
-      <nav aria-label="Sections"><b>Sections</b><a href="sections.html#hero-thinker">Heroes</a><a href="sections.html#pricing-sizes">Pricing</a><a href="sections.html#footer-sea">Footers</a><a href="sections.html">All sections</a></nav>
-      <nav aria-label="Project"><b>Project</b><a href="creatures.html">3D creatures</a><a href="sections.html#build">Page builder</a><a href="https://github.com/Hritik-Kumar-dev/wobblekin">GitHub</a><a href="https://github.com/Hritik-Kumar-dev/wobblekin/blob/main/LICENSE">Licence</a></nav>
-    </footer>
-    <div class="said" id="said" role="status" popover="manual"></div>
+      <div class="wall" id="wall"></div>
+    </main>
   </body>
 </html>

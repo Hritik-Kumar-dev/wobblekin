@@ -1,11 +1,12 @@
 import { characters } from '../lib/index.ts';
 import { build, contrast, isWide, kinds, sections, toHtml, toReact } from '../sections/index.ts';
-import type { BuildOptions, Palette, Section, SectionKind } from '../sections/index.ts';
-import { htmlOf, mountView, preview } from './card.ts';
+import type { BuildOptions, Palette } from '../sections/index.ts';
+import { htmlOf, preview } from './card.ts';
+import { paintCode } from './code.ts';
 import { PALETTES, chip, fill } from './frame.ts';
 import { art, play } from './life.ts';
 import { looks } from './looks.ts';
-import { $, button, choices, press, copy, well, wireDialog } from './ui.ts';
+import { $, button, choices, press, reveal, copy, well, wireDialog } from './ui.ts';
 
 const WIDTHS = [['390', 'Phone'], ['768', 'Tablet'], ['1440', 'Desktop']] as const;
 type Width = (typeof WIDTHS)[number][0];
@@ -13,98 +14,34 @@ const FORMATS = { html: ['HTML', toHtml], react: ['React', toReact] } as const;
 type Format = keyof typeof FORMATS;
 const channels = ['bg', 'ink', 'accent', 'soft'] as const;
 const NAMES: Record<keyof Palette, string> = { bg: 'Background', ink: 'Text', accent: 'Accent', soft: 'Surface' };
-/* ── The shelf ── */
-
-interface Card { card: HTMLElement; open: HTMLElement; def: Section; text: string }
-const cards: Card[] = [];
-const state: { kind: SectionKind | 'All'; words: string[] } = { kind: 'All', words: [] };
-
-export function startShelf() {
-  const pick = choices($('kinds'), (['All', ...kinds] as const).map((k) => [k, k] as const), (k) => {
-    state.kind = k;
-    filter();
-  });
-  pick('All');
-  for (const kind of kinds) {
-    const group = document.createElement('section');
-    group.className = 'kind';
-    group.style.setProperty('--cols', sections.filter((s) => s.kind === kind).length === 3 ? '3' : '2');
-    group.innerHTML = `<h3>${kind}</h3><div class="kind-grid"></div>`;
-    for (const def of sections.filter((s) => s.kind === kind)) {
-      const card = document.createElement('article');
-      card.className = 'card';
-      const open = button('<span class="view" inert></span>', () => openStudio(def.id), { class: 'card-open', 'aria-label': `Open ${def.name}` });
-      const view = open.firstChild as HTMLElement;
-      mountView(view, def);
-      const row = document.createElement('div');
-      row.className = 'card-row';
-      row.append(
-        Object.assign(document.createElement('h4'), { textContent: def.name }),
-        button('Copy HTML', () => copy(toHtml(build(def.id)), `Copied ${def.name} as HTML`), { class: 'text-btn', 'aria-label': `Copy ${def.name} as HTML` }),
-      );
-      card.append(open, row);
-      group.lastElementChild!.append(card);
-      cards.push({ card, open, def, text: `${def.name} ${def.kind} ${def.tags}`.toLowerCase() });
-    }
-    $('section-list').append(group);
-  }
-  const search = $<HTMLInputElement>('find-section');
-  search.addEventListener('input', () => {
-    state.words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
-    filter();
-  });
-}
-function filter() {
-  let shown = 0;
-  for (const { card, def, text } of cards) {
-    card.hidden = !((state.kind === 'All' || state.kind === def.kind) && state.words.every((w) => text.includes(w)));
-    if (!card.hidden) shown++;
-  }
-  for (const g of document.querySelectorAll<HTMLElement>('.kind')) g.hidden = !g.querySelector('.card:not([hidden])');
-  $('no-sections').hidden = shown > 0;
-  $('no-sections').textContent = `Nothing in ${state.kind === 'All' ? 'the sections' : state.kind.toLowerCase()} matches that. Try a kind of page, like “portfolio”, “login” or “newsletter”.`;
-}
-
-/* ── The studio ── */
-
 type Draft = Required<Omit<BuildOptions, 'art'>> & { id: string; palette: Palette };
 let now: Draft | null = null;
 let width: Width = matchMedia('(max-width: 48rem)').matches ? '390' : '1440';
 let format: Format = 'html';
 let live: HTMLIFrameElement | null = null;
-let onChange = () => {};
-export const studioId = () => now?.id;
-export const whenStudioChanges = (fn: () => void) => (onChange = fn);
 const defOf = (id: string) => sections.find((s) => s.id === id)!;
-export const hasSection = (id: string) => sections.some((s) => s.id === id);
+/** What the list calls the page builder. */
+const BUILD = 'build';
 const output = (draft: Draft) => build(draft.id, draft);
 
-let setWidth: (w: Width) => void;
-let setFormat: (f: Format) => void;
-export function startStudio() {
-  setWidth = choices($('widths'), WIDTHS, (w) => {
+const item = (id: string, name: string) => button(name, () => {
+  history.replaceState(null, '', `#${id}`);
+  openSection(id);
+}, { 'data-id': id });
+export function startSections() {
+  $('list').append(...kinds.flatMap((kind) => [
+    Object.assign(document.createElement('h2'), { textContent: kind }),
+    ...sections.filter((s) => s.kind === kind).map((s) => item(s.id, s.name)),
+  ]));
+  $('list').prepend(item(BUILD, 'Build a whole page'));
+  choices($('widths'), WIDTHS, (w) => {
     width = w;
-    showCode(false);
     mount();
-  });
-  setFormat = choices($('section-formats'), (Object.keys(FORMATS) as Format[]).map((k) => [k, FORMATS[k][0]] as const), (k) => {
+  })(width);
+  choices($('formats'), (Object.keys(FORMATS) as Format[]).map((k) => [k, FORMATS[k][0]] as const), (k) => {
     format = k;
     label();
-  });
-  wireDialog($<HTMLDialogElement>('studio'), {
-    step: (by) => {
-      if (!now) return;
-      const ids = cards.filter((c) => !c.card.hidden).map((c) => c.def.id);
-      openStudio(ids[(ids.indexOf(now.id) + by + ids.length) % ids.length] ?? now.id);
-    },
-    closed: () => {
-      const last = cards.find((c) => c.def.id === now?.id);
-      now = live = null;
-      $('stage').replaceChildren();
-      onChange();
-      last?.open.focus({ preventScroll: true });
-    },
-  });
+  })(format);
   wireDialog($<HTMLDialogElement>('picker'));
   new ResizeObserver(fit).observe($('stage'));
   const motion = $<HTMLInputElement>('section-motion');
@@ -114,27 +51,30 @@ export function startStudio() {
     if (motion.checked) play();
     refresh();
   });
-  $('section-reset').addEventListener('click', () => now && openStudio(now.id));
-  $('toggle-code').addEventListener('click', () => showCode($('section-code').hidden !== false));
-  $('section-copy').addEventListener('click', () => {
+  $('section-reset').addEventListener('click', () => now && openSection(now.id));
+  $('copy').addEventListener('click', () => {
     const [name, make] = FORMATS[format];
     if (now) copy(make(output(now)), `Copied ${defOf(now.id).name} as ${name}`);
   });
 }
 
-export function openStudio(id: string) {
-  const def = defOf(id);
-  now = { id, palette: { ...def.palette }, style: def.style, cast: [...def.cast], motion: true };
-  $('studio-name').textContent = def.name;
-  const dialog = $<HTMLDialogElement>('studio');
-  if (!dialog.open) dialog.showModal();
-  setWidth(width);
-  setFormat(format);
-  showCode(false);
+/** Show one section, or the page builder. Anything unknown shows the first section. */
+export function openSection(id: string) {
+  const building = id === BUILD;
+  const def = defOf(id) ?? sections[0];
+  $('view').hidden = building;
+  $('builder').hidden = !building;
+  $('name').textContent = building ? 'Build a whole page' : def.name;
+  for (const b of $('list').querySelectorAll<HTMLElement>('button')) {
+    press(b, b.dataset.id === (building ? BUILD : def.id));
+  }
+  reveal();
+  if (building) return;
+  now = { id: def.id, palette: { ...def.palette }, style: def.style, cast: [...def.cast], motion: true };
+  $('stage').scrollTop = 0;
   controls(now);
   label();
   mount();
-  onChange();
 }
 
 function mount() {
@@ -151,7 +91,7 @@ function mount() {
 function fit() {
   if (!live?.contentDocument?.body?.childElementCount) return;
   const box = getComputedStyle($('stage'));
-  const room = $('stage').clientWidth - parseFloat(box.paddingLeft) * 2;
+  const room = $('stage').clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight);
   const w = Number(width);
   const z = Math.min(1, room / w);
   const height = live.contentDocument.body.offsetHeight;
@@ -172,16 +112,8 @@ function refresh() {
 }
 function label() {
   const [name, make] = FORMATS[format];
-  $('section-copy').textContent = `Copy ${name}`;
-  if (now && !$('section-code').hidden) $('section-code').textContent = make(output(now));
-}
-function showCode(on: boolean) {
-  $('section-code').hidden = !on;
-  $('stage').hidden = on;
-  press($('toggle-code'), on);
-  $('toggle-code').textContent = on ? 'See preview' : 'See code';
-  label();
-  $('section-code').scrollTop = 0;
+  $('copy').setAttribute('aria-label', `Copy ${name}`);
+  if (now) $('code').innerHTML = paintCode(make(output(now)));
 }
 
 function controls(now: Draft) {
@@ -210,7 +142,6 @@ function controls(now: Draft) {
   const cast = now.cast.length > 0;
   $('cast-field').hidden = $('style-field').hidden = !cast;
   if (!cast) return;
-  $('cast-hint').textContent = now.cast.length > 1 ? 'Select one to replace it.' : 'Tap to swap this character for another.';
   $('slots').replaceChildren(...now.cast.map((who, i) => button(art(who, { style: now.style }), () => openPicker(now, i), { 'aria-label': `Swap ${characters.find((c) => c.id === who)!.name}` })));
   $('looks').replaceChildren(...looks(now.cast[0], now.style, (s, i) => {
     now.style = s;

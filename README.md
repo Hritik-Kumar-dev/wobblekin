@@ -40,7 +40,7 @@ It is strict TypeScript with no framework. React code is copied as TSX.
 - `src/lib/solid/`: drawings in 3D. `swell.ts` gives an outline a round body, `model.ts` stacks the bodies in the order they were drawn, `looks.ts` holds the eight styles and `stage.ts` draws them all with one hidden WebGL canvas.
 - `src/lib/beasts/`: the creatures. `sculpt.ts` holds the modelling tools (clay, tubes, feathers, fins), `kinds/` the seven animals, `theatre.ts` the bones, light, fire and glow. There are no model files: each animal is code, built in small steps between frames so that the page keeps answering.
 - `src/lib/moving.ts` and the `engines` plugin in `vite.config.ts`: the code that is copied for anything 3D, with its engine (41 KB for a drawing, 65 to 80 KB for a creature) inside.
-- `src/site/`: the website. `index.html`, `art.html`, `creatures.html` and `sections.html` are its four pages. `life.ts` holds what responds to the visitor: eyes that follow the pointer, figures to poke, and the pause button. `bench.ts` is the workbench at the top of the home page, `find.ts` the search box (Ctrl K) on every page.
+- `src/site/`: the website. `index.html`, `art.html`, `creatures.html` and `sections.html` are its four pages. `life.ts` holds what responds to the visitor: eyes that follow the pointer, figures to poke, and the pause button. `style.css` holds the shell that the three component pages share: a list on the left, a canvas, and a dock with copy, code and options. `find.ts` is the search box (Ctrl K) on every page.
 
 ```ts
 import { draw } from './src/lib/index.ts';

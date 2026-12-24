@@ -6,7 +6,6 @@ import { fill, frame } from './frame.ts';
 /** Where a drawing goes on a website. A wide scene and a single character get their own section where it matters. */
 interface Place {
   label: string;
-  hint: string;
   path: string;
   one: string;
   wide?: string;
@@ -14,15 +13,15 @@ interface Place {
   around?: 'below' | 'both' | 'above' | 'app' | 'corner';
 }
 const places = {
-  hero: { label: 'Hero', hint: 'The first thing people see. Use your largest drawing here, beside or under the headline.', path: '', one: 'hero-simple', wide: 'hero-horizon', around: 'below' },
-  section: { label: 'Section', hint: 'Beside a block of text halfway down the page, to explain one idea.', path: '', one: 'feature-spot', wide: 'band-wide', around: 'both' },
-  banner: { label: 'Banner', hint: 'A strip that asks for one thing, such as starting a trial.', path: '', one: 'cta-spot', around: 'both' },
-  footer: { label: 'Footer', hint: 'The end of every page. A wide scene fills the full width under your links.', path: '', one: 'footer-spot', wide: 'footer-horizon', around: 'above' },
-  missing: { label: 'Page not found', hint: 'Turns a broken link into a softer landing.', path: '/404', one: 'page-missing' },
-  signup: { label: 'Sign-up', hint: 'Beside a form, on login, sign-up and checkout pages.', path: '/sign-up', one: 'sign-up-spot' },
-  empty: { label: 'Empty screen', hint: 'Inside an app, when a list has nothing in it yet.', path: '/tasks', one: 'empty-state', around: 'app' },
-  launch: { label: 'Coming soon', hint: 'A page on its own that collects emails before you launch.', path: '/launch', one: 'cta-horizon' },
-  notice: { label: 'Notice', hint: 'A small card in the corner, for cookies, updates and messages.', path: '', one: 'notice-spot', around: 'corner' },
+  hero: { label: 'Hero', path: '', one: 'hero-simple', wide: 'hero-horizon', around: 'below' },
+  section: { label: 'Section', path: '', one: 'feature-spot', wide: 'band-wide', around: 'both' },
+  banner: { label: 'Banner', path: '', one: 'cta-spot', around: 'both' },
+  footer: { label: 'Footer', path: '', one: 'footer-spot', wide: 'footer-horizon', around: 'above' },
+  missing: { label: 'Page not found', path: '/404', one: 'page-missing' },
+  signup: { label: 'Sign-up', path: '/sign-up', one: 'sign-up-spot' },
+  empty: { label: 'Empty screen', path: '/tasks', one: 'empty-state', around: 'app' },
+  launch: { label: 'Coming soon', path: '/launch', one: 'cta-horizon' },
+  notice: { label: 'Notice', path: '', one: 'notice-spot', around: 'corner' },
 } satisfies Record<string, Place>;
 export type PlaceId = keyof typeof places;
 export const PLACES = (Object.keys(places) as PlaceId[]).map((id) => ({ id, ...(places[id] as Place) }));
@@ -53,11 +52,11 @@ const pageCss = `
 @media (max-width: 48rem) { .page-app { grid-template-columns: minmax(0, 1fr); } .page-app > div:first-child { display: none; } .page-corner { left: 0; right: 0; } }`;
 
 export interface Mock { el: HTMLElement; show(place: PlaceId, id: string, style: StyleId, art?: DrawOptions): void }
-/** A small browser window with a live page in it. */
+/** A live page in a small frame. */
 export function mock(): Mock {
   const el = document.createElement('div');
   el.className = 'mock';
-  el.innerHTML = '<div class="mock-bar"></div><div class="mock-view"></div>';
+  el.innerHTML = '<div class="mock-view"></div>';
   const view = el.lastElementChild as HTMLElement;
   let live: HTMLIFrameElement | null = null;
   let now: { css: string; html: string; around: Place['around'] } = { css: '', html: '', around: undefined };
