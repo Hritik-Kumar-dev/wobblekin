@@ -78,7 +78,7 @@ h1, h2, h3 { font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; text-
 .find-open span { flex: 1; text-align: left; }
 .find-open kbd { font: inherit; font-size: 0.75rem; }
 .tabs { display: flex; padding: 3px; border-radius: 12px; background: var(--press); }
-.tabs a { flex: 1; padding: 0.35rem 0; border-radius: 9px; color: var(--quiet); font-size: 0.8125rem; font-weight: 500; text-align: center; transition: color 160ms; }
+.tabs a { flex: 1; padding: 0.35rem 0; border-radius: 9px; color: var(--quiet); font-size: 0.8125rem; font-weight: 500; text-align: center; transition: background-color 160ms, color 160ms; }
 .tabs [aria-current] { background: var(--paper); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / 0.1); }
 .side-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -0.5rem; padding: 0.25rem 0.5rem 1rem; scrollbar-width: none; mask-image: linear-gradient(#000 calc(100% - 2rem), transparent); }
 .side-list h2 { padding: 1rem 0 0.35rem; color: var(--ink); font-size: 0.8125rem; letter-spacing: 0; }
@@ -88,7 +88,9 @@ h1, h2, h3 { font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; text-
 .side-list [aria-pressed='true'] { color: var(--ink); font-weight: 650; }
 .side-list [aria-pressed='true'] span { font-weight: 400; }
 .side-end { padding-bottom: 0.5rem; color: var(--quiet); font-size: 0.8125rem; }
-@media (hover: hover) { .side-list button:hover, .side-end:hover, .tabs a:hover { color: var(--ink); } }
+/* From the other pages, the drawings are the tab to try next */
+.tabs a[href='art.html']:not([aria-current]) { background: #d3dffc; color: #0f46d6; font-weight: 650; }
+@media (hover: hover) { .tabs a[href='art.html']:not([aria-current]):hover { background: var(--blue); color: var(--paper); } .side-list button:hover, .side-end:hover, .tabs a:not([href='art.html']):hover { color: var(--ink); } }
 
 .canvas { position: relative; overflow: hidden; height: calc(100dvh - 1.2rem); border-radius: 28px; background: var(--canvas); }
 .canvas.long { overflow: clip; height: auto; min-height: calc(100dvh - 1.2rem); padding: 0 2rem 4rem; }
