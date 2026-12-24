@@ -21,6 +21,22 @@ export const colsCss = `
     .wk-cols a { display: inline-block; padding: 0.35rem 0; text-decoration: underline transparent; text-underline-offset: 5px; transition: text-decoration-color 160ms; }
     .wk-cols a:hover { text-decoration-color: currentColor; }`;
 
+/** Links along a header, and the menu that takes their place on a phone. */
+export const links = (list: string[]) => list.map((l) => `<a href="#">${l}</a>`).join('');
+export const menu = (list: string[]) => `<details class="wk-menu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18M3 17h18"/></svg></summary><nav aria-label="Menu">${links(list)}</nav></details>`;
+export const menuCss = `
+    .wk-menu { display: none; }
+    .wk-menu summary { display: grid; place-items: center; width: 3rem; height: 3rem; list-style: none; cursor: pointer; }
+    .wk-menu summary::-webkit-details-marker { display: none; }
+    .wk-menu summary svg { width: 24px; }
+    @media (max-width: 52rem) {
+      .wk-menu { display: block; }
+      .wk-menu nav { position: absolute; z-index: 9; inset: 100% 0.75rem auto; display: grid; padding: 0.75rem 1.5rem; background: var(--soft); color: #17131f; border-radius: 1rem; box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.16); }
+      .wk-menu nav a { padding: 0.7rem 0; }
+    }`;
+/** Longer than anybody stays: a transition back that waits this long leaves things where they are. */
+export const STAY = '99999s';
+
 /** The two buttons under a headline. */
 export const pairCss = (p: Palette, radius?: string) => `${btnCss(radius)}
     .wk-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }

@@ -15,29 +15,6 @@ const menuCss = `
 /* ── Headers ── */
 
 add({
-  id: 'header-hang', kind: 'Headers', name: 'Simple header', tags: 'nav bar sloth simple sticky', height: 300, spill: true,
-  palette: { bg: '#ffffff', ink: '#17131f', accent: '#1f9d63', soft: '#ffffff' }, style: 'doodle', cast: ['sloth'],
-  css: ({ p }) => `${navCss}${menuCss}${btnCss()}
-    border-bottom: 3px solid var(--ink);
-    .wk-nav { padding-block: 1.1rem; }
-    .wk-btn { min-height: 3rem; padding: 0 1.4rem; background: var(--accent); border-color: var(--accent); color: ${on(p.accent)}; }
-    .wk-hang { position: absolute; top: calc(100% - 1.6rem); right: clamp(9rem, 22vw, 22rem); width: 9.5rem; z-index: 2; transform-origin: 50% 0; animation: wk-sway 5s ease-in-out infinite alternate; pointer-events: none; }
-    @media (max-width: 48rem) { .wk-hang { right: 6rem; width: 6.5rem; top: calc(100% - 1rem); } }
-    @media (prefers-reduced-motion: reduce) { .wk-hang { animation: none; } }`,
-  after: '@keyframes wk-sway { from { rotate: -2.5deg; } to { rotate: 2.5deg; } }',
-  html: ({ art }) => `
-    <header class="wk-header-hang">
-      <div class="wk-nav">
-        <a class="wk-brand" href="#">Slowpoke</a>
-        <nav aria-label="Main">${links(['Coffee', 'Subscriptions', 'Cafés', 'Journal'])}</nav>
-        <a class="wk-btn" href="#">Shop beans</a>
-        ${menu(['Coffee', 'Subscriptions', 'Cafés', 'Journal'])}
-      </div>
-      <div class="wk-hang">${art(0)}</div>
-    </header>`,
-});
-
-add({
   id: 'header-pill', kind: 'Headers', name: 'Floating header', tags: 'nav floating rounded mascot logo', height: 200, spill: true,
   palette: { bg: '#ffd84d', ink: '#17131f', accent: '#17131f', soft: '#ffffff' }, style: 'doodle', cast: ['chick'],
   css: ({ p }) => `${menuCss}${btnCss()}
