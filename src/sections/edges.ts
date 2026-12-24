@@ -1,5 +1,4 @@
-import { add, btnCss, crowd, mix, navCss, on } from './kit.ts';
-import { cols, colsCss } from './toys/parts.ts';
+import { add, btnCss, mix, navCss, on } from './kit.ts';
 
 const links = (list: string[]) => list.map((l) => `<a href="#">${l}</a>`).join('');
 const menu = (list: string[]) => `<details class="wk-menu"><summary aria-label="Menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18M3 17h18"/></svg></summary><nav aria-label="Menu">${links(list)}</nav></details>`;
@@ -121,31 +120,4 @@ add({
         <a class="wk-nav-cta" href="#">Basket</a>
       </div>
     </header>`,
-});
-
-/* ── Footers ── */
-
-add({
-  id: 'footer-sit', kind: 'Footers', name: 'Footer with large name', tags: 'big logo type characters sitting bold', height: 620, fonts: ['bagel'],
-  palette: { bg: '#ffffff', ink: '#17131f', accent: '#ff5a36', soft: '#ffffff' }, style: 'doodle', cast: ['cat', 'robot', 'penguin', 'ghost'],
-  css: ({ p }) => `${colsCss}
-    padding-top: 3.5rem;
-    .wk-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2.5rem; padding: 0 clamp(1.25rem, 6vw, 5.5rem); }
-    .wk-top p { max-width: 30ch; font-size: 1.35rem; font-weight: 500; line-height: 1.4; }
-    .wk-bench { display: flex; align-items: end; justify-content: space-around; margin: 2.5rem 0 0; padding: 0 9vw; }
-    .wk-bench div { width: clamp(3.5rem, 11vw, 10rem); margin-bottom: -0.35rem; }
-    @media (hover: hover) { .wk-bench svg { transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1); } .wk-bench div:hover svg { transform: translateY(-14px); } }
-    .wk-word { display: grid; place-items: center; height: 17.5vw; overflow: hidden; background: var(--accent); color: ${on(p.accent)}; font: 400 24.5vw/0.8 'Bagel Fat One', sans-serif; letter-spacing: -0.03em; white-space: nowrap; }
-    .wk-word span { translate: 0 0.03em; }`,
-  html: ({ art }) => `
-    <footer class="wk-footer-sit">
-      <div class="wk-top">
-        <p>Tools for people who would rather be making things.</p>
-        <nav class="wk-cols" aria-label="Footer">
-          ${cols([['Product', 'Boards', 'Timelines', 'Pricing'], ['Learn', 'Guides', 'Templates', 'Status'], ['Company', 'Jobs', 'Contact', 'Legal']])}
-        </nav>
-      </div>
-      <div class="wk-bench" aria-hidden="true">${[0, 1, 2, 3].map((i) => `<div>${art(i)}</div>`).join('')}</div>
-      <div class="wk-word" aria-hidden="true"><span>makers</span></div>
-    </footer>`,
 });
