@@ -4,49 +4,6 @@ import type { IconName } from './parts.ts';
 import { hour, land, landAfter, landCss, landMoves, under } from './land.ts';
 import { light } from '../../lib/color.ts';
 
-/* ── What customers say, with their portraits drawn ── */
-
-const SAID: [name: string, role: string, words: string][] = [
-  ['Hana Rahimi', 'Head of operations, Tidewater Clinics', 'We stopped chasing each other for dates. The plan is right on Monday, and it is still right on Friday.'],
-  ['Robin Achterberg', 'Workshop lead, Oak and Anvil', 'I had a drawer of notebooks for this. My apprentice set it up over lunch, and the drawer has been empty since.'],
-  ['Teo Marchetti', 'Flight planning, Lowland Air', 'It told us about the clash nine days early. That is one call to a supplier, not a weekend for forty people.'],
-];
-add({
-  id: 'quotes-portrait', kind: 'Customers', fine: true, name: 'Customer quotes with portraits', tags: 'testimonial review quote customer portrait serif editorial', height: 800, body: 'geist', fonts: ['news'], cast: ['greeter', 'reader', 'stargazer'], style: 'line',
-  palette: { bg: '#3b0f1c', ink: '#fdeee6', accent: '#f29a78', soft: '#5a1a2b' },
-  css: ({ p }) => `${base(p, true)}
-    padding: 5rem var(--side);
-    > input { position: absolute; opacity: 0; pointer-events: none; }
-    .wk-frame { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 2rem clamp(2rem, 7vw, 7rem); align-items: stretch; min-height: 38rem; }
-    .wk-words { display: grid; align-items: center; }
-    blockquote { grid-area: 1 / 1; display: grid; gap: 2rem; margin: 0; visibility: hidden; opacity: 0; transform: translateY(1rem); transition: opacity 240ms, transform 620ms var(--out), visibility 0s 240ms; }
-    blockquote p { max-width: 18ch; font: 400 clamp(2.1rem, 4.1vw, 3.6rem)/1.08 Newsreader, Georgia, serif; letter-spacing: -0.028em; text-wrap: pretty; hanging-punctuation: first; }
-    blockquote footer { display: grid; font-weight: 550; } blockquote footer span { color: var(--quiet); font-weight: 400; }
-    .wk-panel { position: relative; overflow: hidden; display: grid; border-radius: 28px; background: var(--soft); }
-    .wk-panel::after { content: ''; position: absolute; inset: 0; ${grain(0.3)} }
-    .wk-panel > div { grid-area: 1 / 1; align-self: end; display: grid; justify-items: center; height: 100%; align-content: end; visibility: hidden; opacity: 0; transform: translateY(3rem); transition: opacity 260ms, transform 760ms var(--out), visibility 0s 260ms; }
-    .wk-panel svg { width: auto; max-width: 118%; height: 33rem; margin-bottom: -1.5rem; }
-    ${[1, 2, 3].map((i) => `#wk-said-${i}:checked ~ .wk-frame blockquote:nth-child(${i}), #wk-said-${i}:checked ~ .wk-frame .wk-panel > div:nth-child(${i})`).join(', ')} { visibility: visible; opacity: 1; transform: none; transition-delay: 80ms, 80ms, 0s; }
-    .wk-picks { grid-column: 1; display: flex; flex-wrap: wrap; gap: 0.35rem; margin-left: -1rem; }
-    .wk-frame .wk-picks { align-self: end; }
-    .wk-picks label { padding: 0.55rem 1rem; border-radius: 99px; color: var(--quiet); font-size: 0.9375rem; font-weight: 500; cursor: pointer; transition: background-color 200ms, color 200ms; }
-    @media (hover: hover) { .wk-picks label:hover { color: var(--ink); } }
-    ${[1, 2, 3].map((i) => `#wk-said-${i}:checked ~ .wk-frame .wk-picks label:nth-child(${i})`).join(', ')} { background: color-mix(in oklab, var(--ink) 13%, transparent); color: var(--ink); }
-    ${[1, 2, 3].map((i) => `#wk-said-${i}:focus-visible ~ .wk-frame .wk-picks label:nth-child(${i})`).join(', ')} { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .wk-panel { grid-area: 1 / 2 / span 2; }
-    @media (max-width: 56rem) { padding-block: 4rem; .wk-frame { grid-template-columns: minmax(0, 1fr); min-height: 0; } .wk-panel { grid-area: auto; order: -1; } .wk-panel svg { height: 20rem; } }`,
-  html: ({ p, art }) => `
-    <section class="wk-quotes-portrait">
-      <h2 class="wk-seen">What customers say</h2>
-      ${SAID.map(([name], i) => `<input type="radio" name="wk-said" id="wk-said-${i + 1}" aria-label="${name}"${i ? '' : ' checked'}>`).join('')}
-      <div class="wk-frame">
-        <div class="wk-words">${SAID.map(([name, role, words]) => `<blockquote><p>${words}</p><footer>${name}<span>${role}</span></footer></blockquote>`).join('')}</div>
-        <div class="wk-picks">${SAID.map(([name], i) => `<label for="wk-said-${i + 1}">${name}</label>`).join('')}</div>
-        <div class="wk-panel" aria-hidden="true">${SAID.map((_, i) => `<div>${art(i, { ink: p.ink })}</div>`).join('')}</div>
-      </div>
-    </section>`,
-});
-
 /* ── Night over the same mountains ── */
 
 add({
