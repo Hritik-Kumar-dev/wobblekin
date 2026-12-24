@@ -92,6 +92,17 @@ export interface DrawOptions {
   /** Hide it from screen readers. */
   decorative?: boolean;
 }
+/** The part of its artboard that a cropped drawing fills, so that it can stand on an edge. */
+export function cropOf(id: string, style: StyleId = 'doodle'): [x: number, y: number, w: number, h: number] {
+  const look = STYLES[style];
+  const cell = look.view ? CELL : 1;
+  const { size, tall } = find(id);
+  if (tall) return [0, 0, Math.floor(size / cell), Math.floor(tall / cell)];
+  const b = bounds(marksOf(id).flatMap((k) => flatten(k.pts, k.closed, 6)));
+  const pad = look.pad ?? (look.view ? 1 : 4);
+  const [x, y] = [Math.floor(b.x0 / cell) - pad, Math.floor(b.y0 / cell) - pad];
+  return [x, y, Math.ceil(b.x1 / cell) + pad - x, Math.ceil(b.y1 / cell) + pad - y];
+}
 const NONE: readonly Part[] = [];
 const plain = new WeakMap<Part, Part>();
 /** The same part every time, because marks that share a part are drawn as one group. */
@@ -130,15 +141,7 @@ export function draw(id: string, { style = 'doodle', seed = 1, ink, colors = {},
     }).join('');
   }
   let [x, y, w, h] = [0, 0, tall ? Math.floor(board / cell) : Math.ceil(board / cell), tall ? Math.floor(tall / cell) : Math.ceil(board / cell)];
-  if (crop && !tall) {
-    // trim to the drawing, so it can stand on an edge
-    const b = bounds(marks.flatMap((k) => flatten(k.pts, k.closed, 6)));
-    const pad = look.pad ?? (look.view ? 1 : 4);
-    x = Math.floor(b.x0 / cell) - pad;
-    y = Math.floor(b.y0 / cell) - pad;
-    w = Math.ceil(b.x1 / cell) + pad - x;
-    h = Math.ceil(b.y1 / cell) + pad - y;
-  }
+  if (crop && !tall) [x, y, w, h] = cropOf(id, style);
   else if (!tall && (look.pad ?? 0) > 8 && look.craft) {
     // a border needs room of its own
     const room = look.pad! - 8;

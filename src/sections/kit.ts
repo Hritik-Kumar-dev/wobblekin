@@ -1,8 +1,10 @@
-import { STYLES, characters, draw, motionCss } from '../lib/index.ts';
+import { STYLES, artOf, characters, cropOf, draw, motionCss } from '../lib/index.ts';
 import type { DrawOptions, StyleId } from '../lib/index.ts';
 import { C } from '../lib/characters.ts';
 import { crowd } from '../lib/crowd.ts';
 import { light, mix } from '../lib/color.ts';
+import { CELL } from '../lib/grid.ts';
+import { bounds, flatten, toPath } from '../lib/geometry.ts';
 
 export { C, crowd, mix };
 
@@ -41,6 +43,8 @@ export interface Section {
   height: number;
   /** Premium sections are calm: no figures that grow under the pointer, and their own way to arrive. */
   fine?: boolean;
+  /** Something to play with: the section answers the pointer in its own way, so its figures do not grow under it. */
+  toy?: boolean;
   /** A live creature stands in this section's canvas. */
   creature?: Creature;
   /** Something hangs outside the section, so it must not clip. */
@@ -97,11 +101,11 @@ export const on = (hex: string, dark = '#17131f', pale = '#ffffff') => (contrast
 
 const ENTER = '@keyframes wk-enter { from { opacity: 0; transform: translateY(1.5rem); } }';
 /** Figures grow a little under the pointer, with everything they are glued to. The words of a hero arrive one after the other, once. */
-const lively = (hero: boolean, craft: boolean) => `  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+const lively = (hero: boolean, craft: boolean, toy: boolean) => `${toy ? '' : `  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     svg > g { transition: scale 320ms cubic-bezier(0.34, 1.56, 0.64, 1); }
     svg[overflow]:has(> g:hover) > g { scale: 1.07; }
 ${craft ? '' : '    svg:not([overflow]) > g:not(.wm-drift, .wm-glow):hover { scale: 1.07; }\n'}  }
-${hero ? `  @media (prefers-reduced-motion: no-preference) {
+`}${hero ? `  @media (prefers-reduced-motion: no-preference) {
     h1, h1 ~ * { animation: wk-enter 800ms cubic-bezier(0.23, 1, 0.32, 1) backwards; }
     h1 + * { animation-delay: 90ms; }
     h1 + * + * { animation-delay: 180ms; }
@@ -148,7 +152,7 @@ export function build(id: string, { palette = {}, style, cast = [], art: tweaks 
   ul { padding: 0; list-style: none; }
   h1, h2, h3 { text-wrap: balance; }
   :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
-${s.fine ? (motion ? '' : STILL) : motion ? lively(s.kind === 'Heroes', !!STYLES[look].craft || look === 'sticker') : ''}${tidy(s.css(ctx)).replace(/^/gm, '  ')}
+${s.fine ? (motion ? '' : STILL) : motion ? lively(s.kind === 'Heroes', !!STYLES[look].craft || look === 'sticker', !!s.toy) : ''}${tidy(s.css(ctx)).replace(/^/gm, '  ')}
 }`.replace(/[ \t]+$/gm, '');
   const html = tidy(s.html(ctx));
   // the rules every moving part shares come once, after the section's own
@@ -156,6 +160,37 @@ ${s.fine ? (motion ? '' : STILL) : motion ? lively(s.kind === 'Heroes', !!STYLES
   const used = new Set([s.body ?? 'onest', ...s.fonts]);
   return { id, name: s.name, css: css + shared, html, fonts: [...used].map((k) => FONTS[k]), ...(s.creature ? { creature: { ...s.creature, still: !motion } } : {}) };
 }
+
+// What the toys need to know about whoever is cast in them
+
+/** What a drawing is called, for a line of text. */
+export const nameOf = (id: string) => characters.find((c) => c.id === id)!.name;
+/** Width over height of a drawing as `art` draws it. */
+export const shapeOf = (id: string, style: StyleId) => {
+  const [, , w, h] = cropOf(id, style);
+  return w / h;
+};
+/** The whole drawing as one flat shape, the same size as `art` draws it: a shadow, the back of a sticker, a gap where something was. */
+export function silhouette(id: string, style: StyleId, fill = 'currentColor', grow = 0): string {
+  const [x, y, w, h] = cropOf(id, style);
+  const cell = STYLES[style].view ? CELL : 1;
+  const solid = artOf(id).filter((k) => k.kind === 'shape' || k.kind === 'line');
+  const paint = (list: typeof solid, extra: string) => (list.length ? `<path d="${list.map((k) => toPath(k.pts, k.closed)).join('')}" ${extra}/>` : '');
+  const body = paint(solid.filter((k) => k.kind === 'shape'), `fill="${fill}" stroke-width="${3.6 + grow * 2}"`) + paint(solid.filter((k) => k.kind === 'line'), `stroke-width="${4 + grow * 2}"`);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x * cell} ${y * cell} ${w * cell} ${h * cell}" fill="none" stroke="${fill}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+}
+/** Where the eyes are, as shares of the drawing's own width and height, and how far apart. Someone without eyes looks from the middle. */
+export function eyesOf(id: string, style: StyleId): { x: number; y: number; wide: number } {
+  const [x, y, w, h] = cropOf(id, style).map((n) => n * (STYLES[style].view ? CELL : 1));
+  const marks = artOf(id).filter((k) => k.parts.some((p) => p.motion === 'blink'));
+  if (!marks.length || characters.find((c) => c.id === id)!.tall) return { x: 0.5, y: 0.42, wide: 0.4 };
+  const b = bounds(marks.flatMap((k) => flatten(k.pts, k.closed, 4)));
+  return { x: ((b.x0 + b.x1) / 2 - x) / w, y: ((b.y0 + b.y1) / 2 - y) / h, wide: (b.x1 - b.x0) / w };
+}
+/** Radio buttons and checkboxes that are worked through their labels. They stay reachable by keyboard. */
+export const hiddenInputs = (where = '.wk-in') => `
+    ${where} { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
+    .wk-seen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }`;
 
 // Pieces shared by several sections
 export const nav = (brand: string, links: string[], cta?: string) => `<header class="wk-nav">

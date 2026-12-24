@@ -10,26 +10,6 @@ const edge = 'clamp(1.25rem, 6vw, 5.5rem)';
 /* ── Calls to action ── */
 
 add({
-  id: 'cta-parade', kind: 'Calls to action', name: 'Centred call to action', tags: 'sign up banner row characters centered', height: 560, fonts: ['bagel'],
-  palette: { bg: '#c9f26b', ink: '#17131f', accent: '#17131f', soft: '#17131f' }, style: 'sticker', cast: ['elephant', 'lion', 'frog', 'bear', 'flamingo', 'panda', 'turtle', 'bunny'],
-  css: ({ p }) => `${btnCss()}${main(p)}
-    padding-top: 5rem; text-align: center;
-    h2 { max-width: 15ch; margin: 0 auto; padding: 0 1.25rem; font: 400 clamp(2.9rem, 6.6vw, 6rem)/0.93 'Bagel Fat One', sans-serif; letter-spacing: -0.025em; }
-    .wk-actions { justify-content: center; margin: 2rem 1.25rem 2.5rem; }
-    .wk-parade { display: flex; align-items: end; justify-content: center; gap: clamp(0.25rem, 1.4vw, 1.5rem); width: max(100%, 58rem); margin-left: 50%; translate: -50%; padding: 0 1rem 0.9rem; border-bottom: 1.1rem solid var(--soft); }
-    .wk-parade div { flex: 1 1 0; max-width: 11rem; animation: wk-step 900ms ease-in-out infinite alternate; }
-    .wk-parade div:nth-child(even) { animation-delay: -900ms; }
-    @media (prefers-reduced-motion: reduce) { .wk-parade div { animation: none; } }`,
-  after: '@keyframes wk-step { from { transform: rotate(-3deg); } to { transform: rotate(3deg) translateY(-5px); } }',
-  html: ({ art }) => `
-    <section class="wk-cta-parade">
-      <h2>The gang is waiting for you.</h2>
-      ${actions('Join for free')}
-      <div class="wk-parade" aria-hidden="true">${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => `<div>${art(i)}</div>`).join('')}</div>
-    </section>`,
-});
-
-add({
   id: 'cta-letter', kind: 'Calls to action', name: 'Newsletter signup', tags: 'newsletter email form subscribe', height: 520, fonts: ['rozha'],
   palette: { bg: '#ff5a36', ink: '#17131f', accent: '#17131f', soft: '#ffffff' }, style: 'doodle', cast: ['duck', 'envelope'],
   css: ({ p }) => `${btnCss()}
