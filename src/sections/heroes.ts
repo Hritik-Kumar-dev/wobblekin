@@ -10,29 +10,6 @@ const main = (p: Palette) => `
     @media (hover: hover) { .wk-main:hover { background: ${mix(p.accent, '#000000', 0.1)}; } .wk-btn:not(.wk-main):hover { background: var(--ink); color: var(--bg); } }`;
 
 add({
-  id: 'hero-thinker', kind: 'Heroes', name: 'Split hero with portrait', tags: 'split saas agency product work', height: 780, fonts: ['familjen'],
-  palette: { bg: '#ffffff', ink: '#17131f', accent: '#ff8a1f', soft: '#fff0df' }, style: 'doodle', cast: ['thinker'],
-  css: ({ p }) => `${navCss}${btnCss('14px')}${main(p)}
-    h1 { font: 700 clamp(2.75rem, 6.1vw, 5.6rem)/0.98 'Familjen Grotesk', sans-serif; letter-spacing: -0.035em; }
-    .wk-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); align-items: center; gap: 2rem clamp(1rem, 3vw, 3rem); padding: 1rem clamp(1.25rem, 6vw, 5.5rem) 4rem; }
-    .wk-copy { display: grid; gap: 1.75rem; justify-items: start; }
-    .wk-copy p { max-width: 42ch; font-size: 1.25rem; }
-    @media (max-width: 56rem) { .wk-split { grid-template-columns: minmax(0, 1fr); padding-bottom: 2.5rem; } }`,
-  html: ({ p, art }) => `
-    <section class="wk-hero-thinker">
-      ${nav('Overthink', ['Product', 'Teams', 'Pricing'], 'Log in')}
-      <div class="wk-split">
-        <div class="wk-copy">
-          <h1>Too many tabs in your head?</h1>
-          <p>Overthink puts every brief, chart and half-finished idea on one desk, so your team can stop juggling and start deciding.</p>
-          ${actions('Clear my desk', 'See how it works')}
-        </div>
-        ${art(0, { map: { [C.orange]: p.accent } })}
-      </div>
-    </section>`,
-});
-
-add({
   id: 'hero-ride', kind: 'Heroes', name: 'Split hero with phone card', tags: 'app travel blobs overlap mobile colourful', height: 860, fonts: ['capra'],
   palette: { bg: '#fdf6ec', ink: '#17131f', accent: '#2f6bff', soft: '#ffffff' }, style: 'line', cast: ['cyclist', 'runner-dog'],
   css: ({ p, dark }) => `${navCss}${btnCss()}${main(p)}
