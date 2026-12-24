@@ -26,7 +26,7 @@ export function frame({ title, css, html, width, scroll = false }: FrameOptions,
   const f = document.createElement('iframe');
   f.title = title;
   f.width = String(width);
-  f.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${faces}\nhtml{scrollbar-width:none}body{margin:0;background:#fff;${scroll ? '' : 'overflow:hidden'}}.bone{display:block;border-radius:.75rem;background:#efedf1}${asleepCss}</style><style id="css"></style><style>[data-shown] :is(h1,h1~*){animation-duration:1ms!important;animation-delay:0s!important}</style></head><body></body></html>`;
+  f.srcdoc = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${faces}\nhtml{scrollbar-width:none}body{display:flow-root;margin:0;background:#fff;${scroll ? '' : 'overflow:hidden'}}.bone{display:block;border-radius:.75rem;background:#efedf1}${asleepCss}</style><style id="css"></style><style>[data-shown] :is(h1,h1~*){animation-duration:1ms!important;animation-delay:0s!important}</style></head><body></body></html>`;
   f.addEventListener('load', () => {
     const doc = f.contentDocument!;
     fill(f, css, html);

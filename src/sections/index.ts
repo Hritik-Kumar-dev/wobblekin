@@ -51,7 +51,7 @@ import './toys/cabin.ts';
 import './toys/theatre.ts';
 import './toys/bubbles.ts';
 import './toys/coloring.ts';
-import './spots.ts';
+import './toys/biscuit.ts';
 import { build as make, sections } from './kit.ts';
 import type { BuildOptions, Built, Font, SectionKind } from './kit.ts';
 
