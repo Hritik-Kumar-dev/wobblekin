@@ -123,32 +123,6 @@ add({
 });
 
 add({
-  id: 'pricing-sizes', kind: 'Pricing and questions', name: 'Three-tier pricing', tags: 'plans tiers cost compare', height: 860, fonts: ['capra'],
-  palette: { bg: '#fff3f7', ink: '#2b1030', accent: '#ff3d8b', soft: '#ffffff' }, style: 'candy', cast: ['mouse', 'bear', 'elephant'],
-  css: ({ p }) => `${btnCss()}
-    padding: 5rem ${edge};
-    h2 { font: 400 clamp(2.8rem, 5.6vw, 5.2rem)/1 Caprasimo, serif; letter-spacing: -0.025em; text-align: center; }
-    .wk-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 1.25rem; margin-top: 2rem; }
-    .wk-plan > svg { width: var(--s); margin: 0 auto -0.4rem; }
-    .wk-plan > div { display: grid; gap: 1.1rem; padding: 2rem; border-radius: 1.75rem; background: var(--soft); }
-    .wk-plan:nth-child(2) > div { background: var(--ink); color: ${on(p.ink)}; }
-    h3 { font: 400 1.9rem/1 Caprasimo, serif; }
-    .wk-price { font-size: 1.1rem; }
-    .wk-price b { font-size: 3rem; font-weight: 700; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
-    li { padding: 0.55rem 0; border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
-    .wk-btn { border-color: currentColor; }
-    .wk-plan:nth-child(2) .wk-btn { background: var(--accent); border-color: var(--accent); color: ${on(p.accent)}; }
-    @media (max-width: 56rem) { .wk-plans { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; } }`,
-  html: ({ art }) => `
-    <section class="wk-pricing-sizes">
-      <h2>Pick your animal</h2>
-      <div class="wk-plans">
-        ${([['Mouse', '$0', 'for one person', ['3 projects', '1 GB of files', 'Community help'], '32%', 'Start small'], ['Bear', '$12', 'per person, monthly', ['Unlimited projects', '100 GB of files', 'Replies in a day'], '50%', 'Choose Bear'], ['Elephant', '$49', 'per person, monthly', ['Everything in Bear', 'Never forgets: full history', 'A person to call'], '78%', 'Choose Elephant']] as [name: string, price: string, unit: string, list: string[], size: string, cta: string][]).map(([name, price, unit, list, size, cta], i) => `<div class="wk-plan" style="--s:${size}">${art(i)}<div><h3>${name}</h3><p class="wk-price"><b>${price}</b> ${unit}</p><ul>${list.map((l) => `<li>${l}</li>`).join('')}</ul><a class="wk-btn" href="#">${cta}</a></div></div>`).join('\n        ')}
-      </div>
-    </section>`,
-});
-
-add({
   id: 'empty-inbox', kind: 'App screens', name: 'Empty state', tags: 'empty state inbox zero blank app', height: 560, fonts: ['familjen'],
   palette: { bg: '#ffffff', ink: '#17131f', accent: '#2456e6', soft: '#eef2ff' }, style: 'line', cast: ['sleepy-cat'],
   css: ({ p }) => `${btnCss('12px')}${main(p)}

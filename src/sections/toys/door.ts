@@ -1,4 +1,5 @@
 import { add, btnCss, eyesOf, hiddenInputs, mix, on } from '../kit.ts';
+import { bricks, steel } from './parts.ts';
 
 // Signing in is knocking on a door. Someone looks out through the slot, shuts it while you type the
 // password, and lets you in when both answers are there.
@@ -10,9 +11,6 @@ const face = (id: string, style: Parameters<typeof eyesOf>[1], wide: number) => 
   return `width: ${size.toFixed(1)}rem; --ex: ${(-e.x * 100).toFixed(1)}%; --ey: ${(-e.y * 100).toFixed(1)}%;`;
 };
 
-/** Bricks laid half over each other: joints in shadow, with a thin lit edge below. */
-export const bricks = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='116' height='92' fill='none'%3E%3Cpath stroke='%23fff' stroke-opacity='.09'%20stroke-width='2' d='M0 4h116M0 50h116M32 2v44M90 48v44'/%3E%3Cpath stroke='%23000' stroke-opacity='.3'%20stroke-width='4' d='M0 1h116M0 47h116M29 0v46M87 46v46'/%3E%3C/svg%3E") 50% 0`;
-
 add({
   id: 'signin-peek', kind: 'App screens', name: 'Sign-in at the door', tags: 'login sign in form auth password speakeasy door club night', height: 900, fonts: ['capra'], toy: true,
   palette: { bg: '#1b343b', ink: '#fdf3df', accent: '#c2323a', soft: '#fbf1dc' }, style: 'doodle', cast: ['monster', 'flamingo', 'bear'],
@@ -20,7 +18,6 @@ add({
     const lit = mix(p.accent, '#ffffff', 0.16);
     const low = mix(p.accent, '#0a0508', 0.42);
     const rivet = `radial-gradient(circle at 42% 38%, ${lit} 0 0.1rem, var(--accent) 0.16rem 0.28rem, ${low} 0.32rem 0.38rem, transparent 0.44rem)`;
-    const steel = 'linear-gradient(#f3f6f7, #b9c3c8 28%, #8a969d 52%, #c5ced2 78%, #7f8b92)';
     const words = on(p.soft);
     return `${btnCss('0.7rem')}${hiddenInputs('.wk-none')}
     display: grid; justify-items: center; align-content: end; min-height: 56.25rem; isolation: isolate;

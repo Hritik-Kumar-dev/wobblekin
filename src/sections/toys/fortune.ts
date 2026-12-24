@@ -1,5 +1,6 @@
 import { add, contrast, mix, on, shapeOf } from '../kit.ts';
 import type { Palette } from '../kit.ts';
+import { gold } from './parts.ts';
 
 // Questions and answers as the machine at the end of the pier. Press a question: the ball lights up, whoever
 // sits behind the glass takes a look, and the answer comes out of the slot on a card.
@@ -12,7 +13,6 @@ const FAQ = [
 ];
 /** The board behind the gold letters: the first colour of the set they show up on. */
 const board = (p: Palette) => [p.accent, p.soft, p.ink, p.bg].find((c) => contrast(c, '#ffe9b0') >= 4) ?? mix(p.accent, '#1a0408', 0.6);
-const gold = 'linear-gradient(100deg, #8a5a12, #ffe08a 28%, #fff6cf 42%, #d9961f 70%, #7a4c0c)';
 /** Bulbs along the arch over the glass. */
 const arch = (count: number, rx: number, ry: number) => Array.from({ length: count }, (_, i) => {
   const a = Math.PI * (1 - i / (count - 1));
