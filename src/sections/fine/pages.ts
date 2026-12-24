@@ -62,7 +62,7 @@ ${landMoves('arrive', '.wk-word').replace(/^\n/, '')}
         behind: `
           <text class="wk-word" x="800" y="770" text-anchor="middle" fill="${light(p.bg) < 0.5 ? mix(p.accent, '#ffffff', 0.62) : '#ffffff'}">meridian</text>` })}
       <div class="wk-ends">
-        <p>${mark('summit')}Plans that keep up with the people making them.</p>
+        <p>${mark('noon')}Plans that keep up with the people making them.</p>
         ${END.map(([title, links]) => `<nav aria-label="${title}"><b>${title}</b>${links.map((l) => `<a href="#">${l}</a>`).join('')}</nav>`).join('')}
       </div>
       <div class="wk-last"><span>© 2026 Meridian</span><span>Made in Trondheim</span></div>

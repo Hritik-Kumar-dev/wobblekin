@@ -1,5 +1,5 @@
 import { add, contrast } from '../kit.ts';
-import { bar, base, button, icon, inked, menu, mix, on } from './parts.ts';
+import { bar, base, button, icon, image, inked, menu, mix, on } from './parts.ts';
 
 /* ── A page with a pocket: stitched leather across the whole width, and the cards that live in it ── */
 
@@ -9,7 +9,6 @@ const CARDS: Plastic[] = [
   { team: 'Software', who: 'Jonas Lind', left: '$3,460', last: '2217', shop: 'Cartograph', item: 'Map tiles, March', paid: '$310.00' },
   { team: 'Events', who: 'Priya Nair', left: '$8,200', last: '0934', shop: 'The Guildhall', item: 'Hall deposit', paid: '$1,150.00' },
 ];
-const image = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 /** Noise with a low light across it: calf leather, as a tile. */
 const GRAIN = image(`<svg xmlns='http://www.w3.org/2000/svg' width='420' height='420'><filter id='l' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.2' numOctaves='3' seed='8' stitchTiles='stitch'/><feDiffuseLighting surfaceScale='2' lighting-color='#fff' diffuseConstant='1.17'><feDistantLight azimuth='245' elevation='58'/></feDiffuseLighting></filter><rect width='420' height='420' filter='url(#l)'/></svg>`);
 /** One saddle stitch: thread, its shadow, and the two holes it goes through. */

@@ -34,10 +34,11 @@ export const bar = `
     .wk-nav a:hover { opacity: 1; }
     .wk-brand { display: flex; align-items: center; gap: 0.55rem; font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.025em; }
     .wk-brand svg { width: 1.375rem; }
-    @media (max-width: 48rem) { .wk-nav { justify-content: space-between; gap: 1rem; } .wk-nav nav { display: none; } .wk-brand { margin-right: auto; } }`;
+    @media (max-width: 48rem) { .wk-nav { justify-content: space-between; gap: 1rem; } .wk-nav nav { display: none; } .wk-brand { margin-right: auto; } }
+    @media (max-width: 23rem) { .wk-nav-cta:has(+ .wk-btn) { display: none; } }`;
 
 const MARKS = {
-  summit: '<path d="M1.5 18.5 9 5l4.2 7.4 1.9-3.1 7.4 9.2z"/>',
+  noon: '<path d="M10.25 11.5h3.5V22h-3.5z"/><circle cx="12" cy="5.75" r="3.75"/>',
   coin: '<path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 4.5a5.5 5.5 0 0 1 5.5 5.5H12z"/>',
   bolt: '<path d="M3 3h8v8H3zM13 13h8v8h-8zM13 3h8L13 11zM3 21l8-8v8z"/>',
   ring: '<path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20m0 5a5 5 0 1 1 0 10 5 5 0 0 1 0-10"/>',
@@ -59,6 +60,12 @@ const ICONS = {
 };
 export type IconName = keyof typeof ICONS;
 export const icon = (name: IconName, extra = '') => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"${extra}><path d="${ICONS[name]}"/></svg>`;
+
+/** A picture made of filters or shapes, for a background. */
+export const image = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+
+/** Brush marks: light hairs that run along the metal. */
+export const hairs = (w: number, h: number, grain: string, strength: number) => image(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'><filter id='h' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='${grain}' numOctaves='2' seed='5' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 ${+(strength * 4).toFixed(2)} 0 0 0 ${+(strength * -1.7).toFixed(2)}'/></filter><rect width='100%' height='100%' filter='url(#h)'/></svg>`);
 
 /** Fine film grain: a small tile that repeats, so it costs almost nothing to paint. */
 export const grain = (strength = 0.5) => `background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.35'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); opacity: ${strength}; mix-blend-mode: overlay; pointer-events: none;`;

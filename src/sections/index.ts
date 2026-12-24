@@ -3,6 +3,7 @@ import './fine/water.ts';
 import './fine/watch.ts';
 import './fine/riso.ts';
 import './fine/wallet.ts';
+import './fine/rails.ts';
 import './fine/heroes.ts';
 import './fine/apart.ts';
 import './fine/tape.ts';

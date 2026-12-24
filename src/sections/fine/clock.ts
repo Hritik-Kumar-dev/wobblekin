@@ -1,10 +1,9 @@
 import { add, contrast } from '../kit.ts';
-import { base, button, icon, mark, mix, on } from './parts.ts';
+import { base, button, icon, image, mark, mix, on } from './parts.ts';
 
 /* ── Sign in by clocking in: an oak time clock, morning light on the wall, and the form printed on a time card ── */
 
 const n = (v: number) => +v.toFixed(2);
-const image = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 /** Noise pulled long: broad bands under, short pores over. */
 const wood = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => n(parseInt(mix(hex, '#200900', 0.72).slice(i, i + 2), 16) / 255));
@@ -77,7 +76,7 @@ add({
     <section class="wk-signin-clock">
       ${light()}
       <div class="wk-hello">
-        <a class="wk-brand" href="#">${mark('summit')}Meridian</a>
+        <a class="wk-brand" href="#">${mark('noon')}Meridian</a>
         <div class="wk-say"><h1>Good morning</h1><p>Sign in to pick up where you left off.</p></div>
         <p class="wk-new">New here? <a href="#">Ask for a card</a></p>
       </div>

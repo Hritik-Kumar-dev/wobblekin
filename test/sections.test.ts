@@ -32,6 +32,12 @@ for (const s of sections) {
     // every animation switches off on request
     if (/animation:/.test(out.css)) assert.match(out.css, /prefers-reduced-motion/);
   });
+  test(`${s.id}: every brace in the CSS is closed`, () => {
+    // one too many silently takes the next rule with it
+    let depth = 0;
+    for (const [brace] of build(s.id).css.replace(/"[^"]*"|'[^']*'/g, '').matchAll(/[{}]/g)) { depth += brace === '{' ? 1 : -1; assert.ok(depth >= 0, 'a brace too many'); }
+    assert.equal(depth, 0);
+  });
   test(`${s.id}: what is drawn twice brings its own colours`, () => {
     // a rule that names something around the drawing does not reach the copy that <use> makes
     const { html, css } = build(s.id);
@@ -69,7 +75,7 @@ test('a section with a creature carries its engine, and lets go of it in React',
   assert.equal(pageToHtml(page, engine).match(/<script>/g)?.length, 1);
   await transformWithOxc(pageToReact(page, engine), 'page.tsx');
   // a section without one never gets a script
-  assert.doesNotMatch(toHtml(build('hero-summit'), engine), /<script/);
+  assert.doesNotMatch(toHtml(build('hero-rails'), engine), /<script/);
 });
 
 test('switches keep working in React: set at the start, then left alone', () => {
