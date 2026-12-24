@@ -67,8 +67,8 @@ test('a whole page has one menu, one stylesheet and compiles', async () => {
 });
 
 test('line art on a dark palette is drawn in light lines, not as a white blob', () => {
-  const { html } = build('hero-ride', { palette: { bg: '#17123a', ink: '#ffffff' } });
-  const art = html.slice(html.indexOf('wk-card'));
+  const { html } = build('hero-ride', { style: 'line', art: { ink: '#ffffff' }, palette: { bg: '#17123a', ink: '#ffffff' } });
+  const art = html.slice(html.indexOf('class="wk-dog"')).split('</div>')[0];
   assert.match(art, /fill="#17123a"/);
   assert.doesNotMatch(art, /fill="#ffffff"[^>]*stroke="#ffffff"/);
 });
