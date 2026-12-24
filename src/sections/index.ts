@@ -41,6 +41,7 @@ import './toys/ride.ts';
 import './toys/sloth.ts';
 import './toys/chick.ts';
 import './toys/pigeon.ts';
+import './toys/greenhouse.ts';
 import './spots.ts';
 import { build as make, sections } from './kit.ts';
 import type { BuildOptions, Built, Font, SectionKind } from './kit.ts';
