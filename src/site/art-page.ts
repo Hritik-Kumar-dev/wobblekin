@@ -7,7 +7,7 @@ import { solidList } from './solids.ts';
 import { startFind } from './find.ts';
 import { startLife } from './life.ts';
 import { castState, hasCharacter, setGroup, setStyle, show, startCast, whenCastChanges } from './cast.ts';
-import { reveal } from './ui.ts';
+import { $, reveal } from './ui.ts';
 
 startLife();
 startFind();
@@ -26,7 +26,7 @@ const recall = () => {
   if (hasCharacter(id)) show(id);
 };
 recall();
-void document.fonts.ready.then(reveal); // names change width when the font arrives
+void document.fonts.ready.then(() => (reveal(), reveal($('styles')))); // names change width when the font arrives
 addEventListener('hashchange', recall);
 whenCastChanges(() => {
   const now = castState();

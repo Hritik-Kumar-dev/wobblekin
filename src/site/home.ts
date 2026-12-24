@@ -3,6 +3,7 @@ import './visits.ts';
 import './style.css';
 import './home.css';
 import { sections } from '../sections/index.ts';
+import { STYLES } from '../lib/index.ts';
 import type { StyleId } from '../lib/index.ts';
 import { mountTile } from './card.ts';
 import { alive, art, startLife } from './life.ts';
@@ -10,12 +11,12 @@ import { $ } from './ui.ts';
 
 startLife();
 
-/** A live section laid out for a window `width` pixels wide, a creature, or a few drawings in one style. */
-type Tile = { section: string; width: number } | { creature: string; name: string } | { drawings: string[]; style: StyleId };
+/** A live section laid out for a window `width` pixels wide, a creature, or one drawing in a few materials. */
+type Tile = { section: string; width: number } | { creature: string; name: string } | { drawing: string; styles: StyleId[] };
 const TILES: Tile[] = [
   { section: 'hero-wallet', width: 1440 }, { section: 'features-tape', width: 1500 },
   { section: 'signin-clock', width: 1440 }, { section: 'hero-engraved', width: 1300 },
-  { creature: 'dragon', name: 'Dragon' }, { drawings: ['fox', 'robot', 'monster'], style: 'doodle' },
+  { creature: 'dragon', name: 'Dragon' }, { drawing: 'fox', styles: ['patch', 'tile', 'neon', 'biscuit', 'stitch', 'pin', 'glass', 'riso'] },
   { section: 'hero-watch', width: 1300 }, { section: 'quotes-airmail', width: 1440 },
 ];
 for (const t of TILES) {
@@ -33,10 +34,10 @@ for (const t of TILES) {
     link.setAttribute('aria-label', `${t.name} in 3D`);
     inside.innerHTML = `<img src="creatures/${t.creature}.webp" alt="">`;
   } else {
-    link.href = `art.html?style=${t.style}`;
-    link.setAttribute('aria-label', 'Drawings');
+    link.href = `art.html?style=${t.styles[0]}`;
+    link.setAttribute('aria-label', 'Drawings in eighteen styles');
     inside.className = 'drawing';
-    inside.innerHTML = t.drawings.map((id) => art(id, { style: t.style, crop: true })).join('');
+    inside.innerHTML = t.styles.map((style) => art(t.drawing, { style, crop: !STYLES[style].full })).join('');
     alive(inside);
   }
   link.append(inside);

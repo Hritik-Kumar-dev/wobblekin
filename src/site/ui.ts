@@ -25,8 +25,8 @@ export function choices<T extends string>(host: HTMLElement, list: readonly (rea
   return set;
 }
 
-/** Keep the chosen item of the side list in sight. */
-export const reveal = () => $('list').querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+/** Keep the chosen item of a list in sight. */
+export const reveal = (host = $('list')) => host.querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
 
 /** A colour well: the swatch is the control. */
 export function well(label: string, value: string, change: (value: string) => void) {

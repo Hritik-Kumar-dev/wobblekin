@@ -148,17 +148,18 @@ export function biscuit(marks: Mark[], { ink, weight, rand, tall }: StyleContext
     }
     return out;
   };
-  const crumbs = ['', ''];
+  // crumbs belong to the part they are baked into, so that they move with it
   const solid = marks.filter((k) => k.kind === 'shape').map((k) => flatten(k.pts, true, 8));
-  if (!tall) for (const k of marks) {
-    if (k.kind !== 'shape') continue;
-    for (const p of inset(flatten(k.pts, true, 5), -8.6)) {
-      if (rand() < 0.4 && !solid.some((poly) => poly.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 6.4) || inside(poly, p[0], p[1]))) crumbs[rand() < 0.6 ? 0 : 1] += `M${at([p[0] + rand() * 2.6 - 1.3, p[1] + rand() * 2.6 - 1.3])}h.1`;
+  const crumbs = tall ? [] : marks.filter((k) => k.kind === 'shape').map((k) => {
+    const d = ['', ''];
+    for (const p of inset(flatten(k.pts, true, 5), -8.2)) {
+      if (rand() < 0.4 && !solid.some((poly) => poly.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 6.2) || inside(poly, p[0], p[1]))) d[rand() < 0.6 ? 0 : 1] += `M${at([p[0] + rand() * 2 - 1, p[1] + rand() * 2 - 1])}h.1`;
     }
-  }
+    return { parts: k.parts, d };
+  });
   return backing(marks, [
     { ...stroke('#2b1204', W + 1), 'stroke-opacity': 0.2, transform: 'translate(0 3.4)' }, { ...stroke('#7d3f14', W), transform: 'translate(0 1.4)' }, stroke('#a35a22', W), stroke('#c67a36', W - 3), stroke('#d58d48', W - 7),
-  ]) + crumbs.map((d, i) => d && el(d, stroke('#8f4a18', i ? 1.9 : 1.1))).join('') + sew(marks, (k) => {
+  ]) + sew(crumbs, ({ d }) => d.map((dots, i) => dots && el(dots, stroke('#8f4a18', i ? 1.9 : 1.1))).join('')) + sew(marks, (k) => {
     const d = toPath(k.pts, k.closed);
     if (k.kind === 'shape') return ice(k) + pipe(d, 4.6 * weight);
     if (k.kind === 'patch' || k.kind === 'blush') return ice(k);
@@ -282,16 +283,23 @@ function separate(hex: string): number[] {
   mixes.set(hex, best!);
   return best!;
 }
-/** Three spot inks through real halftone screens, each a little out of register. */
+/** A spot ink printed over other inks, given how much of each is already on the paper. */
+const over = (plate: number, under: number[]) => '#' + [0, 1, 2].map((c) => {
+  const left = under.reduce((v, amount, i) => v * (1 - amount * absorbs[i][c]), 1 - absorbs[plate][c]);
+  return Math.round(left * 255).toString(16).padStart(2, '0');
+}).join('');
+/**
+ * Three spot inks through real halftone screens, each a little out of register. The heaviest ink goes
+ * down first and the others take its colour, so it needs no blending and stays cheap to move.
+ */
 export function riso(marks: Mark[], { ink, weight, tall }: StyleContext): string {
   const PITCH = tall ? 5 : 3.2;
-  const MULTIPLY = { style: 'mix-blend-mode:multiply' };
   const plates: [turn: number, dx: number, dy: number][] = [[0.05, 0, 0], [1.25, 1.5, -1], [0.52, -1.2, 1.2]];
   const slide = (pts: Point[], dx: number, dy: number): Point[] => pts.map(([x, y, s]) => [x + dx, y + dy, s]);
-  const screen = (k: Mark, plate: number, amount: number) => {
+  const screen = (k: Mark, plate: number, amount: number, color: string) => {
     const [turn, dx, dy] = plates[plate];
     const pts = slide(k.pts, dx, dy);
-    if (amount > 0.86) return el(toPath(pts, true), { fill: SPOT[plate], ...MULTIPLY });
+    if (amount > 0.86) return el(toPath(pts, true), { fill: color });
     const [c, s] = [Math.cos(turn), Math.sin(turn)];
     let d = '';
     // the rows start on one grid that runs under the whole drawing, so dots line up across shapes
@@ -307,15 +315,20 @@ export function riso(marks: Mark[], { ink, weight, tall }: StyleContext): string
         d += `M${back(from)}L${back(Math.max(from + 0.01, u1))}`;
       }
     }
-    return d && el(d, { ...stroke(SPOT[plate], PITCH * Math.sqrt((amount * 4) / Math.PI)), 'stroke-dasharray': `0 ${PITCH}`, ...MULTIPLY });
+    return d && el(d, { ...stroke(color, PITCH * Math.sqrt((amount * 4) / Math.PI)), 'stroke-dasharray': `0 ${PITCH}` });
   };
   return sew(marks, (k) => {
     const d = toPath(k.pts, k.closed);
-    if (k.kind === 'line') return el(d, { ...stroke(k.fill, 3.6 * weight * k.w), ...(light(k.fill) < 0.3 ? MULTIPLY : {}) });
+    if (k.kind === 'line') return el(d, stroke(k.fill, 3.6 * weight * k.w));
     if (k.kind === 'dot') return el(d, { fill: k.fill });
     if (k.kind === 'glint') return el(d, { fill: '#ffffff' });
-    const print = separate(k.fill).map((amount, i) => (amount < 0.06 ? '' : screen(k, i, amount))).join('');
-    return el(d, { fill: '#fffdf8' }) + print + (k.kind === 'shape' ? el(toPath(slide(k.pts, 0.4, 0.3), true), { ...stroke(ink, 3.4 * weight), ...MULTIPLY }) : '');
+    const under = [0, 0, 0];
+    const print = separate(k.fill).map((amount, plate) => ({ amount, plate })).filter((p) => p.amount > 0.06).sort((a, b) => b.amount - a.amount).map(({ amount, plate }) => {
+      const out = screen(k, plate, amount, over(plate, under));
+      under[plate] = amount;
+      return out;
+    }).join('');
+    return el(d, { fill: '#fffdf8' }) + print + (k.kind === 'shape' ? el(toPath(slide(k.pts, 0.4, 0.3), true), stroke(ink, 3.4 * weight)) : '');
   });
 }
 

@@ -170,6 +170,10 @@ legend { padding: 0; margin-bottom: 0.5rem; font-size: 0.8125rem; font-weight: 6
 .big .art { padding: 6%; }
 .wide .art { display: grid; align-items: end; aspect-ratio: 2; padding: 0; overflow: hidden; background: var(--tint); }
 .art .solid { width: 118%; margin: -9%; }
+/* Tiles and hoops bring their own ground, so they need no air around them */
+[data-framed] :not(.wide) > .piece .art { padding: 3%; }
+[data-framed] .wide .art { place-items: center; }
+[data-framed] .wide .art svg { width: auto; height: 100%; }
 .wide .art .solid { width: 100%; margin: 0; }
 .piece > span { display: block; padding: 0.35rem 0 0.6rem; color: var(--quiet); font-size: 0.8125rem; text-align: center; }
 @media (hover: hover) { :not(.wide) > .piece .art:hover { background: var(--page); } .piece:hover > span { color: var(--ink); } }

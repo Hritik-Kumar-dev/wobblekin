@@ -368,8 +368,8 @@ function tick(now: number) {
   else if (pace < 19) quota = Math.min(60, quota + 0.5);
 
   const live = [...figures].filter((f) => f.seen && f.canvas.isConnected);
-  // whoever has waited longest goes first; the one under the pointer never waits
-  live.sort((a, b) => Number(b.over || !!b.held) - Number(a.over || !!a.held) || a.drawn - b.drawn);
+  // whoever has waited longest goes first, big ones before small; the one under the pointer never waits
+  live.sort((a, b) => Number(b.over || !!b.held) - Number(a.over || !!a.held) || a.drawn - b.drawn || b.width - a.width);
   let left = quota;
   let fresh = performance.now() + 9;
   let more = false;

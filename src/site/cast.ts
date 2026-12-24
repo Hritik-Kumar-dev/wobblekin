@@ -8,7 +8,8 @@ import { SOLIDS } from '../lib/solid/index.ts';
 import type { Solid, SolidId } from '../lib/solid/index.ts';
 import { toHtml, toReact } from '../sections/index.ts';
 import { alive, art as picture, play, poke, quiet } from './life.ts';
-import { looks, styleList } from './looks.ts';
+import { kindOf, looks, stylesOf } from './looks.ts';
+import type { FlatKind } from './looks.ts';
 import { PLACES, builtFor, mock } from './places.ts';
 import type { Mock, PlaceId } from './places.ts';
 import { copySolid, isSolid, solid, solidCode, solidEngine, solidList } from './solids.ts';
@@ -21,7 +22,9 @@ const tiles = new Map<string, Tile>();
 const shelves = new Map<string, HTMLElement>();
 const state: { style: AnyStyle; group: string } = { style: 'toy', group: 'All' };
 /** The last choice of each kind, for when you switch back. */
-const last: { drawn: StyleId; solid: SolidId } = { drawn: 'doodle', solid: 'toy' };
+const last: Record<FlatKind, StyleId> & { solid: SolidId } = { drawn: 'doodle', craft: 'patch', solid: 'toy' };
+type Kind = keyof typeof last;
+const KINDS: [Kind, string][] = [['drawn', 'Drawn'], ['craft', 'Crafted'], ['solid', '3D']];
 const drawn = () => state.style as StyleId;
 let onChange = () => {};
 export const whenCastChanges = (fn: () => void) => (onChange = fn);
@@ -30,11 +33,11 @@ export const hasCharacter = (id: string) => tiles.has(id);
 
 let pressGroup: (group: string) => void;
 let pressStyle: (style: AnyStyle) => void;
-let pressKind: (kind: 'drawn' | 'solid') => void;
+let pressKind: (kind: Kind) => void;
 export function startCast() {
   const countOf = (g: string) => characters.filter((c) => g === 'All' || c.group === g).length;
   pressGroup = choices($('list'), ['All', ...TYPES].map((g): [string, string] => [g, `${g}<span>${countOf(g)}</span>`]), setGroup);
-  pressKind = choices($('kinds'), [['drawn', 'Drawn'], ['solid', '3D']] as const, (kind) => setStyle(last[kind]));
+  pressKind = choices($('kinds'), KINDS, (kind) => setStyle(last[kind]));
   for (const type of TYPES) {
     const shelf = document.createElement('section');
     shelf.className = 'type';
@@ -71,7 +74,9 @@ export function setGroup(g: string) {
   scrollTo(0, 0);
   onChange();
 }
-function paint(t: Tile, wiggle = false) {
+/** A wide scene in thread or gold is thousands of strokes, so it stands still until someone points at it. */
+const heavy = (t: Tile) => !!t.c.tall && !isSolid(state.style) && !!STYLES[state.style].craft;
+function paint(t: Tile, wiggle = false, awake = !heavy(t)) {
   if (isSolid(state.style)) {
     // the same canvas takes the next style
     if (t.solid) t.solid.set({ look: state.style });
@@ -80,24 +85,28 @@ function paint(t: Tile, wiggle = false) {
   }
   t.solid?.stop();
   t.solid = undefined;
-  t.art.innerHTML = picture(t.c.id, { style: state.style, wiggle });
+  t.art.innerHTML = picture(t.c.id, { style: state.style, wiggle, motion: awake });
 }
 
 /** Point at a drawing and it jumps. The ones drawn by hand also wobble, like a flick book. */
 function greet(t: Tile) {
-  let wobbling = false;
+  let changed = false;
   t.art.addEventListener('pointerenter', (e) => {
     if (e.pointerType !== 'mouse' || quiet() || !t.seen) return;
     if (t.solid) return t.c.tall ? undefined : t.solid.poke();
+    if (heavy(t)) {
+      changed = true;
+      return paint(t, false, true);
+    }
     if (STYLES[drawn()].live && !t.c.tall) {
-      wobbling = true;
+      changed = true;
       paint(t, true);
     }
     if (!t.c.tall) poke(t.art, 0.09);
   });
   t.art.addEventListener('pointerleave', () => {
-    if (wobbling) paint(t);
-    wobbling = false;
+    if (changed) paint(t);
+    changed = false;
   });
 }
 
@@ -106,12 +115,12 @@ function filter() {
   for (const [type, shelf] of shelves) shelf.hidden = state.group !== 'All' && state.group !== type;
 }
 
-/** The row of styles: ten drawn ones, or eight in 3D. */
+/** The row of styles: ten drawn ones, eight crafted ones, or eight in 3D. */
 let shownKind = '';
-function styleRow(kind: 'drawn' | 'solid') {
+function styleRow(kind: Kind) {
   if (kind === shownKind) return;
   shownKind = kind;
-  pressStyle = choices<AnyStyle>($('styles'), kind === 'drawn' ? styleList : solidList, setStyle);
+  pressStyle = choices<AnyStyle>($('styles'), kind === 'solid' ? solidList : stylesOf(kind), setStyle);
   pressKind(kind);
 }
 export function setStyle(s: AnyStyle) {
@@ -119,9 +128,11 @@ export function setStyle(s: AnyStyle) {
   if (isSolid(s)) {
     last.solid = s;
     void solidEngine();
-  } else last.drawn = s;
-  styleRow(isSolid(s) ? 'solid' : 'drawn');
+  } else last[kindOf(s)] = s;
+  styleRow(isSolid(s) ? 'solid' : kindOf(s));
+  $('cast-list').toggleAttribute('data-framed', !isSolid(s) && !!STYLES[s].full);
   pressStyle(s);
+  reveal($('styles'));
   for (const t of tiles.values()) if (t.seen) watch(t);
   onChange();
 }
@@ -178,13 +189,13 @@ function controls(open: Draft) {
   };
   for (const f of faces) f.stop();
   faces = [];
-  if (flat) $('sheet-looks').replaceChildren(...looks(open.id, drawn(), pick));
+  if (flat) $('sheet-looks').replaceChildren(...looks(open.id, drawn(), pick, stylesOf(kindOf(drawn()))));
   else {
     const who = tiles.get(open.id)!.c.tall ? 'cat' : open.id;
     $('sheet-looks').replaceChildren(...solidList.map(([s, label], i) => button(`<i></i><span>${label}</span>`, () => pick(s, i), { 'aria-pressed': s === state.style })));
     faces = solidList.map(([s], i) => solid($('sheet-looks').children[i].firstElementChild!, who, s, { drag: false, poke: false }));
   }
-  choices($('sheet-kinds'), [['drawn', 'Drawn'], ['solid', '3D']] as const, (kind) => pick(last[kind], -1))(flat ? 'drawn' : 'solid');
+  choices($('sheet-kinds'), KINDS, (kind) => pick(last[kind], -1))(flat ? kindOf(drawn()) : 'solid');
   for (const el of document.querySelectorAll<HTMLElement>('#sheet [data-for]')) el.hidden = (el.dataset.for === 'solid') === !!flat;
   const set = (fn: (v: string) => void) => (v: string) => {
     fn(v);
@@ -203,7 +214,7 @@ function controls(open: Draft) {
     render();
   })(open.motion);
   weight.value = String(open.weight);
-  weight.disabled = !!flat && (!!flat.view || state.style === 'flat');
+  weight.disabled = !!flat && (!!flat.view || state.style === 'flat' || state.style === 'stitch'); // these have no line to thicken
   depth.value = String(open.depth);
   follow.value = String(open.follow);
   wiggle.checked = open.wiggle;
