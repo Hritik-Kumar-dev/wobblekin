@@ -6,22 +6,21 @@ import { fill, frame } from './frame.ts';
 /** Where a drawing goes on a website. A wide scene and a single character get their own section where it matters. */
 interface Place {
   label: string;
-  path: string;
   one: string;
   wide?: string;
   /** What the rest of the page looks like around it, and which part of the page to show. */
   around?: 'below' | 'both' | 'above' | 'app' | 'corner';
 }
 const places = {
-  hero: { label: 'Hero', path: '', one: 'hero-simple', wide: 'hero-horizon', around: 'below' },
-  section: { label: 'Section', path: '', one: 'feature-spot', wide: 'band-wide', around: 'both' },
-  banner: { label: 'Banner', path: '', one: 'cta-spot', around: 'both' },
-  footer: { label: 'Footer', path: '', one: 'footer-spot', wide: 'footer-horizon', around: 'above' },
-  missing: { label: 'Page not found', path: '/404', one: 'page-missing' },
-  signup: { label: 'Sign-up', path: '/sign-up', one: 'sign-up-spot' },
-  empty: { label: 'Empty screen', path: '/tasks', one: 'empty-state', around: 'app' },
-  launch: { label: 'Coming soon', path: '/launch', one: 'cta-horizon' },
-  notice: { label: 'Notice', path: '', one: 'notice-spot', around: 'corner' },
+  hero: { label: 'Hero', one: 'hero-simple', wide: 'hero-horizon', around: 'below' },
+  section: { label: 'Section', one: 'feature-spot', wide: 'band-wide', around: 'both' },
+  banner: { label: 'Banner', one: 'cta-spot', around: 'both' },
+  footer: { label: 'Footer', one: 'footer-spot', wide: 'footer-horizon', around: 'above' },
+  missing: { label: 'Page not found', one: 'page-missing' },
+  signup: { label: 'Sign-up', one: 'sign-up-spot' },
+  empty: { label: 'Empty screen', one: 'empty-state', around: 'app' },
+  launch: { label: 'Coming soon', one: 'cta-horizon' },
+  notice: { label: 'Notice', one: 'notice-spot', around: 'corner' },
 } satisfies Record<string, Place>;
 export type PlaceId = keyof typeof places;
 export const PLACES = (Object.keys(places) as PlaceId[]).map((id) => ({ id, ...(places[id] as Place) }));
@@ -84,9 +83,8 @@ export function mock(): Mock {
     el,
     show(place, id, style, art) {
       const { css, html } = builtFor(place, id, style, art);
-      const { around, path }: Place = places[place];
+      const { around }: Place = places[place];
       now = { css: css + pageCss, html: inPage(html, around), around };
-      el.firstElementChild!.textContent = `yoursite.com${path}`;
       if (live?.contentDocument?.getElementById('css')) {
         fill(live, now.css, now.html);
         aim();
