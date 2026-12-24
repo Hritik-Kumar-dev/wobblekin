@@ -14,10 +14,10 @@ startLife();
 /** A live section laid out for a window `width` pixels wide, a creature, or one drawing in a few materials. */
 type Tile = { section: string; width: number } | { creature: string; name: string } | { drawing: string; styles: StyleId[] };
 const TILES: Tile[] = [
-  { section: 'hero-wallet', width: 1440 }, { section: 'features-tape', width: 1500 },
-  { section: 'signin-clock', width: 1440 }, { section: 'hero-engraved', width: 1300 },
+  { section: 'hero-wallet', width: 1440 }, { section: 'sign-up-spot', width: 1440 },
+  { section: 'cta-spot', width: 1200 }, { section: 'hero-engraved', width: 1300 },
   { creature: 'dragon', name: 'Dragon' }, { drawing: 'fox', styles: ['patch', 'tile', 'neon', 'biscuit', 'stitch', 'pin', 'glass', 'riso'] },
-  { section: 'hero-watch', width: 1300 }, { section: 'quotes-airmail', width: 1440 },
+  { section: 'footer-horizon', width: 1440 }, { section: 'features-tape', width: 1500 },
 ];
 for (const t of TILES) {
   const link = document.createElement('a');

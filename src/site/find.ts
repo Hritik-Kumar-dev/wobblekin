@@ -13,7 +13,7 @@ const all: Hit[] = [
   ...sections.map((s) => ({ name: s.name, kind: s.kind, href: `sections.html#${s.id}`, ground: s.fine ? `linear-gradient(${s.palette.bg} 30%, ${s.palette.soft} 75%, ${s.palette.accent})` : s.palette.bg, who: s.fine ? undefined : s.cast[0], text: `${s.name} ${s.kind} ${s.tags} section${s.fine ? ' premium' : ''}`.toLowerCase() })),
   ...characters.map((c) => ({ name: c.name, kind: c.group, href: `art.html#${c.id}`, ground: tint(c.group), who: c.id, text: [c.name, c.group, ...c.tags].join(' ').toLowerCase() })),
 ];
-const FIRST = ['hero-wallet', 'features-tape', 'signin-clock', 'header-awning', 'fox', 'reader', 'lost-404', 'rocket'].map((id) => all.find((h) => h.href.endsWith(`#${id}`))!);
+const FIRST = ['hero-wallet', 'cta-spot', 'signin-clock', 'sign-up-spot', 'footer-horizon', 'fox', 'reader', 'rocket'].map((id) => all.find((h) => h.href.endsWith(`#${id}`))!);
 const thumbs = new Map<string, string>();
 const thumb = (id?: string) => {
   if (!id) return '';
