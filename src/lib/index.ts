@@ -2,7 +2,8 @@ import { CHARACTERS } from './characters.ts';
 import { BODY_MOTIONS, bodyMotion, bodyPart, motionCss } from './motion.ts';
 import { bounds, flatten, rng } from './geometry.ts';
 import { INK, record } from './pen.ts';
-import { CELL, STYLES } from './styles.ts';
+import { CELL } from './grid.ts';
+import { STYLES } from './styles.ts';
 import type { StyleId } from './styles.ts';
 import type { Character, Mark, MotionId, Part } from './types.ts';
 import './art/animals.ts';
@@ -117,7 +118,7 @@ export function draw(id: string, { style = 'doodle', seed = 1, ink, colors = {},
     return parts.get(k.parts)!;
   };
   const marks: Mark[] = still.map((k) => ({ ...k, parts: partsOf(k), fill: k.fill === INK ? ink : colors[k.fill] ?? k.fill }));
-  const frame = (n: number) => look.draw(marks, { ink, weight, accent, size: board, tall, rand: rng(`${id}/${seed}/${n}`) });
+  const frame = (n: number) => look.draw(marks, { ink, weight, accent, size: board, tall, cut: crop, rand: rng(`${id}/${seed}/${n}`) });
 
   let body = frame(0);
   if (wiggle && look.live) {
@@ -132,11 +133,16 @@ export function draw(id: string, { style = 'doodle', seed = 1, ink, colors = {},
   if (crop && !tall) {
     // trim to the drawing, so it can stand on an edge
     const b = bounds(marks.flatMap((k) => flatten(k.pts, k.closed, 6)));
-    const pad = look.view ? 1 : style === 'sticker' ? 12 : 4;
+    const pad = look.pad ?? (look.view ? 1 : 4);
     x = Math.floor(b.x0 / cell) - pad;
     y = Math.floor(b.y0 / cell) - pad;
     w = Math.ceil(b.x1 / cell) + pad - x;
     h = Math.ceil(b.y1 / cell) + pad - y;
+  }
+  else if (!tall && (look.pad ?? 0) > 8 && look.craft) {
+    // a border needs room of its own
+    const room = look.pad! - 8;
+    [x, y, w, h] = [x - room, y - room, w + room * 2, h + room * 2];
   }
   const css = bare ? '' : motionCss(body);
   // moving parts may lean past the artboard; wide scenes are cut off at theirs on purpose

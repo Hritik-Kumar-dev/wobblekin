@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { characters, draw } from '../src/lib/index.ts';
+import { STYLES, characters, draw } from '../src/lib/index.ts';
 import type { StyleId } from '../src/lib/index.ts';
 
 const TAG = /^<(\/?[\w:-]+)((?: [\w:-]+="[^"<]*")*)\s*\/?>$/;
@@ -11,13 +11,15 @@ export const wellFormed = (svg: string, name: string) => {
 /** Every drawing in one style. Each style has a file of its own, so they are checked side by side. */
 export function checkStyle(style: StyleId) {
   const all = characters.map((c) => ({ ...c, svg: draw(c.id, { style }) }));
+  // thread and gold take more strokes than a pen does
+  const [limit, wide] = STYLES[style].craft ? [240000, 560000] : [120000, 300000];
 
   test(`${style}: every drawing is clean, self-contained SVG`, () => {
     for (const { id, svg, tall } of all) {
       assert.match(svg, /^<svg .*<\/svg>$/s, id);
       assert.doesNotMatch(svg, /NaN|undefined|null|Infinity/, id);
       assert.doesNotMatch(svg, / id=|url\(/, `${id} would clash when pasted twice`);
-      assert.ok(svg.length < (tall ? 300000 : 120000), `${id} is ${svg.length} characters`);
+      assert.ok(svg.length < (tall ? wide : limit), `${id} is ${svg.length} characters`);
     }
   });
 

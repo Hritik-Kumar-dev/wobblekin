@@ -1,85 +1,10 @@
-import { bounds, flatten, inside, perimeter, scan, toPath, wobble } from './geometry.ts';
-import type { Rand, Span } from './geometry.ts';
+import { flatten, perimeter, scan, toPath, wobble } from './geometry.ts';
+import type { Span } from './geometry.ts';
 import type { Mark, Point, Style, StyleContext } from './types.ts';
+import { beneath, el, n1, pass, sew, slashes, stroke, together } from './brush.ts';
+import { CELL, gridOf, tiles } from './grid.ts';
 import { deepen, light, mix } from './color.ts';
-import { open } from './motion.ts';
-
-type Attributes = Record<string, string | number>;
-
-const el = (d: string, attrs: Attributes) =>
-  `<path d="${d}"${Object.entries(attrs).map(([k, v]) => ` ${k}="${v}"`).join('')}/>`;
-const n1 = (n: number) => +n.toFixed(1);
-const stroke = (color: string, width: number): Attributes => ({ fill: 'none', stroke: color, 'stroke-width': n1(width) });
-const middle = (k: Mark): Point => {
-  if (!k.closed) return k.pts[k.pts.length >> 1];
-  const b = bounds(k.pts);
-  return [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2];
-};
-/** The fill directly underneath a mark, so eyes stay visible on dark fur. */
-const beneath = (marks: Mark[], i: number): string => {
-  const [x, y] = middle(marks[i]);
-  for (let j = i - 1; j >= 0; j--) {
-    const k = marks[j];
-    if ((k.kind === 'shape' || k.kind === 'patch' || k.kind === 'dot') && inside(flatten(k.pts, true, 6), x, y)) return k.fill;
-  }
-  return '#ffffff';
-};
-
-/**
- * One pass of the pen. Long outlines are drawn in a few strokes with small lifts between
- * them (lifts = true), or in one go that runs slightly past its own start.
- */
-function pass(k: Mark, amount: number, rand: Rand, lifts = false): string {
-  const pts = flatten(k.pts, k.closed, lifts ? 6 : 11);
-  const moved = wobble(pts, k.closed, amount, rand);
-  if (!k.closed || pts.length < 12) return toPath(moved, k.closed);
-  const from = Math.floor(rand() * moved.length);
-  const run = [...moved.slice(from), ...moved.slice(0, from)];
-  if (lifts && run.length > 26) {
-    const strokes = run.length > 60 ? 3 : 2;
-    const cuts = Array.from({ length: strokes }, (_, i) => Math.round(((i + (i ? (rand() - 0.5) * 0.5 : 0)) / strokes) * run.length));
-    return cuts.map((c, i) => {
-      const part = run.slice(c, (cuts[i + 1] ?? run.length) - 1);
-      return toPath(part.filter((p, j) => p[2] || j % 2 === 0 || j === part.length - 1), false);
-    }).join('');
-  }
-  const [a, b] = run;
-  const slip = amount * 1.2;
-  const near = (p: Point, r: number): Point => [p[0] + r * (rand() - 0.5), p[1] + r * (rand() - 0.5), p[2]];
-  return toPath([...run, near(a, slip), near(b, slip * 2)], false);
-}
-
-/** Paint the marks in order, with the ones that move together in a group of their own. */
-function sew<T extends { parts: Mark['parts'] }>(marks: T[], paint: (k: T, i: number) => string, cell = 1): string {
-  let out = '';
-  let now: Mark['parts'] = [];
-  marks.forEach((k, i) => {
-    const piece = paint(k, i);
-    if (!piece) return;
-    let same = 0;
-    while (same < now.length && now[same] === k.parts[same]) same++;
-    out += '</g>'.repeat(now.length - same) + k.parts.slice(same).map((p) => open(p, cell)).join('') + piece;
-    now = k.parts;
-  });
-  return out + '</g>'.repeat(now.length);
-}
-
-/** Neighbouring marks that move as one. */
-function together(marks: Mark[]): { parts: Mark['parts']; marks: Mark[] }[] {
-  const runs: { parts: Mark['parts']; marks: Mark[] }[] = [];
-  for (const k of marks) {
-    const last = runs[runs.length - 1];
-    if (last && last.parts.length === k.parts.length && last.parts.every((p, i) => p === k.parts[i])) last.marks.push(k);
-    else runs.push({ parts: k.parts, marks: [k] });
-  }
-  return runs;
-}
-
-const slashes = (k: Mark, color: string, w: number) => {
-  const [x, y] = middle(k);
-  const h = (bounds(k.pts).y1 - bounds(k.pts).y0) * 0.45;
-  return el([-1, 0, 1].map((i) => `M${n1(x + i * h * 1.1 + h * 0.35)} ${n1(y - h)}l${n1(-h * 0.7)} ${n1(h * 2)}`).join(''), stroke(color, w));
-};
+import { biscuit, glass, neon, patch, pin, riso, stitch, tile } from './crafts.ts';
 
 function doodle(marks: Mark[], { ink, weight, rand }: StyleContext): string {
   return sew(marks, (k) => {
@@ -211,71 +136,8 @@ function candy(marks: Mark[], { ink, weight }: StyleContext): string {
   });
 }
 
-export const CELL = 200 / 48;
-type Run = [x: number, y: number, w: number, h: number, color: string];
 function pixel(marks: Mark[], { ink, size, tall, bits = false }: StyleContext & { bits?: boolean }): string {
-  const cell = CELL;
-  const GRID = Math.ceil(size / cell);
-  const ROWS = tall ? Math.ceil(tall / cell) : GRID;
-  // parts that move need a grid of their own; outlines are kept track of across all of them
-  const layers = together(marks).map((run) => ({ ...run, grid: Array<string | null>(GRID * ROWS).fill(null) }));
-  let [{ grid }] = layers;
-  const rims = new Set<number>();
-  const put = (x: number, y: number, c: string) => {
-    if (x >= 0 && y >= 0 && x < GRID && y < ROWS) grid[y * GRID + x] = c;
-  };
-  for (const layer of layers) for (const k of layer.marks) {
-    grid = layer.grid;
-    if (k.kind === 'glint') {
-      const b = bounds(k.pts);
-      if (b.x1 - b.x0 > 3.4) put(Math.floor(middle(k)[0] / cell), Math.floor(middle(k)[1] / cell), k.fill);
-      continue;
-    }
-    if (k.kind === 'line') {
-      const r = k.w > 5 ? Math.round((k.w * 1.8) / cell) : 0; // broad strokes, such as tunnels
-      for (const [x, y] of flatten(k.pts, false, r ? cell : 1.5)) {
-        for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) if (i * i + j * j <= r * r) put(Math.floor(x / cell) + i, Math.floor(y / cell) + j, k.fill);
-      }
-      continue;
-    }
-    const poly = flatten(k.pts, true, 3);
-    const hit = new Set<number>();
-    const box = bounds(poly);
-    const [left, right] = [Math.max(0, Math.floor(box.x0 / cell)), Math.min(GRID - 1, Math.floor(box.x1 / cell))];
-    const [top, bottom] = [Math.max(0, Math.floor(box.y0 / cell)), Math.min(ROWS - 1, Math.floor(box.y1 / cell))];
-    for (let y = top; y <= bottom; y++) {
-      // where this row's middle crosses the outline; cells between each pair are inside
-      const cy = (y + 0.5) * cell;
-      const cuts: number[] = [];
-      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-        const [[xi, yi], [xj, yj]] = [poly[i], poly[j]];
-        if (yi > cy !== yj > cy) cuts.push(((xj - xi) * (cy - yi)) / (yj - yi) + xi);
-      }
-      cuts.sort((a, b) => a - b);
-      for (let c = 0; c + 1 < cuts.length; c += 2) {
-        for (let x = Math.max(left, Math.ceil(cuts[c] / cell - 0.5)); x <= right && (x + 0.5) * cell < cuts[c + 1]; x++) hit.add(y * GRID + x);
-      }
-    }
-    if (!hit.size) {
-      const [x, y] = middle(k).map((n) => Math.floor((n as number) / cell));
-      if (x < 0 || y < 0 || x >= GRID || y >= ROWS) continue;
-      hit.add(y * GRID + x);
-    }
-    const rim = k.kind === 'shape' && hit.size > 8 ? (light(k.fill) < 0.28 ? mix(ink, '#000000', 0.4) : ink) : null;
-    for (const i of hit) {
-      const x = i % GRID;
-      if (k.kind !== 'shape' && k.kind !== 'dot' && rims.has(i)) continue;
-      const y = Math.floor(i / GRID);
-      // a wide drawing runs off its artboard, so the artboard's own edge is not an outline
-      const near = (dx: number, dy: number) => (tall && (x + dx < 0 || x + dx >= GRID || y + dy < 0 || y + dy >= ROWS) ? true : x + dx >= 0 && x + dx < GRID && hit.has(i + dx + dy * GRID));
-      const edge = rim && !(near(-1, 0) && near(1, 0) && near(0, -1) && near(0, 1));
-      grid[i] = edge ? rim : k.fill;
-      if (k.kind === 'shape') {
-        if (edge) rims.add(i);
-        else rims.delete(i);
-      }
-    }
-  }
+  const { layers, GRID, ROWS } = gridOf(marks, { ink, size, tall });
   return sew(layers, ({ grid: cells }) => {
     if (bits) {
       // one-bit screen: ink, paper, and a checker for everything in between
@@ -287,33 +149,7 @@ function pixel(marks: Mark[], { ink, size, tall, bits = false }: StyleContext & 
       });
     }
     return tiles(cells, GRID, ROWS);
-  }, cell);
-}
-
-/** Merge runs of cells, then stack identical runs: one path per colour. */
-function tiles(grid: (string | null)[], GRID: number, ROWS: number): string {
-  const paths = new Map<string, string>();
-  const live = new Map<string, Run>();
-  const flush = ([x, y, w, h, c]: Run) => paths.set(c, `${paths.get(c) ?? ''}M${x} ${y}h${w}v${h}h-${w}z`);
-  for (let y = 0; y <= ROWS; y++) {
-    const row = new Map<string, Run>();
-    for (let x = 0; y < ROWS && x < GRID; ) {
-      const c = grid[y * GRID + x];
-      let w = 1;
-      while (x + w < GRID && grid[y * GRID + x + w] === c) w++;
-      if (c) row.set(`${x},${w},${c}`, [x, y, w, 1, c]);
-      x += w;
-    }
-    for (const [key, run] of live) {
-      if (row.has(key)) {
-        run[3]++;
-        row.set(key, run);
-      } else flush(run);
-    }
-    live.clear();
-    for (const [key, run] of row) live.set(key, run);
-  }
-  return [...paths].map(([fill, d]) => el(d, { fill })).join('');
+  }, CELL);
 }
 
 /** Graphite: white paper forms, a heavy searching outline, shading down the far side. */
@@ -385,16 +221,24 @@ function flat(marks: Mark[]): string {
 
 const bitmap = (marks: Mark[], o: StyleContext) => pixel(marks, { ...o, bits: true });
 
-export type StyleId = 'doodle' | 'crayon' | 'line' | 'lino' | 'sticker' | 'candy' | 'flat' | 'pencil' | 'pixel' | 'bitmap';
+export type StyleId = 'doodle' | 'crayon' | 'line' | 'lino' | 'sticker' | 'candy' | 'flat' | 'pencil' | 'pixel' | 'bitmap' | 'patch' | 'pin' | 'biscuit' | 'tile' | 'neon' | 'riso' | 'glass' | 'stitch';
 export const STYLES: Record<StyleId, Style> = {
   doodle: { label: 'Doodle', draw: doodle, live: true },
   crayon: { label: 'Crayon', draw: crayon, live: true },
   line: { label: 'Line', draw: line, live: true, mono: true, ink: '#5b2a14' },
   lino: { label: 'Linocut', draw: lino, live: true, mono: true },
-  sticker: { label: 'Sticker', draw: sticker },
+  sticker: { label: 'Sticker', draw: sticker, pad: 12 },
   candy: { label: 'Candy', draw: candy },
   flat: { label: 'Flat', draw: flat },
   pencil: { label: 'Pencil', draw: pencil, live: true, mono: true, ink: '#1b1a1d' },
   pixel: { label: 'Pixel', draw: pixel, view: true },
   bitmap: { label: 'Bitmap', draw: bitmap, view: true, mono: true, ink: '#111111' },
+  patch: { label: 'Patch', draw: patch, craft: true, pad: 16 },
+  pin: { label: 'Pin', draw: pin, craft: true, pad: 9 },
+  biscuit: { label: 'Biscuit', draw: biscuit, craft: true, pad: 16 },
+  tile: { label: 'Tile', draw: tile, craft: true, full: true, live: true, mono: true, ink: '#2450a8' },
+  neon: { label: 'Neon', draw: neon, craft: true, pad: 21 },
+  riso: { label: 'Riso', draw: riso, craft: true, pad: 4 },
+  glass: { label: 'Glass', draw: glass, craft: true, pad: 14 },
+  stitch: { label: 'Stitch', draw: stitch, craft: true, full: true },
 };

@@ -2,7 +2,7 @@
   "name": "wobblekin",
   "version": "0.9.0",
   "private": true,
-  "description": "Premium and playful page sections, hand-drawn SVG art in ten styles, the same drawings in 3D, and live 3D creatures. Copy the code into your website.",
+  "description": "Premium and playful page sections, hand-drawn SVG art in eighteen styles, the same drawings in 3D, and live 3D creatures. Copy the code into your website.",
   "type": "module",
   "exports": {
     ".": "./src/lib/index.ts",

@@ -139,3 +139,52 @@ export function scan(poly: Point[], angle: number, gap: number): Span[][] {
   }
   return rows;
 }
+
+/** Part of the way from one point to another. */
+export const part = (a: Point, b: Point, t: number): Point => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+
+/** The way a shape is longest, and by how much. */
+export function reach(poly: Point[]): [angle: number, stretch: number] {
+  const [cx, cy] = [0, 1].map((i) => poly.reduce((sum, p) => sum + (p[i] as number), 0) / poly.length);
+  let [xx, yy, xy] = [0, 0, 0];
+  for (const [x, y] of poly) (xx += (x - cx) ** 2), (yy += (y - cy) ** 2), (xy += (x - cx) * (y - cy));
+  const spread = Math.hypot(xx - yy, 2 * xy);
+  return [Math.atan2(2 * xy, xx - yy) / 2, Math.sqrt((xx + yy + spread) / Math.max(1e-6, xx + yy - spread))];
+}
+
+/** What is left of an outline on the far side of a line across it. */
+export function beyond(poly: Point[], angle: number, from: number): Point[] {
+  const [c, s] = [Math.cos(angle), Math.sin(angle)];
+  const out: Point[] = [];
+  poly.forEach((p, i) => {
+    const q = poly[(i + 1) % poly.length];
+    const [u, v] = [p[0] * c + p[1] * s - from, q[0] * c + q[1] * s - from];
+    if (u >= 0) out.push(p);
+    if (u >= 0 !== v >= 0) out.push(part(p, q, u / (u - v)));
+  });
+  return out;
+}
+/** The part of an outline that lies in a band across the artboard. */
+export const band = (poly: Point[], angle: number, from: number, to: number) => beyond(beyond(poly, angle, from), angle + Math.PI, -to);
+
+/** Where a level line runs inside an outline. */
+export function crossings(poly: Point[], y: number): [number, number][] {
+  const xs: number[] = [];
+  poly.forEach((p, i) => {
+    const q = poly[(i + 1) % poly.length];
+    if (p[1] > y !== q[1] > y) xs.push(p[0] + ((y - p[1]) / (q[1] - p[1])) * (q[0] - p[0]));
+  });
+  xs.sort((a, b) => a - b);
+  return xs.slice(0, xs.length - (xs.length % 2)).flatMap((x, i): [number, number][] => (i % 2 ? [] : [[x, xs[i + 1]]]));
+}
+
+/** An outline moved in by a distance, or out when it is negative. */
+export function inset(poly: Point[], by: number): Point[] {
+  const n = poly.length;
+  const side = poly.reduce((sum, [x, y], i) => sum + x * poly[(i + 1) % n][1] - poly[(i + 1) % n][0] * y, 0) > 0 ? by : -by;
+  return poly.map((p, i) => {
+    const [a, b] = [poly[(i - 1 + n) % n], poly[(i + 1) % n]];
+    const m = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    return [p[0] - ((b[1] - a[1]) / m) * side, p[1] + ((b[0] - a[0]) / m) * side];
+  });
+}

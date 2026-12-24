@@ -97,6 +97,8 @@ export interface StyleContext {
   rand: Rand;
   /** The one fill the pencil style keeps in colour. */
   accent?: string;
+  /** Only the drawing, without the tile or the cloth it was made on. */
+  cut?: boolean;
 }
 export interface Style {
   label: string;
@@ -109,4 +111,10 @@ export interface Style {
   view?: boolean;
   /** Default ink, when it is not the house ink. */
   ink?: string;
+  /** Made of a material, not drawn with a pen. */
+  craft?: boolean;
+  /** How far it reaches past its outline, in artboard units. */
+  pad?: number;
+  /** It comes on a ground of its own, which `crop` takes away. */
+  full?: boolean;
 }
