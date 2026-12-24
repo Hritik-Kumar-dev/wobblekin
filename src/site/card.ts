@@ -8,7 +8,9 @@ const skeleton = '<div style="padding:7rem 5.5rem 4rem;display:grid;gap:1.25rem"
 /** A header alone looks broken, so it gets the outline of a page under it. */
 export const htmlOf = (def: Section, out: Built) => out.html.replace('class="wk-menu"', 'class="wk-menu wk-open"') + (def.kind === 'Headers' ? skeleton : '');
 
-const ENGINES: Record<string, () => Promise<{ default: string }>> = { dragon: () => import('virtual:engine/dragon') };
+const ENGINES: Record<string, () => Promise<{ default: string }>> = {
+  dragon: () => import('virtual:engine/dragon'), goldfish: () => import('virtual:engine/goldfish'), lion: () => import('virtual:engine/lion'), phoenix: () => import('virtual:engine/phoenix'),
+};
 /** The engine that a section or page carries along, or nothing. */
 export const engineOf = async (parts: Built[]) => {
   const id = parts.find((p) => p.creature)?.creature!.id;
@@ -50,11 +52,12 @@ export const preview = (def: Section, out: Built, width: number, ready: (f: HTML
 export function mountTile(view: HTMLElement, def: Section, width: number) {
   view.style.background = def.palette.bg;
   whenNear(view, () => {
-    const { css, html } = build(def.id);
-    const f = frame({ title: `${def.name} preview`, css, html, width }, () => {
+    const out = build(def.id);
+    const f = frame({ title: `${def.name} preview`, css: out.css, html: out.html, width }, () => {
       const small = def.id === 'notice-spot' ? ';justify-items:center' : '';
       f.contentDocument!.body.style.cssText = `background:${def.palette.bg};min-height:100vh;display:grid;align-content:${def.kind === 'Footers' ? 'end' : 'center'}${small}`;
       f.dataset.ready = '';
+      void wake(f, [out]);
     });
     const fit = () => {
       const z = view.clientWidth / width;

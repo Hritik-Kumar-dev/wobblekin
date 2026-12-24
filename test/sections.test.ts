@@ -72,3 +72,20 @@ test('line art on a dark palette is drawn in light lines, not as a white blob', 
   assert.match(art, /fill="#17123a"/);
   assert.doesNotMatch(art, /fill="#ffffff"[^>]*stroke="#ffffff"/);
 });
+
+test('the gears of the watch mesh at the speeds they turn at', () => {
+  const { css } = build('hero-watch');
+  const seconds = (part: string) => Number(css.match(new RegExp(`\\.wk-${part} \\{ animation: wk-turn (\\d+)s`))![1]);
+  assert.equal(seconds('centre') / seconds('third'), 64 / 8);
+  assert.equal(seconds('third') / seconds('fourth'), 60 / 8);
+  assert.equal(seconds('fourth') / seconds('escape'), 70 / 7);
+});
+
+test('engraved and two-ink creatures take their inks from the palette', () => {
+  for (const [id, print] of [['hero-engraved', 'lines'], ['hero-riso', 'dots']]) {
+    const out = build(id, { palette: { ink: '#123456' } });
+    assert.match(out.creature!.options, new RegExp(`print: '${print}'`));
+    assert.match(out.css, /--ink: #123456/);
+    assert.match(out.css, /canvas \{[^}]*color: var\(--ink\)/);
+  }
+});

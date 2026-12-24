@@ -64,10 +64,13 @@ export interface BuildOptions {
 }
 export interface Built { id: string; name: string; css: string; html: string; fonts: Font[]; creature?: BuiltCreature }
 
-export type FontId = 'geist' | 'news' | 'onest' | 'familjen' | 'rozha' | 'bagel' | 'capra' | 'pixel';
+export type FontId = 'geist' | 'news' | 'bodoni' | 'jost' | 'dela' | 'onest' | 'familjen' | 'rozha' | 'bagel' | 'capra' | 'pixel';
 export const FONTS: Record<FontId, Font> = {
   geist: { family: 'Geist', google: 'Geist:wght@400..700' },
   news: { family: 'Newsreader', google: 'Newsreader:opsz,wght@6..72,300..600' },
+  bodoni: { family: 'Bodoni Moda', google: 'Bodoni+Moda:opsz,wght@6..96,400..800' },
+  jost: { family: 'Jost', google: 'Jost:wght@300..600' },
+  dela: { family: 'Dela Gothic One', google: 'Dela+Gothic+One' },
   onest: { family: 'Onest', google: 'Onest:wght@400..800' },
   familjen: { family: 'Familjen Grotesk', google: 'Familjen+Grotesk:wght@400..700' },
   rozha: { family: 'Rozha One', google: 'Rozha+One' },
