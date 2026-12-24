@@ -18,14 +18,14 @@ export const engineOf = async (parts: Built[]) => {
 };
 /** What stands in for it where code is only read. */
 export const engineNote = (engine: string) => (engine ? `/* the creature and its engine, ${Math.round(engine.length / 1024)} KB, are in the copy */` : '');
-/** A preview with a creature in it: its canvas, and what holds it still. */
-type Host = Window & { creature?: { hold(still: boolean): void }; canvas?: HTMLCanvasElement };
+/** A preview with a creature in it: its canvas, which creature that is, and what holds it still. */
+type Host = Window & { creature?: { hold(still: boolean): void; stop(): void }; canvas?: HTMLCanvasElement; who?: string };
 const hosts = new Map<HTMLIFrameElement, boolean>();
 const settle = (f: HTMLIFrameElement, still: boolean) => (f.contentWindow as Host).creature?.hold(still || quiet());
 onStill(() => {
   for (const [f, still] of hosts) f.isConnected ? settle(f, still) : hosts.delete(f);
 });
-/** Runs in the preview what the copy runs. Call it after every change: a creature that is already up moves over to the new markup. */
+/** Runs in the preview what the copy runs. Call it after every change: the creature that is already up moves over to the new markup. */
 export async function wake(f: HTMLIFrameElement, parts: Built[]) {
   const part = parts.find((p) => p.creature);
   if (!part) return;
@@ -33,9 +33,13 @@ export async function wake(f: HTMLIFrameElement, parts: Built[]) {
   const win = f.contentWindow as Host | null;
   const canvas = win?.document.querySelector<HTMLCanvasElement>(`.wk-${part.id} canvas`);
   if (!win || !canvas) return;
-  if (win.canvas) canvas.replaceWith(win.canvas);
+  const who = part.creature!.id + part.creature!.options;
+  if (win.canvas && win.who === who) canvas.replaceWith(win.canvas);
   else {
+    // another animal needs an engine of its own
+    win.creature?.stop();
     win.canvas = canvas;
+    win.who = who;
     const code = liveCode({ ...part, creature: { ...part.creature!, still: false } }, engine);
     win.document.head.append(Object.assign(win.document.createElement('script'), { textContent: `var creature = ${code}` }));
   }
