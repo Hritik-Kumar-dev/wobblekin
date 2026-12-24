@@ -70,52 +70,6 @@ ${landMoves('arrive', '.wk-word').replace(/^\n/, '')}
     </footer>`,
 });
 
-/* ── Sign in beside a window ── */
-
-add({
-  id: 'signin-summit', kind: 'App screens', fine: true, name: 'Sign-in beside a landscape', tags: 'login form account passkey split landscape scenery calm', height: 860, body: 'geist', fonts: ['news'],
-  palette: { bg: '#ffffff', ink: '#111715', accent: '#1d4a43', soft: '#cfe3d6' },
-  css: ({ p }) => `${base(p)}${button('var(--ink)', 'var(--bg)')}${landCss}
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); min-height: 53.75rem; padding: 0.75rem;
-    .wk-form { display: grid; grid-template-rows: auto 1fr auto; padding: 1.5rem clamp(1rem, 4vw, 3rem); }
-    .wk-brand { display: flex; align-items: center; gap: 0.55rem; font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.025em; } .wk-brand svg { width: 1.375rem; }
-    form { align-self: center; justify-self: center; display: grid; gap: 0.9rem; width: min(22.5rem, 100%); }
-    h1 { margin-bottom: 0.35rem; font-size: 2.5rem; }
-    form > p { margin-bottom: 0.9rem; color: var(--quiet); }
-    form label { display: grid; gap: 0.4rem; font-size: 0.875rem; font-weight: 550; }
-    form input { height: 2.875rem; padding: 0 0.9rem; border: 0; border-radius: 11px; background: color-mix(in oklab, var(--ink) 4.5%, transparent); font-size: 1rem; font-weight: 400; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 14%, transparent); transition: box-shadow 160ms, background-color 160ms; }
-    form input:focus-visible { outline: 0; background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 0 4px color-mix(in oklab, var(--accent) 18%, transparent); }
-    form .wk-btn { width: 100%; }
-    .wk-or { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0.9rem; color: var(--quiet); font-size: 0.875rem; } .wk-or::before, .wk-or::after { content: ''; height: 1px; background: var(--line); }
-    form .wk-btn svg { width: 1.15rem; }
-    .wk-new { color: var(--quiet); font-size: 0.9375rem; } .wk-new a { color: var(--ink); font-weight: 550; text-decoration: underline color-mix(in oklab, currentColor 35%, transparent); text-underline-offset: 4px; }
-    .wk-view { position: relative; overflow: hidden; border-radius: 22px; color: #fff; }
-    .wk-view::after { content: ''; position: absolute; inset: 0; ${grain(0.34)} }
-    .wk-view p { position: relative; z-index: 1; max-width: 17ch; padding: 2.5rem; font: 400 clamp(1.9rem, 2.9vw, 2.75rem)/1.08 Newsreader, Georgia, serif; letter-spacing: -0.028em; }
-    @media (max-width: 56rem) { grid-template: minmax(0, 1fr) 15rem / minmax(0, 1fr); min-height: 50rem; .wk-form { gap: 2.5rem; } .wk-view .wk-land { height: 150%; } .wk-view p { max-width: 16ch; padding: 1.25rem 1.5rem; } }`,
-  after: landAfter,
-  html: ({ p }) => `
-    <section class="wk-signin-summit">
-      <div class="wk-form">
-        <a class="wk-brand" href="#">${mark('summit')}Meridian</a>
-        <form action="#">
-          <h1>Welcome back</h1>
-          <p>Sign in to pick up where you left off.</p>
-          <button class="wk-btn wk-soft" type="button">${icon('key')}Use a passkey</button>
-          <div class="wk-or">or</div>
-          <label>Work email<input type="email" autocomplete="email" required></label>
-          <label>Password<input type="password" autocomplete="current-password" required></label>
-          <button class="wk-btn" type="submit">Sign in</button>
-        </form>
-        <p class="wk-new">New here? <a href="#">Create an account</a></p>
-      </div>
-      <div class="wk-view">
-        ${land({ id: 'wk-morning', ...(light(p.bg) < 0.5 ? hour(p, '#04100d') : { mid: mix(p.accent, p.soft, 0.74), glow: mix(p.soft, '#fff6e2', 0.6), dark: mix(p.accent, '#04100d', 0.66) }), sky: under(light(p.bg) < 0.5 ? mix(p.bg, p.soft, 0.6) : mix(p.accent, p.soft, 0.3)), horizon: 0.5, disc: [1050, 0.34, 40], seed: 'otter', ridges: 7 })}
-        <p>The quiet hour before everyone else is up.</p>
-      </div>
-    </section>`,
-});
-
 /* ── A menu bar that opens ── */
 
 const SHELF: [title: string, about: string, glyph: IconName][] = [

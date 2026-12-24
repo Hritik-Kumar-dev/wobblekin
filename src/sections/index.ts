@@ -12,6 +12,7 @@ import './fine/post.ts';
 import './fine/board.ts';
 import './fine/cabinet.ts';
 import './fine/pages.ts';
+import './fine/clock.ts';
 import './heroes.ts';
 import './edges.ts';
 import './blocks.ts';
