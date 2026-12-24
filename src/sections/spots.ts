@@ -31,22 +31,6 @@ const footCss = `
     .wk-cols a { padding: 0.35rem 0; text-decoration: underline transparent; text-underline-offset: 5px; transition: text-decoration-color 160ms; }
     .wk-cols a:hover { text-decoration-color: currentColor; }`;
 add({
-  id: 'footer-horizon', kind: 'Footers', name: 'Footer with a wide scene', tags: 'wide full width landscape cat big links', height: 680, fonts: ['familjen'],
-  palette: { bg: '#d9ecff', ink: '#17131f', accent: '#17131f', soft: '#ffffff' }, style: 'flat', cast: ['footer-long-cat'],
-  css: (c) => `${base(c.p)}${footCss}
-    padding-top: clamp(3.5rem, 6vw, 5rem);${horizon(c, '18rem')}
-    .wk-art { margin-top: 1.5rem; }`,
-  html: ({ art }) => `
-    <footer class="wk-footer-horizon">
-      <div class="wk-top">
-        <h2>That is the end of the page</h2>
-        ${columns}
-      </div>
-      <div class="wk-art">${art(0)}</div>
-    </footer>`,
-});
-
-add({
   id: 'empty-state', kind: 'Page moments', name: 'Empty screen in an app', tags: 'empty inbox zero nothing dashboard onboarding', height: 620, fonts: ['familjen'],
   palette: { bg: '#ffffff', ink: '#17131f', accent: '#1d5cff', soft: '#eef4ff' }, style: 'flat', cast: ['sleepy-cat'],
   css: ({ p, cast }) => `${base(p)}
