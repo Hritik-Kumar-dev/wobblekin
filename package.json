@@ -1,8 +1,8 @@
 {
   "name": "wobblekin",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
-  "description": "Hand-drawn SVG art in ten styles, the same drawings in 3D, live 3D creatures and illustrated page sections. Copy the code into your website.",
+  "description": "Premium and playful page sections, hand-drawn SVG art in ten styles, the same drawings in 3D, and live 3D creatures. Copy the code into your website.",
   "type": "module",
   "exports": {
     ".": "./src/lib/index.ts",
@@ -24,7 +24,9 @@
   "license": "MIT",
   "devDependencies": {
     "@fontsource-variable/familjen-grotesk": "^5.3.1",
+    "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
     "@fontsource-variable/onest": "^5.3.2",
     "@fontsource-variable/pixelify-sans": "^5.3.1",
     "@fontsource/bagel-fat-one": "^5.3.1",

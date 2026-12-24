@@ -25,7 +25,7 @@ export interface SectionContext {
 /** Whether a drawing is one of the wide scenes. */
 export const isWide = (id: string) => !!characters.find((c) => c.id === id)?.tall;
 
-export type SectionKind = 'Heroes' | 'Headers' | 'Footers' | 'Calls to action' | 'Features' | 'Pricing and questions' | 'App screens' | 'Page moments';
+export type SectionKind = 'Heroes' | 'Headers' | 'Footers' | 'Calls to action' | 'Features' | 'Pricing and questions' | 'Customers' | 'App screens' | 'Page moments';
 export interface Section {
   id: string;
   kind: SectionKind;
@@ -39,6 +39,10 @@ export interface Section {
   body?: FontId;
   /** Preview height at 1440 wide. */
   height: number;
+  /** Premium sections are calm: no figures that grow under the pointer, and their own way to arrive. */
+  fine?: boolean;
+  /** A live creature stands in this section's canvas. */
+  creature?: Creature;
   /** Something hangs outside the section, so it must not clip. */
   spill?: boolean;
   /** Top-level CSS that cannot be nested: keyframes. */
@@ -46,6 +50,9 @@ export interface Section {
   css(context: SectionContext): string;
   html(context: SectionContext): string;
 }
+/** Which creature, and the options its stage gets, as code. */
+export interface Creature { id: string; options: string }
+export interface BuiltCreature extends Creature { still: boolean }
 export interface BuildOptions {
   palette?: Partial<Palette>;
   style?: StyleId;
@@ -55,10 +62,12 @@ export interface BuildOptions {
   /** Pass false for a section that stands still. */
   motion?: boolean;
 }
-export interface Built { id: string; name: string; css: string; html: string; fonts: Font[] }
+export interface Built { id: string; name: string; css: string; html: string; fonts: Font[]; creature?: BuiltCreature }
 
-export type FontId = 'onest' | 'familjen' | 'rozha' | 'bagel' | 'capra' | 'pixel';
+export type FontId = 'geist' | 'news' | 'onest' | 'familjen' | 'rozha' | 'bagel' | 'capra' | 'pixel';
 export const FONTS: Record<FontId, Font> = {
+  geist: { family: 'Geist', google: 'Geist:wght@400..700' },
+  news: { family: 'Newsreader', google: 'Newsreader:opsz,wght@6..72,300..600' },
   onest: { family: 'Onest', google: 'Onest:wght@400..800' },
   familjen: { family: 'Familjen Grotesk', google: 'Familjen+Grotesk:wght@400..700' },
   rozha: { family: 'Rozha One', google: 'Rozha+One' },
@@ -96,6 +105,7 @@ ${hero ? `  @media (prefers-reduced-motion: no-preference) {
   }
 ` : ''}`;
 
+const STILL = '  *, *::before, *::after { animation: none !important; }\n';
 const tidy = (text: string) => text.replace(/^\n+|\s+$/g, '').replace(/^ {4}/gm, '');
 
 export function build(id: string, { palette = {}, style, cast = [], art: tweaks = {}, motion = true }: BuildOptions = {}): Built {
@@ -133,13 +143,13 @@ export function build(id: string, { palette = {}, style, cast = [], art: tweaks 
   ul { padding: 0; list-style: none; }
   h1, h2, h3 { text-wrap: balance; }
   :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
-${motion ? lively(s.kind === 'Heroes') : ''}${tidy(s.css(ctx)).replace(/^/gm, '  ')}
+${s.fine ? (motion ? '' : STILL) : motion ? lively(s.kind === 'Heroes') : ''}${tidy(s.css(ctx)).replace(/^/gm, '  ')}
 }`.replace(/[ \t]+$/gm, '');
   const html = tidy(s.html(ctx));
   // the rules every moving part shares come once, after the section's own
-  const shared = [motion && s.kind === 'Heroes' ? ENTER : '', (motion ? motionCss(html) : '').replace(/\}(?=[.@])/g, '}\n')].filter(Boolean).map((r) => `\n${r}`).join('');
+  const shared = [motion && !s.fine && s.kind === 'Heroes' ? ENTER : '', (motion ? motionCss(html) : '').replace(/\}(?=[.@])/g, '}\n')].filter(Boolean).map((r) => `\n${r}`).join('');
   const used = new Set([s.body ?? 'onest', ...s.fonts]);
-  return { id, name: s.name, css: css + shared, html, fonts: [...used].map((k) => FONTS[k]) };
+  return { id, name: s.name, css: css + shared, html, fonts: [...used].map((k) => FONTS[k]), ...(s.creature ? { creature: { ...s.creature, still: !motion } } : {}) };
 }
 
 // Pieces shared by several sections

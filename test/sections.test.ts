@@ -33,6 +33,28 @@ for (const s of sections) {
   });
 }
 
+test('a section with a creature carries its engine, and lets go of it in React', async () => {
+  const engine = 'var Wobblekin = { show() {} };';
+  const out = build('hero-dragon');
+  assert.equal(toHtml(out, engine).match(/<script>/g)?.length, 1);
+  assert.match(toHtml(build('hero-dragon', { motion: false }), engine), /hold\(true\)/);
+  const code = toReact(out, engine);
+  assert.match(code, /<canvas ref=\{ref\}/);
+  assert.match(code, /it\?\.stop\(\)/);
+  await transformWithOxc(code, 'hero.tsx');
+  const page = buildPage(['hero-dragon', 'cta-summit']);
+  assert.equal(pageToHtml(page, engine).match(/<script>/g)?.length, 1);
+  await transformWithOxc(pageToReact(page, engine), 'page.tsx');
+  // a section without one never gets a script
+  assert.doesNotMatch(toHtml(build('hero-summit'), engine), /<script/);
+});
+
+test('switches keep working in React: set at the start, then left alone', () => {
+  const code = toReact(build('pricing-switch'));
+  assert.match(code, / defaultChecked/);
+  assert.doesNotMatch(code, / checked/);
+});
+
 test('a whole page has one menu, one stylesheet and compiles', async () => {
   const page = buildPage(['header-pill', 'hero-garden', 'features-bento', 'cta-parade', 'footer-crowd']);
   const html = pageToHtml(page);
