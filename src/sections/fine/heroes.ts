@@ -1,5 +1,5 @@
 import { add } from '../kit.ts';
-import { bar, base, button, grain, icon, menu, mix, on } from './parts.ts';
+import { bar, base, button, grain, icon, menu, mix } from './parts.ts';
 import { hour, land, landAfter, landCss, landMoves } from './land.ts';
 
 const RISE = '@keyframes wk-rise { from { opacity: 0; transform: translateY(var(--up, 1.25rem)); } }';
@@ -86,77 +86,6 @@ add({
           ${PLAN.map(([group, bars]) => `<h3>${group}</h3>${bars.map(([name, who, x, w, tint, state]) => `<div class="wk-row"><div class="wk-bar wk-${tint}${name === 'Thermal testing' ? ' wk-late' : /^(Radio|Pilot)/.test(name) ? ' wk-moved' : ''}" style="--x:${x}%;--w:${w}%"><span>${name}</span>${state ? icon('check') : ''}<u>${who}</u></div></div>`).join('')}`).join('\n          ')}
           <div class="wk-today"></div>
           <div class="wk-toast">Thermal testing ran over. 2 dates moved.<b>Undo</b></div>
-        </div>
-      </div>
-    </section>`,
-});
-
-/* ── Cards floating over their own shadow ── */
-
-/** The fine loops engraved on banknotes: one curve, turned a little at a time. */
-const rosette = (id: string, turns = 18) => {
-  const pts = Array.from({ length: 181 }, (_, i) => {
-    const t = (i / 180) * Math.PI * 2;
-    const r = 132 + 58 * Math.cos(6 * t);
-    return `${(r * Math.cos(t)).toFixed(0)} ${(r * Math.sin(t)).toFixed(0)}`;
-  });
-  return `<svg class="wk-loops" viewBox="-200 -200 400 400" fill="none" stroke="currentColor" stroke-width=".7" aria-hidden="true"><path id="${id}" d="M${pts.join('L')}z"/>${Array.from({ length: turns - 1 }, (_, i) => `<use href="#${id}" transform="rotate(${((i + 1) * 60) / turns}) scale(${(1 - (i + 1) * 0.034).toFixed(3)})"/>`).join('')}</svg>`;
-};
-const plastic = (i: number, team: string, left: string, last: string) => `<div class="wk-card wk-c${i}">${rosette(`wk-loop-${i}`)}<b>${team}</b><span>${left}</span><i></i><em>${last}</em></div>`;
-add({
-  id: 'hero-cards', kind: 'Heroes', fine: true, name: 'Split hero with floating cards', tags: 'fintech bank finance payment card money spend isometric 3d', height: 860, fonts: [], body: 'geist',
-  palette: { bg: '#edf1ee', ink: '#0e1f19', accent: '#0d5a42', soft: '#ffffff' },
-  css: ({ p, dark }) => `${base(p)}${button('var(--accent)', on(p.accent))}${bar}${words}
-    display: grid; grid-template-rows: auto 1fr; min-height: 53.75rem;
-    .wk-split { grid-row: 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; padding: 0 var(--side) 3rem; }
-    .wk-copy { display: grid; justify-items: start; gap: 1.5rem; }
-    h1 { max-width: 11ch; font-size: clamp(2.9rem, 5.7vw, 5.25rem); }
-    .wk-copy p { max-width: 40ch; color: var(--quiet); font-size: 1.1875rem; line-height: 1.5; }
-    .wk-do { display: flex; flex-wrap: wrap; gap: 0.6rem; padding-top: 0.25rem; }
-    .wk-stage { position: relative; height: 40rem; container-type: inline-size; }
-    .wk-stack { position: absolute; inset: 0; display: grid; place-items: center; transform-style: preserve-3d; transform: translate(-5%, 3%) rotateX(55deg) rotateZ(-40deg); }
-    .wk-stack::before { content: ''; grid-area: 1 / 1; width: 25rem; height: 15.75rem; border-radius: 2rem; background: ${dark ? '#000' : 'var(--ink)'}; opacity: ${dark ? 0.6 : 0.35}; filter: blur(34px); transform: translate(-1.5rem, 3rem); }
-    .wk-card { grid-area: 1 / 1; position: relative; overflow: hidden; width: 25rem; height: 15.75rem; border-radius: 1.35rem; background: var(--c); color: var(--t); transform: translateZ(var(--z)); transition: transform 600ms var(--out); animation: wk-stack 1500ms var(--out) backwards; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--t) 16%, transparent), -1px 1px 0 color-mix(in oklab, var(--c) 82%, #000), -2px 2px 0 color-mix(in oklab, var(--c) 78%, #000), -3px 3px 0 color-mix(in oklab, var(--c) 74%, #000), -4px 4px 0 color-mix(in oklab, var(--c) 70%, #000); }
-    .wk-card::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, rgb(255 255 255 / 0.22), transparent 38%, transparent 62%, rgb(255 255 255 / 0.1)); }
-    .wk-card > * { position: absolute; }
-    .wk-card b { left: 1.5rem; top: 1.35rem; font-size: 1.25rem; font-weight: 550; letter-spacing: -0.025em; }
-    .wk-card span { left: 1.5rem; bottom: 1.35rem; font-size: 1rem; opacity: 0.85; font-variant-numeric: tabular-nums; }
-    .wk-card em { right: 1.5rem; bottom: 1.35rem; font-style: normal; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
-    .wk-card i { right: 1.5rem; top: 1.4rem; width: 2.6rem; height: 2rem; border-radius: 0.5rem; background: linear-gradient(90deg, transparent 32%, rgb(0 0 0 / 0.28) 32% 35%, transparent 35% 65%, rgb(0 0 0 / 0.28) 65% 68%, transparent 68%), linear-gradient(transparent 48%, rgb(0 0 0 / 0.28) 48% 52%, transparent 52%), linear-gradient(120deg, #f3e3b4, #cfa85c); }
-    .wk-loops { right: -5rem; top: -3.6rem; width: 23rem; opacity: 0.34; }
-    .wk-c1 { --z: 0rem; --c: var(--ink); --t: var(--bg); }
-    .wk-c2 { --z: 6.5rem; --c: var(--soft); --t: var(--ink); animation-delay: 90ms; }
-    .wk-c3 { --z: 13rem; --c: var(--accent); --t: ${on(p.accent)}; animation-delay: 180ms; }
-    @media (hover: hover) { .wk-stack:hover .wk-c1 { transform: translateZ(-2rem); } .wk-stack:hover .wk-c3 { transform: translateZ(15.5rem); } .wk-stack .wk-card:hover { transform: translateZ(calc(var(--z) + 1rem)) translate(1.25rem, -1.25rem); } }
-    .wk-feed { position: absolute; right: 0; bottom: 0; width: min(21rem, 100%); padding: 0.4rem 1rem; border-radius: 16px; background: color-mix(in oklab, var(--soft) 92%, transparent); backdrop-filter: blur(14px); color: ${on(p.soft, '#0e1f19')}; font-size: 0.875rem; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 24px 48px -20px rgb(0 0 0 / 0.3); animation: wk-rise 1000ms 700ms var(--out) backwards; }
-    .wk-feed li { display: grid; grid-template-columns: 1fr auto; padding: 0.6rem 0; font-variant-numeric: tabular-nums; font-weight: 550; }
-    .wk-feed li + li { border-top: 1px solid color-mix(in oklab, currentColor 10%, transparent); }
-    .wk-feed span { justify-self: end; }
-    .wk-feed small { grid-column: 1; font-size: 0.8125rem; font-weight: 400; opacity: 0.68; }
-    .wk-feed em { justify-self: end; display: flex; align-items: center; gap: 0.2rem; font-style: normal; font-size: 0.8125rem; font-weight: 500; }
-    .wk-feed svg { width: 0.9rem; }
-    @media (max-width: 56rem) { .wk-split { grid-template-columns: minmax(0, 1fr); padding-top: 1.5rem; } .wk-stage { height: 36rem; } .wk-feed { left: 0; margin: auto; } .wk-stack { inset: -2.5rem 0 2.5rem; scale: 0.7; } }`,
-  after: `${RISE}\n@keyframes wk-stack { from { opacity: 0; transform: translateZ(calc(var(--z) * 0.15)); } }`,
-  html: () => `
-    <section class="wk-hero-cards">
-      ${menu('coin', 'Coppice', ['Cards', 'Expenses', 'Bills', 'Pricing'], 'Sign in', 'Open an account')}
-      <div class="wk-split">
-        <div class="wk-copy">
-          <h1>Company cards that do the books</h1>
-          <p>Give every team a card with its own budget. Coppice collects the receipt, picks the account and closes the month.</p>
-          <div class="wk-do"><a class="wk-btn" href="#">Open an account ${icon('arrow')}</a><a class="wk-btn wk-soft" href="#">See how it works</a></div>
-        </div>
-        <div class="wk-stage" role="img" aria-label="Three company cards, for travel, software and events, and the latest payments with their receipts matched">
-          <div class="wk-stack">
-            ${plastic(1, 'Events', '$8,200 left', '0934')}
-            ${plastic(2, 'Software', '$3,460 left', '2217')}
-            ${plastic(3, 'Travel', '$12,940 left', '4821')}
-          </div>
-          <ul class="wk-feed">
-            <li>Train to Leeds<span>$64.20</span><small>Travel, Amira</small><em>${icon('check')}Receipt</em></li>
-            <li>Map tiles, March<span>$310.00</span><small>Software, Jonas</small><em>${icon('check')}Receipt</em></li>
-            <li>Hall deposit<span>$1,150.00</span><small>Events, Priya</small><em>${icon('check')}Receipt</em></li>
-          </ul>
         </div>
       </div>
     </section>`,

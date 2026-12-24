@@ -1,5 +1,5 @@
 import { add, contrast, on } from '../kit.ts';
-import { base, mix } from './parts.ts';
+import { base, inked, mix } from './parts.ts';
 import { rng } from '../../lib/geometry.ts';
 
 /* ── A tape machine with three keys: listen, sort, report. What it makes comes out on paper ── */
@@ -54,8 +54,7 @@ add({
     const print = on(body, '#1d1a1b', '#f7f5f3');
     const [lit, low, side] = [mix(body, '#ffffff', 0.55), mix(body, '#1a1012', 0.12), mix(body, '#1a1012', 0.34)];
     const red = contrast(p.accent, body) >= 1.6 ? p.accent : mix(p.accent, print, 0.35);
-    // A pale accent is darkened until it shows as ink on white paper.
-    const ink = [0, 0.2, 0.35, 0.5].map((t) => mix(p.accent, '#14141c', t)).find((c) => contrast(c, '#ffffff') >= 3) ?? '#14141c';
+    const ink = inked(p.accent);
     const mark = mix(ink, '#ffffff', 0.72);
     const wheel = mix(p.accent, '#000000', 0.12);
     return `${base(p)}

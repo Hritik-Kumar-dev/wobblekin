@@ -63,6 +63,9 @@ export const icon = (name: IconName, extra = '') => `<svg viewBox="0 0 20 20" fi
 /** Fine film grain: a small tile that repeats, so it costs almost nothing to paint. */
 export const grain = (strength = 0.5) => `background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.4 -.35'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); opacity: ${strength}; mix-blend-mode: overlay; pointer-events: none;`;
 
+/** A colour as printing ink: darkened until it shows on white paper. */
+export const inked = (hex: string) => [0, 0.2, 0.35, 0.5].map((t) => mix(hex, '#14141c', t)).find((c) => contrast(c, '#ffffff') >= 3) ?? '#14141c';
+
 /** The same drawing more than once: written out the first time, then pointed at. */
 export const twice = (svg: string, id: string) => {
   const [, open, inside] = svg.match(/^(<svg[^>]*>)([\s\S]*)<\/svg>$/)!;
