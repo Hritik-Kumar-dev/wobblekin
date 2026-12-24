@@ -45,6 +45,7 @@ import './toys/greenhouse.ts';
 import './toys/concertina.ts';
 import './toys/lanterns.ts';
 import './toys/book.ts';
+import './toys/tin.ts';
 import './spots.ts';
 import { build as make, sections } from './kit.ts';
 import type { BuildOptions, Built, Font, SectionKind } from './kit.ts';

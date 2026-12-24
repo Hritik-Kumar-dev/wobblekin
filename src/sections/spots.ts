@@ -1,4 +1,4 @@
-import { actions, add, btnCss, isWide, mix, nav, navCss, on } from './kit.ts';
+import { actions, add, btnCss, isWide, mix, on } from './kit.ts';
 import type { Palette, SectionContext } from './kit.ts';
 
 /**
@@ -89,26 +89,6 @@ add({
         ${columns}
       </div>
       <div class="wk-art">${art(0)}</div>
-    </footer>`,
-});
-
-add({
-  id: 'footer-spot', kind: 'Footers', name: 'Footer with a character', tags: 'simple links standing mascot', height: 480, fonts: ['familjen'],
-  palette: { bg: '#17131f', ink: '#ffffff', accent: '#ffd23f', soft: '#2c2738' }, style: 'flat', cast: ['greeter'],
-  css: ({ p, cast }) => `${base(p)}${footCss}
-    padding-top: clamp(3rem, 5vw, 4.5rem);
-    .wk-top { align-items: start; }
-    .wk-base { display: flex; align-items: end; justify-content: space-between; gap: 2rem; margin-top: 1rem; padding: 0 ${side}; border-bottom: 0.75rem solid var(--accent); }
-    .wk-base p { padding-bottom: 1.5rem; }
-    .wk-art { flex: 0 1 ${isWide(cast[0]) ? '44rem' : '15rem'}; }
-    .wk-art svg { max-height: 16rem; }`,
-  html: ({ art }) => `
-    <footer class="wk-footer-spot">
-      <div class="wk-top">
-        <h2>Come back soon</h2>
-        ${columns}
-      </div>
-      <div class="wk-base"><p>© 2026 Your company</p><div class="wk-art">${art(0)}</div></div>
     </footer>`,
 });
 
