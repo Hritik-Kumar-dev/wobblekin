@@ -4,7 +4,10 @@ import './fine/watch.ts';
 import './fine/riso.ts';
 import './fine/heroes.ts';
 import './fine/apart.ts';
+import './fine/patch.ts';
 import './fine/features.ts';
+import './fine/board.ts';
+import './fine/cabinet.ts';
 import './fine/pages.ts';
 import './heroes.ts';
 import './edges.ts';
@@ -70,11 +73,12 @@ ${script(parts, engine)}
 
 const VOID = /<(input|link|br|img|hr)([^>]*?)\/?>/g;
 const RENAME: Record<string, string> = { class: 'className', for: 'htmlFor', autocomplete: 'autoComplete', tabindex: 'tabIndex', 'mix-blend-mode': 'mixBlendMode' };
+const quoted = (value: string) => (value.includes("'") ? `"${value}"` : `'${value}'`);
 /** Our own markup only: enough of a converter for the attributes the sections use. */
 export function toJsx(html: string): string {
   return html
     .replace(VOID, '<$1$2 />')
-    .replace(/ style="([^"]*)"/g, (_, css: string) => ` style={{ ${css.split(';').filter(Boolean).map((r) => { const i = r.indexOf(':'); const k = r.slice(0, i).trim(); return `${k.startsWith('--') ? `'${k}'` : k.replace(/-(.)/g, (_m, c: string) => c.toUpperCase())}: '${r.slice(i + 1).trim()}'`; }).join(', ')} }${css.includes('--') ? ' as CSSProperties' : ''}}`)
+    .replace(/ style="([^"]*)"/g, (_, css: string) => ` style={{ ${css.split(';').filter(Boolean).map((r) => { const i = r.indexOf(':'); const k = r.slice(0, i).trim(); return `${k.startsWith('--') ? `'${k}'` : k.replace(/-(.)/g, (_m, c: string) => c.toUpperCase())}: ${quoted(r.slice(i + 1).trim())}`; }).join(', ')} }${css.includes('--') ? ' as CSSProperties' : ''}}`)
     .replace(/(<input[^>]*?) checked/g, '$1 defaultChecked')
     .replace(/ ([a-z]+(?:-[a-z]+)*)=(?=["{])/g, (m, k: string) => {
       if (RENAME[k]) return ` ${RENAME[k]}=`;

@@ -1,8 +1,7 @@
 import { rng } from '../../lib/geometry.ts';
 import { add } from '../kit.ts';
 import { CITIES, LAND } from './globe.ts';
-import { base, button, icon, mark, on } from './parts.ts';
-import type { IconName } from './parts.ts';
+import { base, icon, on } from './parts.ts';
 
 /* ── A dark grid where every tile is a working piece of the product ── */
 
@@ -206,47 +205,4 @@ add({
       </div>
     </section>`;
   },
-});
-
-/* ── Everything runs into one place ── */
-
-const NODES: [name: string, about: string, glyph: IconName][][] = [
-  [['Email', 'Orders and replies', 'mail'], ['Calendar', 'Delivery slots', 'cal'], ['Chat', 'Questions from the floor', 'chat'], ['Spreadsheets', 'Old price lists', 'file']],
-  [['Warehouse', 'Stock and bins', 'data'], ['Invoices', 'Sent the same day', 'card'], ['Repositories', 'Hooks and scripts', 'code'], ['Sign-on', 'One set of keys', 'key']],
-];
-const LANES = [60, 180, 300, 420];
-const lane = (y: number, left: boolean) => (left ? `M0 ${y}H120C230 ${y} 210 240 330 240H400` : `M400 240H470C590 240 570 ${y} 680 ${y}H800`);
-add({
-  id: 'features-lines', kind: 'Features', fine: true, name: 'Connections with moving lines', tags: 'integrations hub connect api beams diagram dark centered', height: 860, body: 'geist', fonts: [],
-  palette: { bg: '#07131c', ink: '#eef6fb', accent: '#5fc6f2', soft: '#0f2230' },
-  css: ({ p }) => `${base(p)}${button('var(--ink)', 'var(--bg)')}
-    padding: 6.5rem var(--side) 7rem;
-    background: radial-gradient(60rem 34rem at 50% 72%, color-mix(in oklab, var(--accent) 16%, var(--bg)), var(--bg));
-    .wk-head { display: grid; justify-items: center; gap: 1.25rem; text-align: center; }
-    h2 { max-width: 15ch; font-size: clamp(2.5rem, 4.9vw, 4.25rem); }
-    .wk-head p { max-width: 46ch; color: var(--quiet); font-size: 1.125rem; }
-    .wk-map { position: relative; display: grid; grid-template-columns: 15.5rem minmax(0, 1fr) 15.5rem; height: 30rem; margin-top: 3rem; }
-    .wk-map > svg { width: 100%; height: 100%; }
-    .wk-map ul { display: grid; grid-template-rows: repeat(4, 1fr); align-items: center; }
-    .wk-map li { display: grid; grid-template-columns: 2.6rem 1fr; align-items: center; gap: 0 0.85rem; padding: 0.7rem; border-radius: 16px; background: linear-gradient(color-mix(in oklab, var(--ink) 5%, var(--soft)), var(--soft)); font-weight: 550; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 9%, transparent), 0 12px 24px -12px rgb(0 0 0 / 0.5); transition: transform 300ms var(--out), background-color 200ms; }
-    .wk-map li small { grid-column: 2; margin-top: -0.15rem; color: var(--quiet); font-size: 0.8125rem; font-weight: 400; }
-    .wk-map li i { grid-row: span 2; display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 11px; background: color-mix(in oklab, var(--accent) 15%, transparent); color: var(--accent); }
-    .wk-map li svg { width: 1.25rem; }
-    @media (hover: hover) { .wk-map ul:first-child li:hover { transform: translateX(6px); } .wk-map ul:last-child li:hover { transform: translateX(-6px); } }
-    .wk-hub { position: absolute; left: 50%; top: 50%; display: grid; place-items: center; width: 7.5rem; height: 7.5rem; translate: -50% -50%; border-radius: 30px; background: linear-gradient(160deg, color-mix(in oklab, var(--accent) 70%, #fff), var(--accent) 45%, color-mix(in oklab, var(--accent) 72%, var(--bg))); color: ${on(p.accent, '#06121a')}; box-shadow: inset 0 1.5px 0 rgb(255 255 255 / 0.55), 0 0 0 10px color-mix(in oklab, var(--accent) 9%, transparent), 0 0 0 11px color-mix(in oklab, var(--accent) 22%, transparent), 0 30px 60px -16px color-mix(in oklab, var(--accent) 55%, #000); }
-    .wk-hub svg { width: 3.1rem; }
-    .wk-pulse { stroke-dasharray: 0.14 1.2; stroke-dashoffset: 0.14; animation: wk-flow 3.6s calc(var(--i) * 0.45s) cubic-bezier(0.45, 0, 0.55, 1) infinite; }
-    @media (max-width: 64rem) { .wk-map { grid-template-columns: 12rem minmax(0, 1fr) 12rem; } .wk-map li small { display: none; } .wk-map li i { grid-row: 1; } .wk-hub { width: 6rem; height: 6rem; border-radius: 24px; } }
-    @media (max-width: 48rem) { padding-block: 4rem; .wk-map { grid-template: auto 9rem auto / minmax(0, 1fr); height: auto; } .wk-map > svg { display: none; } .wk-map::before { content: ''; grid-area: 2 / 1; justify-self: center; width: 1px; background: color-mix(in oklab, var(--accent) 45%, transparent); } .wk-hub { position: static; grid-area: 2 / 1; place-self: center; translate: none; } .wk-map ul:last-child, .wk-map ul:last-of-type { grid-row: 3; } .wk-map ul { grid-template: auto auto / 1fr 1fr; gap: 0.6rem; } .wk-map li { grid-template-columns: 2.25rem 1fr; padding: 0.55rem; font-size: 0.875rem; } .wk-map li i { width: 2.25rem; height: 2.25rem; } }`,
-  after: '@keyframes wk-flow { 70%, 100% { stroke-dashoffset: -1.06; } }',
-  html: () => `
-    <section class="wk-features-lines">
-      <div class="wk-head"><h2>Keep the tools. Lose the retyping.</h2><p>Causeway reads from the systems you already run and writes back to them, so an order is entered once.</p><a class="wk-btn" href="#">See all 60 connections ${icon('arrow')}</a></div>
-      <div class="wk-map">
-        ${NODES.map((side) => `<ul>${side.map(([name, about, glyph]) => `<li><i>${icon(glyph)}</i>${name}<small>${about}</small></li>`).join('')}</ul>`).join(`
-        <svg viewBox="0 0 800 480" preserveAspectRatio="none" fill="none" aria-hidden="true">${[true, false].map((left) => LANES.map((y, i) => `<path stroke="var(--ink)" stroke-opacity=".16" d="${lane(y, left)}"/><path class="wk-pulse" style="--i:${(i * 3) % 4 + (left ? 0 : 4)}" pathLength="1" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" d="${lane(y, left)}"/>`).join('')).join('')}</svg>
-        `)}
-        <div class="wk-hub">${mark('bolt')}</div>
-      </div>
-    </section>`,
 });

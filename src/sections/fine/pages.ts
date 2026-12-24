@@ -4,69 +4,6 @@ import type { IconName } from './parts.ts';
 import { hour, land, landAfter, landCss, landMoves, under } from './land.ts';
 import { light } from '../../lib/color.ts';
 
-/* ── Prices that roll over when you switch to yearly ── */
-
-type Plan = [name: string, about: string, monthly: string, yearly: string, act: string, gives: string[]];
-const PLANS: Plan[] = [
-  ['Solo', 'For one person getting organised', '9', '7', 'Start with Solo', ['3 active plans', '10 GB of files', 'Calendar sync', 'Help by email']],
-  ['Team', 'For groups who hand work to each other', '24', '19', 'Try Team for 14 days', ['Unlimited plans', '200 GB of files', 'Dates that move together', 'Guest access', 'Replies within a day']],
-  ['Company', 'For many teams and a careful IT desk', '48', '39', 'Talk to us', ['Everything in Team', 'Single sign-on', 'Audit log, kept two years', 'Your own data region', 'A named contact']],
-];
-const roll = (monthly: string, yearly: string) => {
-  const [a, b] = [monthly.padStart(2), yearly.padStart(2)];
-  return `<span class="wk-roll" aria-hidden="true">${[0, 1].map((i) => `<i style="--i:${i}"><u>${a[i].trim()}</u><u>${b[i].trim()}</u></i>`).join('')}</span><span class="wk-seen wk-m">${monthly} dollars</span><span class="wk-seen wk-y">${yearly} dollars</span>`;
-};
-add({
-  id: 'pricing-switch', kind: 'Pricing and questions', fine: true, name: 'Pricing with a yearly switch', tags: 'plans price toggle monthly yearly saas clean', height: 940, body: 'geist', fonts: [],
-  palette: { bg: '#f5f6f7', ink: '#121417', accent: '#1c6b4f', soft: '#ffffff' },
-  css: ({ p }) => `${base(p)}${button('var(--ink)', 'var(--bg)')}
-    padding: 6.5rem var(--side);
-    .wk-head { display: grid; justify-items: center; gap: 2rem; margin-bottom: 3rem; text-align: center; }
-    h2 { max-width: 16ch; font-size: clamp(2.5rem, 4.9vw, 4.25rem); }
-    .wk-switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 13px; background: color-mix(in oklab, var(--ink) 8%, transparent); font-size: 0.9375rem; font-weight: 550; }
-    .wk-switch::before { content: ''; position: absolute; inset: 4px 50% 4px 4px; border-radius: 10px; background: var(--soft); box-shadow: 0 1px 3px rgb(0 0 0 / 0.16); transition: transform 420ms var(--out); }
-    &:has(#wk-yearly:checked) .wk-switch::before { transform: translateX(100%); }
-    .wk-switch input { position: absolute; opacity: 0; }
-    .wk-switch label { position: relative; display: flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.5rem; padding: 0 1.25rem; border-radius: 10px; cursor: pointer; }
-    .wk-switch small { color: color-mix(in oklab, var(--accent) 88%, var(--ink)); font-size: 0.8125rem; }
-    .wk-switch label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .wk-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; }
-    .wk-plan { display: grid; grid-template-rows: auto auto auto 1fr; gap: 1.6rem; height: 29.5rem; padding: 2rem; background: var(--soft); color: ${on(p.soft, '#121417')}; box-shadow: 0 0 0 1px color-mix(in oklab, var(--ink) 9%, transparent); }
-    .wk-plan:first-child { border-radius: 24px 0 0 24px; } .wk-plan:last-child { border-radius: 0 24px 24px 0; }
-    .wk-plan:nth-child(2) { position: relative; z-index: 1; height: 32.5rem; padding-block: 2.5rem; border-radius: 26px; background: ${light(p.ink) < 0.5 ? 'var(--ink)' : 'var(--accent)'}; color: ${light(p.ink) < 0.5 ? 'var(--bg)' : on(p.accent)}; box-shadow: 0 40px 70px -30px rgb(0 0 0 / 0.5); }
-    .wk-plan h3 { font-size: 1.375rem; font-weight: 550; letter-spacing: -0.03em; }
-    .wk-plan h3 small { display: block; margin-top: 0.3rem; font-size: 0.9375rem; font-weight: 400; letter-spacing: -0.008em; opacity: 0.7; }
-    .wk-price { display: flex; align-items: flex-start; font-size: 4.25rem; font-weight: 500; line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
-    .wk-price sup { margin: 0.35rem 0.15rem 0 0; font-size: 1.5rem; line-height: 1; letter-spacing: 0; vertical-align: 0; opacity: 0.6; }
-    .wk-price small { align-self: end; margin: 0 0 0.5rem 0.6rem; font-size: 0.875rem; font-weight: 400; line-height: 1.35; letter-spacing: 0; opacity: 0.7; }
-    .wk-roll { display: flex; height: 1em; overflow: hidden; }
-    .wk-roll i { display: grid; height: 2em; font-style: normal; transition: transform 640ms calc(var(--i) * 50ms) cubic-bezier(0.3, 1.2, 0.4, 1); }
-    .wk-roll u { height: 1em; text-decoration: none; }
-    &:has(#wk-yearly:checked) .wk-roll i { transform: translateY(-50%); }
-    &:has(#wk-yearly:checked) .wk-m, &:not(:has(#wk-yearly:checked)) .wk-y { display: none; }
-    .wk-plan .wk-btn { background: color-mix(in oklab, currentColor 9%, transparent); color: inherit; box-shadow: none; }
-    .wk-plan:nth-child(2) .wk-btn { background: ${light(p.ink) < 0.5 ? 'var(--bg)' : 'var(--ink)'}; color: ${light(p.ink) < 0.5 ? 'var(--ink)' : 'var(--bg)'}; }
-    .wk-plan ul { display: grid; align-content: start; gap: 0.75rem; font-size: 0.9375rem; }
-    .wk-plan li { display: flex; align-items: center; gap: 0.6rem; }
-    .wk-plan li svg { flex: none; width: 1.05rem; opacity: 0.6; }
-    @media (max-width: 60rem) { padding-block: 4rem; .wk-plans { grid-template-columns: minmax(0, 28rem); justify-content: center; gap: 0.75rem; } .wk-plan.wk-plan { height: auto; padding: 1.75rem; border-radius: 24px; } }`,
-  html: () => `
-    <section class="wk-pricing-switch">
-      <div class="wk-head">
-        <h2>Pay for the people who plan</h2>
-        <div class="wk-switch" role="radiogroup" aria-label="Billing"><label><input type="radio" name="wk-billing" id="wk-monthly" checked>Monthly</label><label><input type="radio" name="wk-billing" id="wk-yearly">Yearly <small>Save 20%</small></label></div>
-      </div>
-      <div class="wk-plans">
-        ${PLANS.map(([name, about, monthly, yearly, act, gives]) => `<article class="wk-plan">
-          <h3>${name}<small>${about}</small></h3>
-          <p class="wk-price"><sup>$</sup>${roll(monthly, yearly)}<small>per person<br>each month</small></p>
-          <a class="wk-btn" href="#">${act}</a>
-          <ul>${gives.map((g) => `<li>${icon('check')}${g}</li>`).join('')}</ul>
-        </article>`).join('\n        ')}
-      </div>
-    </section>`,
-});
-
 /* ── What customers say, with their portraits drawn ── */
 
 const SAID: [name: string, role: string, words: string][] = [
@@ -107,41 +44,6 @@ add({
         <div class="wk-picks">${SAID.map(([name], i) => `<label for="wk-said-${i + 1}">${name}</label>`).join('')}</div>
         <div class="wk-panel" aria-hidden="true">${SAID.map((_, i) => `<div>${art(i, { ink: p.ink })}</div>`).join('')}</div>
       </div>
-    </section>`,
-});
-
-/* ── Questions ── */
-
-const ASKED: [question: string, answer: string][] = [
-  ['Can we bring our old plans with us?', 'Yes. Drop in a spreadsheet or a calendar file and we match the columns for you. Most teams are moved over in under an hour.'],
-  ['What happens when a date slips?', 'Everything that depends on it moves by the same amount, and the people involved get one message. You can undo it in one click.'],
-  ['Who can see our work?', 'Only the people you invite. Guests see the plans you share with them and nothing else.'],
-  ['Where is our data kept?', 'In the region you choose when you sign up. On the Company plan you can move it later.'],
-  ['Can we leave?', 'Any day. Export every plan as a spreadsheet, and we delete the rest within 30 days.'],
-];
-add({
-  id: 'faq-plain', kind: 'Pricing and questions', fine: true, name: 'Questions in two columns', tags: 'faq accordion help support clean', height: 760, body: 'geist', fonts: [],
-  palette: { bg: '#ffffff', ink: '#14171a', accent: '#d2541f', soft: '#f3f4f5' },
-  css: ({ p }) => `${base(p)}${button('var(--ink)', 'var(--bg)')}
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); align-items: start; gap: 3rem clamp(2rem, 7vw, 7rem); padding: 6.5rem var(--side);
-    .wk-ask { position: sticky; top: 3rem; display: grid; justify-items: start; gap: 1.5rem; }
-    h2 { font-size: clamp(2.5rem, 4.9vw, 4.25rem); }
-    .wk-ask p { max-width: 30ch; color: var(--quiet); font-size: 1.0625rem; }
-    details { interpolate-size: allow-keywords; border-top: 1px solid var(--line); }
-    details:last-child { border-bottom: 1px solid var(--line); }
-    details::details-content { height: 0; overflow: clip; opacity: 0; transition: height 460ms var(--out), opacity 300ms, content-visibility 460ms allow-discrete; }
-    details[open]::details-content { height: auto; opacity: 1; }
-    summary { display: grid; grid-template-columns: 1fr 1.25rem; align-items: center; gap: 1rem; padding: 1.4rem 0; font-size: 1.1875rem; font-weight: 500; letter-spacing: -0.02em; list-style: none; cursor: pointer; transition: color 160ms; }
-    summary::-webkit-details-marker { display: none; }
-    summary svg { width: 1.25rem; opacity: 0.55; transition: rotate 420ms var(--out), color 200ms, opacity 200ms; }
-    details[open] summary svg { rotate: 135deg; color: var(--accent); opacity: 1; }
-    @media (hover: hover) { summary:hover svg { opacity: 1; color: var(--accent); } }
-    details p { max-width: 56ch; padding: 0 2.5rem 1.6rem 0; color: var(--quiet); font-size: 1.0625rem; line-height: 1.55; }
-    @media (max-width: 56rem) { grid-template-columns: minmax(0, 1fr); padding-block: 4rem; .wk-ask { position: static; } }`,
-  html: () => `
-    <section class="wk-faq-plain">
-      <div class="wk-ask"><h2>Before you ask</h2><p>If yours is not here, write to us. A person answers, usually the same day.</p><a class="wk-btn wk-soft" href="#">Write to us ${icon('arrow')}</a></div>
-      <div>${ASKED.map(([q, a], i) => `<details name="wk-asked"${i === 1 ? ' open' : ''}><summary>${q}${icon('plus')}</summary><p>${a}</p></details>`).join('')}</div>
     </section>`,
 });
 
