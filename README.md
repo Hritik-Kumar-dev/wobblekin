@@ -1,6 +1,12 @@
 # Wobblekin
 
-A library of page sections, hand-drawn SVG art and live 3D creatures to copy into your website.
+A free component library you can pick up and play with: React and HTML page sections, animated SVG illustrations and live 3D creatures. Copy the code, there is nothing to install.
+
+**[wobblekin.hritikkumar.me](https://wobblekin.hritikkumar.me)**: [components](https://wobblekin.hritikkumar.me/components/), [illustrations](https://wobblekin.hritikkumar.me/illustrations/), [3D creatures](https://wobblekin.hritikkumar.me/3d-creatures/)
+
+[![Six sections from the Wobblekin component library](public/shots/home.jpg)](https://wobblekin.hritikkumar.me/components/)
+
+Looking for something in particular? [Hero sections](https://wobblekin.hritikkumar.me/components/hero-sections/), [navbars](https://wobblekin.hritikkumar.me/components/navbars/), [feature sections](https://wobblekin.hritikkumar.me/components/feature-sections/), [pricing](https://wobblekin.hritikkumar.me/components/pricing-sections/), [FAQ](https://wobblekin.hritikkumar.me/components/faq-sections/), [calls to action](https://wobblekin.hritikkumar.me/components/call-to-action-sections/), [login and sign-up](https://wobblekin.hritikkumar.me/components/login-and-sign-up-pages/), [404 pages](https://wobblekin.hritikkumar.me/components/404-pages/), [empty states](https://wobblekin.hritikkumar.me/components/empty-states/), [footers](https://wobblekin.hritikkumar.me/components/footers/).
 
 - **Premium sections:** 19 sections, most of them one real object that you can use, drawn in code: a leather wallet you pull cards out of, a tape machine with three keys, a control room with an alarm button, a patch bay, a departure board, a filing cabinet, airmail letters with the customer on the stamp, an oak time clock you sign in with, and a shop awning that rolls down as the menu. Next to them stand a banknote with a live lion, pricing printed on three notes, a watch movement with real gear ratios, a device that comes apart in layers, a phoenix printed in two inks, a goldfish that swims through the title and drawn landscapes with depth on scroll. Four have a live creature in them. Every one takes any palette, and everything you can press works without a script.
 - **Playful sections:** 38 sections, each one a toy that works without a script: a toaster that pops its character out at noon, a pop-up book, a claw machine, bubble wrap over an empty list, a sign-up page that is coloured in as you fill it in, a theatre with a rope to pull and a cookie notice that gets eaten. There are heroes, headers, footers, calls to action, features, pricing, app screens and page moments, and you can swap the characters in all of them.
@@ -18,6 +24,7 @@ A library of page sections, hand-drawn SVG art and live 3D creatures to copy int
     npm run typecheck
     npm run build    # static site in dist/
     npm run export   # every drawing in svg/, every section in sections/
+    npm run shots    # the pictures in public/shots/, with Chrome: add ids to take only those
 
 Sections are plain HTML and nested CSS, scoped to one class, with no scripts. The hero with the dragon is the exception: its engine (81 KB) travels with the copy. `build(id, { motion: false })` leaves the animation out. Their typefaces load from Google Fonts. Company names and prices in them are made up: replace them with your own.
 
@@ -43,6 +50,7 @@ It is strict TypeScript with no framework. React code is copied as TSX.
 - `src/lib/beasts/`: the creatures. `sculpt.ts` holds the modelling tools (clay, tubes, feathers, fins), `kinds/` the seven animals, `theatre.ts` the bones, light, fire and glow. There are no model files: each animal is code, built in small steps between frames so that the page keeps answering.
 - `src/lib/moving.ts` and `scripts/engine.ts`: the code that is copied for anything 3D, with its engine (41 KB for a drawing, 65 to 80 KB for a creature) inside.
 - `src/site/`: the website. `index.html`, `art.html`, `creatures.html` and `sections.html` are its four pages. `life.ts` holds what responds to the visitor: eyes that follow the pointer, figures to poke, and the pause button. `style.css` holds the shell that the three component pages share: a list on the left, a canvas, and a dock with copy, code and options. `find.ts` is the search box (Ctrl K) on every page.
+- `scripts/pages/`: the pages for visitors from search, one for every section, kind of section, type of drawing and creature, written as finished HTML at build time together with the site map, `robots.txt`, `llms.txt` and the 404 page. `words.ts` holds what they say: a new section, type or creature needs an entry there and a picture from `npm run shots`, and `npm test` says so when one is missing.
 
 ```ts
 import { draw } from './src/lib/index.ts';
