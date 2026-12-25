@@ -11,6 +11,7 @@ import type { MovingFormat } from '../../src/lib/moving.ts';
 import { build, componentOf, sections, toHtml, toReact } from '../../src/sections/index.ts';
 import type { Section } from '../../src/sections/index.ts';
 import { paintCode } from '../../src/site/code.ts';
+import { TILES } from '../../src/site/tiles.ts';
 import { CATEGORIES, CREATURES, DRAWINGS, SECTIONS } from './words.ts';
 import type { Category } from './words.ts';
 
@@ -95,6 +96,13 @@ ${list('3D creatures', '/3d-creatures/', BEASTS.map((b) => [b.name, creaturePath
 </div></footer>`;
 }
 
+/** The tiles on the home page. They are links with their colour and their place from the start, so nothing moves when they come to life. */
+const wall = () => TILES.map((t) => {
+  const [href, name, inside] = 'section' in t ? [sectionPath(t.section), SECTIONS[t.section][1], `<span style="background:${sections.find((s) => s.id === t.section)!.palette.bg}"></span>`]
+    : 'creature' in t ? [creaturePath(t.creature), CREATURES[t.creature][0], `<span><img src="/creatures/${t.creature}.webp" alt=""></span>`]
+      : ['/illustrations/', 'Free animated SVG illustrations', '<span></span>'];
+  return `<a class="tile" href="${href}">${inside}<b class="sr">${esc(name)}</b></a>`;
+}).join('\n');
 /** What the library is, for people and for search: the home page, under the wall. */
 const inside = () => `<section class="inside" aria-label="What is in the library">
 <div><h2>${sections.length} React and HTML components</h2><p>Heroes, navbars, pricing, FAQ, login pages, footers and 404 pages. Each one is a finished page section with something to press, pull or peel. Copy one file: there is no package to install, and it works with or without Tailwind.</p><a href="/components/">See all components</a></div>
@@ -344,7 +352,7 @@ export function appHead(file: string, html: string) {
   const title = plain(html.match(/<title>(.*?)<\/title>/)![1]);
   const description = plain(html.match(/<meta name="description" content="(.*?)"/)![1]);
   const data = app.path === '/' ? json([{ '@type': 'WebSite', '@id': `${ORIGIN}/#website`, name: 'Wobblekin', url: `${ORIGIN}/`, description, license: LICENSE }]) : '';
-  return html.replace('</head>', `  ${social({ ...app, title, description, imageAlt: 'Wobblekin' })}\n    ${data}\n  </head>`).replace('<!--directory-->', () => `${inside()}\n    ${directory()}`);
+  return html.replace('</head>', `  ${social({ ...app, title, description, imageAlt: 'Wobblekin' })}\n    ${data}\n  </head>`).replace('<!--wall-->', wall).replace('<!--directory-->', () => `${inside()}\n    ${directory()}`);
 }
 export const fillPage = (template: string, page: Page) => template.replace('<!--head-->', () => headOf(page)).replace('<!--body-->', () => page.body).replace('</main>', () => `</main>\n    ${directory()}`);
 /** A section alone. Its links and forms have nowhere to go, so they stay put. */

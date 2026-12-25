@@ -37,7 +37,7 @@ test('each page has one headline, its own address and valid data', () => {
     // the creature editor writes the name of the creature on show into its own
     if (path !== '/creatures.html') assert.equal(html.match(/<h1/g)?.length, 1, `${path}: one h1`);
     assert.ok(html.includes(`<link rel="canonical" href="${ORIGIN}${path}" />`), path);
-    assert.ok(!html.includes('<!--') || path.endsWith('.html') || path === '/', `${path}: a slot was not filled`);
+    assert.ok(!html.includes('<!--'), `${path}: a slot was not filled`);
     assert.ok(!/undefined|\[object|NaN/.test(html.replace(/<pre[\s\S]*?<\/pre>/g, '')), path);
     for (const [, data] of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)) assert.ok(JSON.parse(data)['@graph'].length);
     for (const [img] of html.matchAll(/<img [^>]*>/g)) assert.match(img, / alt="/, path);
