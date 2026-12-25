@@ -87,11 +87,11 @@ h1, h2, h3 { font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; text-
 .side-list h2 { position: sticky; top: -0.25rem; z-index: 1; padding: 1rem 0.6rem 0.35rem; background: var(--page); color: var(--ink); font-size: 0.8125rem; letter-spacing: 0; }
 .side-list button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 2rem; padding: 0 0.6rem; border-radius: 9px; color: var(--quiet); font-size: 0.875rem; text-align: left; transition: background-color 160ms, color 160ms; }
 .side-list button span { font-size: 0.75rem; font-weight: 400; font-variant-numeric: tabular-nums; }
-.side-end { padding-bottom: 0.5rem; color: var(--quiet); font-size: 0.8125rem; }
+.side-end { display: flex; justify-content: space-between; padding-bottom: 0.5rem; color: var(--quiet); font-size: 0.8125rem; }
 /* From the other pages, the drawings are the tab to try next. Blue and a badge, never a filled tab, or it looks like the page you are on */
 .tabs a[href='art.html']:not([aria-current]) { color: #0f46d6; font-weight: 650; }
 .tabs a[href='art.html']:not([aria-current])::after { content: '3D' / ''; position: absolute; top: -0.6rem; right: -0.1rem; padding: 0 0.35rem; border-radius: 999px; background: var(--blue); color: var(--paper); font-size: 0.6875rem; line-height: 1.5; box-shadow: 0 0 0 2px var(--page); }
-@media (hover: hover) { .side-list button:hover:not([aria-pressed='true']) { background: var(--press); color: var(--ink); } .side-end:hover, .tabs a:not([aria-current], [href='art.html']):hover { color: var(--ink); } .tabs a[href='art.html']:not([aria-current]):hover { background: #d3dffc; } }
+@media (hover: hover) { .side-list button:hover:not([aria-pressed='true']) { background: var(--press); color: var(--ink); } .side-end a:hover, .tabs a:not([aria-current], [href='art.html']):hover { color: var(--ink); } .tabs a[href='art.html']:not([aria-current]):hover { background: #d3dffc; } }
 
 .canvas { position: relative; overflow: hidden; height: calc(100dvh - 1.2rem); border-radius: 28px; background: var(--canvas); }
 .canvas.long { overflow: clip; height: auto; min-height: calc(100dvh - 1.2rem); padding: 0 2rem 4rem; }
@@ -303,3 +303,14 @@ canvas.solid { display: block; width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition-duration: 1ms !important; }
 }
+
+/* Every group of pages, at the end of each page and of the home page */
+.directory { border-top: 1px solid var(--line); }
+.directory > div { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2.5rem 2rem; max-width: 78rem; margin: 0 auto; padding: 3.5rem 1.5rem 4rem; font-size: 0.9375rem; }
+.directory nav h2 { margin: 0 0 0.5rem; font-size: 0.9375rem; letter-spacing: 0; }
+.directory ul { margin: 0; padding: 0; list-style: none; }
+.directory a { display: inline-block; padding: 0.25rem 0; color: var(--quiet); }
+.directory .long-list { grid-column: span 2; } .long-list ul { columns: 2; column-gap: 2rem; }
+@media (hover: hover) { .directory a:hover { color: var(--ink); } }
+@media (max-width: 56rem) { .directory > div { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 40rem) { .directory > div { padding-inline: 1.25rem; } .directory a { padding: 0.45rem 0; } }
