@@ -94,7 +94,7 @@ export const DRAWINGS: Record<string, [slug: string, name: string, title: string
   Vehicles: ['vehicles', 'Vehicles', 'Free vehicle SVG illustrations', 'Cars, trains, planes, rockets, balloons and boats, with wheels that turn and flames that flicker.'],
   'Weather and sky': ['weather', 'Weather and sky', 'Free weather SVG icons and illustrations', 'Sun, cloud, storm, rainbow, comet, moon and more, animated, for forecasts, night modes and skies.'],
   Objects: ['objects', 'Objects', 'Free object and icon SVG illustrations', 'Thirty-six things from a trophy to a paper plane, for feature lists, empty states and badges.'],
-  Marks: ['doodle-arrows-and-marks', 'Arrows and marks', 'Free hand-drawn arrows, underlines and doodle marks in SVG', 'Curly arrows, underlines, circles, sparkles, speech marks, blobs and dividers, to point at things and to break up a page.'],
+  Marks: ['doodle-arrows-and-marks', 'Arrows and marks', 'Free doodle arrows, underlines and marks in SVG', 'Curly arrows, underlines, circles, sparkles, speech marks, blobs and dividers, to point at things and to break up a page.'],
   'Hero scenes': ['hero-illustrations', 'Hero illustrations', 'Free hero illustrations in SVG', 'Fourteen wide scenes for the top of a landing page. The background is empty and the ground runs off both sides, so they fill any width on any colour.'],
   'Section scenes': ['wide-scenes', 'Wide scenes', 'Free wide SVG illustrations for page sections', 'Fourteen long pictures for the middle of a page: a train, a shelf, a bridge, a very long lunch.'],
   'Footer scenes': ['footer-illustrations', 'Footer illustrations', 'Free footer illustrations in SVG', 'Fifteen landscapes that stand on the bottom edge of a page, from a reef to a skyline to a snowy night.'],

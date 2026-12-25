@@ -241,7 +241,7 @@ function illustrationsPage(site: Site): Page {
   const styles = Object.keys(STYLES) as StyleId[];
   for (const s of styles) site.files.set(`/svg/fox-${s}.svg`, draw('fox', { style: s }));
   const title = 'Free animated SVG illustrations';
-  const words = `${characters.length} hand-drawn illustrations of animals, food, people, plants, places and things. Each one moves a little, comes in ${styles.length} drawn styles, and is free to copy as SVG, React or Vue.`;
+  const words = `${characters.length} illustrations of animals, food, people, plants, places and things, drawn in code. Each one moves a little, comes in ${styles.length} drawn styles, and is free to copy as SVG, React or Vue.`;
   return {
     path: '/illustrations/', title: `${characters.length} free animated SVG illustrations`, description: words, image: shot('type-animals'), imageAlt: 'Animal illustrations', pictures: styles.map((s) => `/svg/fox-${s}.svg`),
     data: [trail.data, { '@type': 'CollectionPage', name: title, description: words, url: `${ORIGIN}/illustrations/`, isPartOf: { '@id': `${ORIGIN}/#website` } }],
