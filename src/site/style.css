@@ -80,7 +80,8 @@ h1, h2, h3 { font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; text-
 .tabs { display: flex; padding: 3px; border-radius: 12px; background: var(--press); }
 .tabs a { position: relative; flex: 1; padding: 0.35rem 0; border-radius: 9px; color: var(--quiet); font-size: 0.8125rem; font-weight: 500; text-align: center; transition: background-color 160ms, color 160ms; }
 /* a level down: the same black, as a bar under the half you are in */
-.shelves { display: flex; gap: 0; padding: 0; border-radius: 0; background: none; box-shadow: inset 0 -1px 0 var(--line); }
+/* its buttons come by script, so it keeps their place */
+.shelves { display: flex; gap: 0; min-height: 2.25rem; padding: 0; border-radius: 0; background: none; box-shadow: inset 0 -1px 0 var(--line); }
 .shelves button { flex: 1; min-height: 2.25rem; padding: 0; border-radius: 0; font-size: 0.875rem; }
 .shelves button[aria-pressed='true'] { background: none; box-shadow: inset 0 -3px 0 var(--ink); color: var(--ink); font-weight: 650; }
 .side-list { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -0.6rem; padding: 0.25rem 0 2.25rem; scrollbar-width: none; mask-image: linear-gradient(#000 calc(100% - 2rem), transparent); }
@@ -110,6 +111,8 @@ h1, h2, h3 { font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; text-
 .canvas:has(.panel:not([hidden])) .stage { padding: 3.75rem 27rem 2rem 2rem; }
 .canvas:has(.code-panel:not([hidden])) .stage { padding-right: 39rem; }
 .sheet-of-paper { margin: 0 auto; overflow: hidden; border-radius: 18px; background: var(--paper); }
+/* not measured yet */
+.sheet-of-paper:not([style]) { visibility: hidden; }
 iframe { display: block; border: 0; transform-origin: 0 0; opacity: 0; transition: opacity 260ms; }
 iframe[data-ready] { opacity: 1; }
 
@@ -270,7 +273,8 @@ canvas.solid { display: block; width: 100%; }
   .find-open svg { width: 1.125rem; }
   .tabs, .shelves, .side-list { grid-column: 1 / -1; }
   .tabs a { padding: 0.6rem 0; }
-  .side-list { display: flex; gap: 0.15rem; overflow-x: auto; margin: 0 -0.75rem; padding: 0 0.75rem; mask-image: none; }
+  .shelves { min-height: 2.5rem; }
+  .side-list { display: flex; gap: 0.15rem; min-height: 2.75rem; overflow-x: auto; margin: 0 -0.75rem; padding: 0 0.75rem; mask-image: none; }
   .side-list button { flex: none; gap: 0.35rem; width: auto; min-height: 2.75rem; padding: 0 0.8rem; border-radius: 12px; white-space: nowrap; }
   .canvas { height: auto; min-height: 30rem; border-radius: 22px; }
   .canvas.long { padding: 0 0.9rem 3rem; }
