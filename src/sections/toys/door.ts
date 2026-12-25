@@ -2,7 +2,8 @@ import { add, btnCss, eyesOf, hiddenInputs, mix, on } from '../kit.ts';
 import { bricks, steel } from './parts.ts';
 
 // Signing in is knocking on a door. Someone looks out through the slot, shuts it while you type the
-// password, and lets you in when both answers are there.
+// password, and lets you in when both answers are there. The button swings away with the door, so while
+// it is open it also answers where it stood before: otherwise a pointer near its edge makes the door flap.
 
 /** A face seen through an opening `wide` rem across: big enough to fill it with a pair of eyes, or with one in profile. */
 const face = (id: string, style: Parameters<typeof eyesOf>[1], wide: number) => {
@@ -39,7 +40,7 @@ add({
       background: ${['0.35rem 0.3rem', '0.35rem calc(100% - 0.5rem)'].map((at) => `${rivet} ${at} / 2.72rem 1.2rem repeat-x`).join(', ')}, linear-gradient(100deg, rgb(255 255 255 / 0.22), transparent 24% 70%, rgb(0 0 0 / 0.3)), var(--accent);
       box-shadow: inset 0 0 0 0.12rem rgb(255 255 255 / 0.16), inset 0 -3rem 3rem -1rem rgb(0 0 0 / 0.42); }
     .wk-door::before { content: ''; position: absolute; left: -0.5rem; top: 5.5rem; bottom: 6rem; width: 1rem; background: ${steel} top / 100% 5rem no-repeat, ${steel} bottom / 100% 5rem no-repeat; border-radius: 0.2rem; }
-    .wk-door::after { content: ''; position: absolute; right: 0.35rem; top: 58%; width: 1.05rem; height: 7rem; border-radius: 1rem; background: linear-gradient(90deg, #7a4c0c, #ffe08a 38%, #d9961f 66%, #6c420a); box-shadow: 0.2rem 0.5rem 0.7rem rgb(0 0 0 / 0.55); transition: translate 260ms; }
+    .wk-door::after { content: ''; position: absolute; right: 0.35rem; top: 58%; width: 1.05rem; height: 7rem; border-radius: 1rem; background: linear-gradient(90deg, #7a4c0c, #ffe08a 38%, #d9961f 66%, #6c420a); box-shadow: 0.2rem 0.5rem 0.7rem rgb(0 0 0 / 0.55); pointer-events: none; transition: translate 260ms; }
 
     .wk-slot { position: relative; justify-self: center; width: 17.5rem; max-width: 100%; height: 6.75rem; margin-top: 0.4rem; border-radius: 0.55rem; background: #0b0608; box-shadow: 0 0 0 0.5rem #8a969d, 0 0 0 0.62rem #eef2f3, 0 0.9rem 0 0.4rem rgb(0 0 0 / 0.32); overflow: hidden; }
     .wk-who { position: absolute; left: 50%; top: 52%; ${face(cast[0], style, 17.5)} translate: var(--ex) var(--ey); transition: translate 360ms cubic-bezier(0.23, 1, 0.32, 1); }
@@ -52,8 +53,8 @@ add({
     label { display: grid; gap: 0.35rem; font-weight: 600; }
     input { width: 100%; min-height: 3.1rem; padding: 0 0.95rem; border: 2px solid color-mix(in srgb, currentColor 48%, transparent); border-radius: 0.7rem; background: #ffffff; color: #17131f; font: inherit; font-weight: 400; }
     input:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; border-color: transparent; }
-    .wk-btn { min-height: 3.25rem; background: ${words}; border-color: ${words}; color: var(--soft); }
-    form > a { justify-self: center; padding: 0.25rem; text-decoration: underline; text-underline-offset: 4px; }
+    .wk-btn { position: relative; min-height: 3.25rem; background: ${words}; border-color: ${words}; color: var(--soft); }
+    form > a { position: relative; z-index: 1; justify-self: center; padding: 0.25rem; text-decoration: underline; text-underline-offset: 4px; }
 
     .wk-step { position: relative; z-index: 2; width: min(37rem, 100vw); height: 5.5rem; }
     .wk-step::before { content: ''; position: absolute; inset: 0 0 auto; height: 1.5rem; background: linear-gradient(rgb(255 255 255 / 0.34), rgb(255 255 255 / 0.08)), color-mix(in srgb, var(--bg) 70%, #000); }
@@ -66,6 +67,7 @@ add({
       .wk-door { transform: perspective(70rem) rotateY(20deg); }
       .wk-door::after { translate: 0 0.5rem; }
       .wk-inside div { transform: none; }
+      .wk-btn::after { content: ''; position: absolute; inset: -0.6rem -60% -4rem 0; }
     }
     @media (max-width: 68rem) { .wk-sign { display: none; } }
     @media (max-width: 30rem) { .wk-door::before, .wk-door::after { display: none; } .wk-door { padding-inline: 1rem; } form { padding-inline: 1.1rem; } }
